@@ -11,14 +11,14 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
-BASE = '0bf8fd6832a73ede0fc4de484255e0f7667462ce'
+BASE = '8e84d43c0e1318970e897559b3b20cbaa9d1e24c'
 PAGE = 'https://buyhubthai.com/'
 SEO = 'src/layouts/BaseLayout.astro'
 BLOBS = {'package.json': 'a5131a2d054da8c340a117d5b67a0468181220f7',
  'src/layouts/BaseLayout.astro': '2dc35687543e56a6ceb1d1d20aab7fd34446ef63',
  'src/lib/recovery-policy.mjs': '98b511bcfa689cb6ac50667c58c5fa92ca6f2a27',
  'src/lib/url.ts': '9f89d279f0ccbb8dfa69dbe9027030808dcbeae9',
- 'src/pages/index.astro': 'd081a5c5cef611aca0177c25f73520b7d806b684'}
+ 'src/pages/index.astro': 'db8883ebd53d99174f11c22c59b4ef60fed27a41'}
 
 
 def require(ok, reason):
