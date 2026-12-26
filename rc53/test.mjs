@@ -34,6 +34,13 @@ try{
   assert.equal(await write({...payload,id:randomUUID()}),204);
   assert.equal((await (await report()).json()).rows.find(x=>x.site==='korat').clicks,2);
   assert.equal((await (await report(env.READ_KEY,'2000-01-01')).json()).rows.length,0);
+  for(const page_path of ['/index.html','/']){
+    assert.equal(await write({...payload,page_path,id:randomUUID()}),204);
+  }
+  const home=(await (await report()).json()).rows.filter(x=>x.page_path==='/'||x.page_path==='/index.html');
+  assert.equal(home.length,1);
+  assert.equal(home[0].page_path,'/');
+  assert.equal(home[0].clicks,2);
   env.WRITE_UBON=env.WRITE_KORAT;
   assert.equal(await write(payload),401);
   console.log('RC53 HTTP + SQLite PASS');

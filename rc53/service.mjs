@@ -30,7 +30,9 @@ async function handle(req,env,html){
     const since=url.searchParams.get('from'),until=url.searchParams.get('to');
     if(![since,until].every(x=>/^20\d\d-\d\d-\d\d$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().startsWith(x))||
        since>until||Date.parse(until)-Date.parse(since)>365*86400000)return reply(400);
-    const {results}=await env.DB.prepare(`SELECT day,site,product_group,cta_location,page_path,device_context,count(*) AS clicks
+    const {results}=await env.DB.prepare(`SELECT day,site,product_group,cta_location,
+      CASE WHEN page_path='/index.html' THEN '/' ELSE page_path END AS page_path,
+      device_context,count(*) AS clicks
       FROM rc53_click WHERE day BETWEEN ? AND ? GROUP BY 1,2,3,4,5,6 ORDER BY 1,2,3,4,5,6 LIMIT 10001`).bind(since,until).all();
     if(results.length>10000)return reply(413);
     return reply(200,JSON.stringify({stage:env.STAGE,rows:results}));
