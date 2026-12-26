@@ -17,3 +17,9 @@ CREATE TABLE IF NOT EXISTS rc60_incident (
  reason TEXT NOT NULL, recovered INTEGER, PRIMARY KEY(site,started)
 ) WITHOUT ROWID;
 CREATE UNIQUE INDEX IF NOT EXISTS rc60_one_open ON rc60_incident(site) WHERE recovered IS NULL;
+
+CREATE TABLE IF NOT EXISTS rc62_receipt (
+ site TEXT NOT NULL, kind TEXT NOT NULL, device TEXT NOT NULL, sha TEXT NOT NULL,
+ placement TEXT NOT NULL, checked INTEGER NOT NULL,
+ PRIMARY KEY(site,kind,device)
+) WITHOUT ROWID;

@@ -98,10 +98,54 @@ export function historyOf(rounds,now){
  return {observed,latest:prev,missing,rounds:rounds.length,stale:!prev||now-prev.checked>2*interval,changes:changes.reverse().slice(0,30)};
 }
 
+// Only the five Vercel Preview projects can record a synthetic receipt.
+// Credentials stay server-side. No token, IP, referrer, or click payload is stored.
+const projects62={korat:'buyitkorat',khonkaen:'buyitkhonkan',ubon:'rubsueubon',camera:'rubsuekongmuesong',buyhubthai:'buyhubthai'};
+async function previewIdentity(req,site){
+ const team='amphons-projects-bb1ec3bf';
+ const raw=req.headers.get('authorization')||'';
+ if(!/^Bearer [A-Za-z0-9_.-]{30,8192}$/.test(raw))return false;
+ try{
+  const parts=raw.slice(7).split('.');
+  if(parts.length!==3)return false;
+  const decode=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const parse=x=>JSON.parse(new TextDecoder().decode(decode(x)));
+  const h=parse(parts[0]),c=parse(parts[1]),now=Date.now()/1000;
+  if(h.alg!=='RS256'||typeof h.kid!=='string'||h.crit||!Number.isFinite(c.exp)||now>=c.exp||!Number.isFinite(c.iat)||c.iat>now+30||c.nbf>now+30)return false;
+  if(!['https://oidc.vercel.com','https://oidc.vercel.com/'+team].includes(c.iss)||
+     c.aud!=='https://vercel.com/'+team||c.sub!=='owner:'+team+':project:'+projects62[site]+':environment:preview')return false;
+  const jwks=await fetch(c.iss+'/.well-known/jwks',{redirect:'error',signal:AbortSignal.timeout(3500)});
+  if(!jwks.ok)return false;
+  const jwk=(await jwks.json()).keys.find(k=>k.kid===h.kid&&k.kty==='RSA');
+  if(!jwk)return false;
+  const key=await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
+  return await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,decode(parts[2]),new TextEncoder().encode(parts[0]+'.'+parts[1]));
+ }catch{return false}
+}
+async function verify62(req,env){
+ if(env.STAGE!=='preview')return reply(404);
+ if(req.method==='GET'){
+  if(!auth(req,'READ_KEY',env))return reply(401);
+  const {results}=await env.DB.prepare('SELECT site,kind,device,sha,placement,checked FROM rc62_receipt ORDER BY site,kind,device').bind().all();
+  return reply(200,JSON.stringify(results));
+ }
+ if(req.method!=='POST'||req.headers.get('content-type')!=='application/json'||!(Number(req.headers.get('content-length'))>0&&Number(req.headers.get('content-length'))<=1024))return reply(400);
+ let b;try{b=await req.json()}catch{return reply(400)}
+ if(!b||!valid('site',b.site)||!['build','hosted'].includes(b.kind)||typeof b.sha!=='string'||!(/^[a-f0-9]{40}$/.test(b.sha))||
+ !valid('device_context',b.device)||!valid('cta_location',b.placement)||Object.keys(b).length!==5)return reply(400);
+ if(!await previewIdentity(req,b.site))return reply(401);
+ const checked=Date.now();
+ await env.DB.prepare('INSERT INTO rc62_receipt(site,kind,device,sha,placement,checked) VALUES(?,?,?,?,?,?) ON CONFLICT(site,kind,device) DO UPDATE SET sha=excluded.sha,placement=excluded.placement,checked=excluded.checked')
+ .bind(b.site,b.kind,b.device,b.sha,b.placement,checked).run();
+ const {results}=await env.DB.prepare('SELECT checked FROM rc62_receipt WHERE site=? AND kind=? AND device=? AND sha=?').bind(b.site,b.kind,b.device,b.sha).all();
+ return reply(results.length===1?204:503);
+}
+
 async function handle(req,env,html){
   const url=new URL(req.url);
   if (!['preview','production'].includes(env.STAGE)||!env.DB) return reply(503);
   if (url.pathname==='/' && req.method==='GET') return reply(200,html,'text/html; charset=utf-8');
+  if(url.pathname==='/v1/verify')return verify62(req,env);
   if(url.pathname==='/v1/history' && req.method==='GET'){
     if(!auth(req,'READ_KEY',env))return reply(401);
     const now=Date.now(),slot=Math.floor(now/interval);
