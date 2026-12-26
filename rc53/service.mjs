@@ -38,10 +38,49 @@ async function inspectSite(site){
   }
   return {site,state:problem};
 }
+const interval=300000;
+const healthy=s=>s==='ok'||s==='retry_ok';
+export async function scheduled(event,env){
+ if(!['production','preview'].includes(env.STAGE)||event.cron!=='*/5 * * * *')throw Error('Invalid schedule');
+ const slot=Math.floor(event.scheduledTime/interval);
+ const checked=Date.now();
+ if(Math.abs(checked-event.scheduledTime)>=interval)throw Error('Expired round');
+ const checks=await Promise.all(Object.keys(productionChecks).map(inspectSite));
+ await env.DB.prepare('INSERT INTO rc59_round(slot,checked,checks) VALUES(?,?,?) ON CONFLICT(slot) DO NOTHING')
+    .bind(slot,checked,JSON.stringify(checks)).run();
+ await env.DB.prepare('DELETE FROM rc59_round WHERE slot<=?').bind(slot-8640).run();
+}
+export function historyOf(rounds,now){
+ const changes=[];
+ let prev=null,missing=0;
+ for(const row of rounds){
+   const current=JSON.parse(row.checks);
+   if(prev&&row.slot>prev.slot+1){
+     missing+=row.slot-prev.slot-1;
+     changes.push({time:row.checked,state:'gap',count:row.slot-prev.slot-1});
+   }
+   for(const c of current){
+     const before=prev?.checks.find(x=>x.site===c.site);
+     if(!healthy(c.state)&&(!before||healthy(before.state)||row.slot!==prev.slot+1))
+       changes.push({site:c.site,time:row.checked,state:c.state});
+     if(before&&!healthy(before.state)&&healthy(c.state))
+       changes.push({site:c.site,time:row.checked,state:'restored'});
+   }
+   prev={...row,checks:current};
+ }
+ return {latest:prev,missing,rounds:rounds.length,stale:!prev||now-prev.checked>2*interval,changes:changes.reverse().slice(0,30)};
+}
+
 async function handle(req,env,html){
   const url=new URL(req.url);
   if (!['preview','production'].includes(env.STAGE)||!env.DB) return reply(503);
   if (url.pathname==='/' && req.method==='GET') return reply(200,html,'text/html; charset=utf-8');
+  if(url.pathname==='/v1/history' && req.method==='GET'){
+    if(!auth(req,'READ_KEY',env))return reply(401);
+    const now=Date.now(),slot=Math.floor(now/interval);
+    const {results}=await env.DB.prepare('SELECT slot,checked,checks FROM rc59_round WHERE slot BETWEEN ? AND ? ORDER BY slot').bind(slot-287,slot).all();
+    return reply(200,JSON.stringify(historyOf(results,now)));
+  }
   if(url.pathname==='/v1/diagnostics' && req.method==='GET'){
     if(!auth(req,'READ_KEY',env))return reply(401);
     if(env.STAGE!=='production')return reply(403);

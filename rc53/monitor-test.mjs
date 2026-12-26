@@ -1,0 +1,27 @@
+import {scheduled,serve,historyOf} from './service.mjs';
+import {database} from './local.mjs';
+import assert from 'node:assert/strict';
+import {randomBytes} from 'node:crypto';
+const DB=database(':memory:'),env={DB,STAGE:'preview',READ_KEY:randomBytes(32).toString('hex')};
+const now=Date.now(),slot=Math.floor(now/300000),event={scheduledTime:slot*300000,cron:'*/5 * * * *'};
+const report=key=>serve(new Request('https://local/v1/history',{headers:{authorization:'Bearer '+key}}),env,'');
+assert.equal((await report('bad')).status,401);
+assert.equal((await (await report(env.READ_KEY)).json()).latest,null);
+let calls=0;
+globalThis.fetch=async(url,opts)=>{
+ assert.equal(opts.headers,undefined);assert.ok(url.endsWith('?health=1'));calls++;
+ return new Response('ok');
+};
+DB.prepare('INSERT INTO rc59_round VALUES(?,?,?)').bind(slot-8640,1,'[]').run();
+await scheduled(event,env);await scheduled(event,env);
+assert.equal(calls,10);
+assert.equal(DB.prepare('SELECT count(*) n FROM rc59_round').bind().all().results[0].n,1);
+assert.equal(DB.prepare('SELECT count(*) n FROM rc53_click').bind().all().results[0].n,0);
+let data=await (await report(env.READ_KEY)).json();
+assert.equal(data.latest.checks.length,5);assert.ok(data.latest.checks.every(c=>c.state==='ok'));
+const row=(n,state)=>({slot:n,checked:n*300000,checks:JSON.stringify([{site:'ubon',state}])});
+const h=historyOf([row(1,'ok'),row(2,'network'),row(3,'network'),row(4,'retry_ok'),row(7,'ok')],11*300000);
+assert.equal(h.stale,true);assert.equal(h.missing,2);
+assert.deepEqual(h.changes.map(c=>c.state),['gap','restored','network']);
+await assert.rejects(scheduled({...event,scheduledTime:1},env));
+DB.close();console.log('RC59 schedule, retention, history, gaps, recovery PASS');
