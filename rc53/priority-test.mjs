@@ -1,0 +1,17 @@
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import assert from 'node:assert/strict';
+const script=readFileSync(new URL('./dashboard.html',import.meta.url),'utf8').split('<script>')[1].split('</script>')[0];
+const f=runInNewContext(script.slice(script.indexOf('function priorities('),script.indexOf('function drawPriority('))+';priorities');
+const row=(site,clicks,day='2026-12-27',page_path='/',cta_location='hero',device_context='mobile')=>({site,clicks,day,page_path,cta_location,device_context});
+const data=[row('camera',13),row('korat',14,'2027-01-02','/index.html'),row('korat',5,'2027-01-03'),row('ubon',22),row('ubon',25,'2027-01-09'),row('camera',80,'2027-01-10'),row('buyhubthai',32,'2026-12-27','/ipad','sticky','desktop'),row('khonkaen',82,'2026-12-26'),row('korat',150,'2026-12-29','/other')];
+const calc=(s,d)=>f(data,'2027-01-09',s,d);
+assert.equal(calc().length,2);
+assert.equal(calc()[0].cta.location,'sticky');
+assert.equal(calc()[0].loss,32);
+assert.equal(calc()[1].path,'/');
+assert.equal(calc('korat')[0].loss,9);
+assert.equal(calc('','mobile').length,1);
+assert.equal(calc('ubon').length,0);
+assert.equal(f([],'2027-01-09').length,0);
+console.log('RC56 PASS');
