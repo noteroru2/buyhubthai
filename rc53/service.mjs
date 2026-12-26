@@ -21,10 +21,33 @@ function reply(status,data=null,type='application/json'){
   return new Response(data,{status,headers:{'content-type':type,'cache-control':'no-store',
     'x-content-type-options':'nosniff','referrer-policy':'no-referrer','x-frame-options':'DENY'}});
 }
+const productionChecks={
+ korat:'xn--42cmb2cn7ce1fa0bs7aw2n0a2f.com',khonkaen:'xn--12cb0a0clbb5eueac5b7cya1nrb2eh.com',
+ ubon:'xn--c3c3ab7an0ca2a0dm8p.com',camera:'xn--12cman8e0bjt1czaccb9b1fg31ad.com',buyhubthai:'buyhubthai.com'
+};
+async function inspectSite(site){
+  const url='https://'+productionChecks[site]+'/api/line-click'+(site==='camera'?'/':'')+'?health=1';
+  let problem='network';
+  for(let attempt=0;attempt<2;attempt++){
+    try{
+      const r=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(4500),cache:'no-store'});
+      if(r.status===200 && (await r.text()).trim()==='ok')return {site,state:attempt?'retry_ok':'ok'};
+      problem=r.status===503?'unavailable':'unexpected';
+      if(r.status<500)break;
+    }catch{problem='network'}
+  }
+  return {site,state:problem};
+}
 async function handle(req,env,html){
   const url=new URL(req.url);
   if (!['preview','production'].includes(env.STAGE)||!env.DB) return reply(503);
   if (url.pathname==='/' && req.method==='GET') return reply(200,html,'text/html; charset=utf-8');
+  if(url.pathname==='/v1/diagnostics' && req.method==='GET'){
+    if(!auth(req,'READ_KEY',env))return reply(401);
+    if(env.STAGE!=='production')return reply(403);
+    const checks=await Promise.all(Object.keys(productionChecks).map(inspectSite));
+    return reply(200,JSON.stringify({checks}));
+  }
   if(url.pathname==='/v1/probe' && req.method==='GET'){
     const site=url.searchParams.get('site');
     if(!valid('site',site)||!auth(req,'WRITE_'+site.toUpperCase(),env))return reply(401);
