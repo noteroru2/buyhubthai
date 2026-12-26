@@ -25,6 +25,16 @@ async function handle(req,env,html){
   const url=new URL(req.url);
   if (!['preview','production'].includes(env.STAGE)||!env.DB) return reply(503);
   if (url.pathname==='/' && req.method==='GET') return reply(200,html,'text/html; charset=utf-8');
+  if(url.pathname==='/v1/probe' && req.method==='GET'){
+    const site=url.searchParams.get('site');
+    if(!valid('site',site)||!auth(req,'WRITE_'+site.toUpperCase(),env))return reply(401);
+    // Verify access to the real table, without recording an event.
+    const check=await env.DB.prepare('SELECT day FROM rc53_click WHERE site=? LIMIT 1').bind(site).all();
+    if(!Array.isArray(check.results))return reply(503);
+    const r=reply(204);
+    r.headers.set('x-rc57-stage',env.STAGE);
+    return r;
+  }
   if(url.pathname==='/v1/report' && req.method==='GET'){
     if(!auth(req,'READ_KEY',env))return reply(401);
     const since=url.searchParams.get('from'),until=url.searchParams.get('to');
