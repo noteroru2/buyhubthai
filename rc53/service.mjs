@@ -40,6 +40,30 @@ async function inspectSite(site){
 }
 const interval=300000;
 const healthy=s=>s==='ok'||s==='retry_ok';
+// Read the committed samples so duplicate deliveries cannot change a decision.
+export async function recordIncidents(db,slot){
+ const {results}=await db.prepare('SELECT slot,checked,checks FROM rc59_round WHERE slot BETWEEN ? AND ? ORDER BY slot').bind(slot-1,slot).all();
+ if(results.length===2){
+   const [before,now]=results;
+   const known=['ok','retry_ok','network','unexpected','unavailable'];
+   const prior=JSON.parse(before.checks);
+   for(const {site,state} of JSON.parse(now.checks)){
+     const last=prior.find(c=>c.site===site)?.state;
+     if(!Object.hasOwn(productionChecks,site)||!known.includes(last)||!known.includes(state))continue;
+     if(!healthy(state)&&!healthy(last)){
+       await db.prepare(`INSERT OR IGNORE INTO rc60_incident(site,started,confirmed,reason)
+        SELECT ?,?,?,? WHERE NOT EXISTS (
+        SELECT 1 FROM rc60_incident WHERE site=? AND (recovered IS NULL OR recovered>=?))`)
+         .bind(site,before.checked,now.checked,state,site,before.checked).run();
+     }else if(healthy(state)&&healthy(last)){
+       await db.prepare('UPDATE rc60_incident SET recovered=? WHERE site=? AND recovered IS NULL AND confirmed<?')
+         .bind(now.checked,site,before.checked).run();
+     }
+   }
+ }
+ await db.prepare('DELETE FROM rc60_incident WHERE recovered<?').bind(slot*interval-30*86400000).run();
+}
+
 export async function scheduled(event,env){
  if(!['production','preview'].includes(env.STAGE)||event.cron!=='*/5 * * * *')throw Error('Invalid schedule');
  const slot=Math.floor(event.scheduledTime/interval);
@@ -48,6 +72,7 @@ export async function scheduled(event,env){
  const checks=await Promise.all(Object.keys(productionChecks).map(inspectSite));
  await env.DB.prepare('INSERT INTO rc59_round(slot,checked,checks) VALUES(?,?,?) ON CONFLICT(slot) DO NOTHING')
     .bind(slot,checked,JSON.stringify(checks)).run();
+ await recordIncidents(env.DB,slot);
  await env.DB.prepare('DELETE FROM rc59_round WHERE slot<=?').bind(slot-8640).run();
 }
 export function historyOf(rounds,now){
@@ -79,7 +104,10 @@ async function handle(req,env,html){
     if(!auth(req,'READ_KEY',env))return reply(401);
     const now=Date.now(),slot=Math.floor(now/interval);
     const {results}=await env.DB.prepare('SELECT slot,checked,checks FROM rc59_round WHERE slot BETWEEN ? AND ? ORDER BY slot').bind(slot-287,slot).all();
-    return reply(200,JSON.stringify(historyOf(results,now)));
+    const history=historyOf(results,now);
+    const incidents=await env.DB.prepare(`SELECT site,started,confirmed,reason,recovered FROM rc60_incident
+     WHERE recovered IS NULL OR recovered>=? ORDER BY (recovered IS NULL) DESC,coalesce(recovered,confirmed) DESC LIMIT 30`).bind(now-86400000).all();
+    return reply(200,JSON.stringify({...history,incidents:incidents.results}));
   }
   if(url.pathname==='/v1/diagnostics' && req.method==='GET'){
     if(!auth(req,'READ_KEY',env))return reply(401);

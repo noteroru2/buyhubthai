@@ -11,3 +11,9 @@ CREATE TABLE IF NOT EXISTS rc53_click (
 CREATE INDEX IF NOT EXISTS rc53_days ON rc53_click(day,site);
 
 CREATE TABLE IF NOT EXISTS rc59_round (slot INTEGER PRIMARY KEY, checked INTEGER NOT NULL, checks TEXT NOT NULL);
+
+CREATE TABLE IF NOT EXISTS rc60_incident (
+ site TEXT NOT NULL, started INTEGER NOT NULL, confirmed INTEGER NOT NULL,
+ reason TEXT NOT NULL, recovered INTEGER, PRIMARY KEY(site,started)
+) WITHOUT ROWID;
+CREATE UNIQUE INDEX IF NOT EXISTS rc60_one_open ON rc60_incident(site) WHERE recovered IS NULL;
