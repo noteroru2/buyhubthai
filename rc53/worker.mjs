@@ -1,3 +1,3 @@
-import {serve} from './service.mjs';
+import {serve,scheduled} from './service.mjs';
 import dashboard from './dashboard.html';
-export default {fetch(request,env){return serve(request,env,dashboard)}};
+export default {scheduled,fetch(request,env){return serve(request,env,dashboard)}};
