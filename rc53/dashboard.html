@@ -4,7 +4,7 @@
 #weekly{margin-top:16px}#weekly table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;margin:12px 0}#weekly th,#weekly td{padding:10px;border-bottom:1px solid #e0e8ed}#weekly th:first-child,#weekly td:last-child{text-align:left}#weekly thead{background:#eef6fa}#weekly .up{color:#006748}#weekly .down{color:#a23e1b}
 #monitor{margin:16px 0;border-top:4px solid #08795e}#monitor p{margin:8px 0}#monitor .warning{background:#fff6e5;border-left:4px solid #c98117;padding:10px;color:#6e4100}
 #priorityList article{overflow-wrap:anywhere;border-left:4px solid #078262}#priorityList p{margin:4px 0}#priority{margin:15px 0}</style>
-<main><header><strong>AMPHON <i>•</i> OPS <small> / RC56</small></strong><div class="flex"><button id="demo">ดูตัวอย่าง</button><button id="pick">＋ นำเข้าข้อมูล RC51</button><input hidden multiple type="file" id="file" accept=".json,.ndjson,.jsonl,.log,.txt"></div></header>
+<main><header><strong>AMPHON <i>•</i> OPS <small> / RC57</small></strong><div class="flex"><button id="demo">ดูตัวอย่าง</button><button id="pick">＋ นำเข้าข้อมูล RC51</button><input hidden multiple type="file" id="file" accept=".json,.ndjson,.jsonl,.log,.txt"></div></header>
 <article style="margin-bottom:16px"><h2>ฐานข้อมูลกลาง · 5 เว็บไซต์</h2>
 <div class="flex"><label>คีย์อ่านรายงาน<input type="password" id="key" autocomplete="off" maxlength="64"></label>
 <label>จากวันที่<input type="date" id="from"></label><label>ถึงวันที่<input type="date" id="to"></label>
@@ -14,6 +14,9 @@
 <article id="monitor" hidden aria-live="polite"><h2>เฝ้าระวังยอดคลิก LINE</h2><small id="asof"></small><div id="issues"></div>
 <details><summary>เกณฑ์ที่ใช้ตรวจ</summary>ตรวจทุกเว็บไซต์โดยไม่ใช้ตัวกรองด้านล่าง แจ้งเมื่อทั้งกลุ่มไม่มีคลิกเมื่อวาน หรือเว็บใดไม่มีคลิกสองวันติดกัน รวมถึงยอด 7 วันลดอย่างน้อย 50% เมื่อเทียบกับ 7 วันก่อนที่มีอย่างน้อย 14 คลิก การไม่มีข้อมูลอาจเกิดจากไม่มีคนคลิกหรือการส่งข้อมูลขัดข้อง</details></article>
 <div class="flex" id="filters"><label>เว็บไซต์<select id="site"><option value="">ทุกเว็บไซต์</option></select></label><label>ขนาดหน้าจอ<select id="device"><option value="">ทุกขนาด</option><option value="mobile">มือถือ</option><option value="desktop">เดสก์ท็อป</option></select></label><label>เริ่มวันที่<input type="date" id="start"></label><label>ถึงวันที่<input type="date" id="end"></label><button id="reset">ล้างตัวกรอง</button><button id="download">ส่งออก CSV</button><button id="clear">ล้างข้อมูล</button></div>
+<article id="health" hidden><h2>สถานะข้อมูลคลิก LINE ทั้ง 5 เว็บ</h2>
+<p id="healthNote"></p><div id="healthRows"></div>
+<small>ใช้ข้อมูลทุกอุปกรณ์ในช่วงที่โหลด ก่อนกรองรายงาน • หากไม่มีคลิก ให้ตรวจทราฟฟิกและเปิด /api/line-click?health=1 ที่เว็บนั้น ผล ok ยืนยันคีย์และการอ่านฐานข้อมูลเท่านั้น</small></article>
 <article id="priority" hidden><h2>หน้าเว็บที่ควรตรวจตามจำนวนคลิกที่ลดลง</h2><p id="priorityState"></p><div class="grid" id="priorityList"></div><small>เทียบ 7 วันล่าสุดกับ 7 วันก่อนหน้า เฉพาะหน้าที่มีฐานเดิมอย่างน้อย 14 คลิก แสดงปุ่มที่ลดลงมากที่สุดในแต่ละหน้า ตรวจจำนวนผู้เข้าชมร่วมด้วยก่อนตัดสินใจปรับปุ่ม</small></article>
 <article id="weekly" hidden><h2>เปรียบเทียบยอดคลิก 7 วัน</h2><small id="weeksCaption"></small>
 <div style="overflow:auto"><table aria-label="คลิกรายสัปดาห์"><thead><tr><th>เว็บไซต์</th><th>วันล่าสุดที่มีคลิก</th><th>7 วันก่อนหน้า</th><th>7 วันล่าสุด</th><th>เปลี่ยนแปลง</th><th>สถานะ</th></tr></thead><tbody id="comparison"></tbody></table></div>
@@ -27,7 +30,7 @@
 <li>หรือใช้ไฟล์ JSON สรุปจาก <code>node scripts/rc51-report.mjs &lt; logs.ndjson &gt; report.json</code> ซึ่งคัด Production มาแล้ว ห้ามใช้ช่วงเวลาซ้อนกันในเว็บเดียวกันหรือรวมยอดจาก GA4 เข้ามาอีก</li>
 <li>การนำเข้าสำเร็จจะแทนชุดเดิม ไฟล์อยู่ในหน่วยความจำของเบราว์เซอร์เท่านั้น ปิดหน้าเพื่อล้างข้อมูล ใช้ไฟล์ที่ตัดข้อมูลส่วนตัวออกแล้ว ขนาดรวมไม่เกิน 25 MB</li>
 <li>ตัวเลขเป็นจำนวนครั้งที่คลิก อาจขาดช่วงตามอายุ Logs การตั้งค่าความเป็นส่วนตัวและการส่งข้อมูล หน้าไม่มีคลิกจะไม่ปรากฏ การคำนวณอัตราคลิกต้องมีจำนวนการแสดงปุ่มด้วย หมวดสินค้าอิงชื่อหน้า คำแนะนำใช้กฎจากยอดที่เลือก</li></ol></details>
-<footer><small>AMPHON TRADING · RC56 &nbsp; / &nbsp; อ่านข้อมูลจากเซิร์ฟเวอร์เดียวกัน • รีเฟรชทุก 5 นาที</small></footer></main>
+<footer><small>AMPHON TRADING · RC57 &nbsp; / &nbsp; อ่านข้อมูลจากเซิร์ฟเวอร์เดียวกัน • รีเฟรชทุก 5 นาที</small></footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), sites={buyhubthai:'BuyHubThai',camera:'รับซื้อกล้องมือสอง',khonkaen:'ขอนแก่น',ubon:'อุบล',korat:'โคราช'},products={general:'ทั่วไป',tablet:'แท็บเล็ต',notebook:'โน้ตบุ๊ก',phone:'มือถือ',camera:'กล้อง',game:'เกม',gpu:'การ์ดจอ',display:'จอภาพ',printer:'เครื่องพิมพ์',audio:'เครื่องเสียง',computer:'คอมพิวเตอร์',watch:'นาฬิกา',drone:'โดรน'},buttons={header:'เมนูบน',hero:'ส่วนเปิดหน้า',sticky:'แถบติดหน้าจอ',floating:'ปุ่มลอย',sidebar:'ด้านข้าง',content:'ในเนื้อหา',bottom:'ท้ายเนื้อหา',footer:'ส่วนท้ายเว็บ'};
@@ -164,7 +167,33 @@ function drawPriority(a,b,site,device){
   }
 }
 
+function healthSummary(data,from,to){
+ const totals=Object.fromEntries(Object.keys(sites).map(k=>[k,{count:0,last:''}]));
+ for(const r of data){
+   if(r.day<from||r.day>to||!totals[r.site]||r.clicks<=0)continue;
+   const x=totals[r.site];x.count+=r.clicks;if(r.day>x.last)x.last=r.day;
+ }
+ return Object.entries(totals).map(([key,x])=>{
+   const days=x.last?(Date.parse(to)-Date.parse(x.last))/86400000:null;
+   const state=days===null?'ไม่มีคลิกในช่วงนี้':days>=2?'ควรตรวจ • ไม่มีคลิก '+days+' วันเต็ม':'พบคลิก';
+   return sites[key]+' · '+state+' · '+x.count+' คลิก'+(x.last?' · ล่าสุด '+x.last:'');
+ });
+}
+function drawHealth(){
+ const box=$('health'), list=$('healthRows'); list.replaceChildren();
+ box.hidden=(!active&&!demo)||(active&&stale);
+ if(box.hidden)return;
+ const range=new URLSearchParams(period);
+ const from=demo?rows.map(r=>r.day).sort()[0]:range.get('from');
+ const to=demo?rows.map(r=>r.day).sort().pop():[range.get('to'),thaiDay(1)].sort()[0];
+ $('healthNote').textContent=(demo?'ข้อมูลจำลอง':stage.toUpperCase())+' • '+(from>to?'ยังไม่มีวันเต็มในช่วงที่เลือก':from+' ถึง '+to+' • ขาดคลิกไม่ได้แปลว่าระบบขัดข้อง');
+ if(from>to)return;
+ for(const label of healthSummary(rows,from,to)){
+   const p=document.createElement('p'); p.textContent=label;list.append(p);
+ }
+}
 function draw(){
+drawHealth();
 showMonitoring();
 let a=$('start').value,b=$('end').value,s=$('site').value,d=$('device').value;
 renderWeeks(a,b,s,d);drawPriority(a,b,s,d);
@@ -215,7 +244,7 @@ return [result,false,mode+' • รับ '+fmt(result.length)+' รายกา
 $('file').onchange=async e=>{let files=[...e.target.files];e.target.value='';if(!files.length)return;try{if(files.reduce((a,b)=>a+b.size,0)>25000000)throw Error('ไฟล์รวมเกิน 25 MB');replace(...parse(await Promise.all(files.map(f=>f.text()))))}catch(err){$('note').textContent='นำเข้าไม่สำเร็จ • '+(err instanceof SyntaxError?'รูปแบบ JSON ไม่ถูกต้อง':err.message)+' • ยังแสดงชุดเดิม'}};
 $('download').onclick=()=>{let keys=['day','site','product_group','cta_location','device_context','page_path'],map=new Map;for(let r of current){let k=keys.map(x=>r[x]).join(',');map.set(k,(map.get(k)||0)+r.clicks)}
 let lines=['source,'+keys.join(',')+',clicks',...[...map].sort().map(([k,n])=>(demo?'DEMO':active?stage:'RC51')+','+k+','+n)];
-let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='AMPHON-RC56'+(demo?'-DEMO':active?'-'+stage:'')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='AMPHON-RC57'+(demo?'-DEMO':active?'-'+stage:'')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 
 let rolling=false,stale=false;
 let active=false,stage='',secret='',period='',epoch=0,busy=false;
@@ -246,7 +275,7 @@ async function refresh(first=false){
   $('live').textContent='เชื่อมต่อแล้ว • '+new Date().toLocaleString('th-TH',{timeZone:'Asia/Bangkok'})+' • รีเฟรชทุก 5 นาที';
   if(first)reset();else draw();
  }catch{
-  if(ticket===epoch){stale=true;$('monitor').hidden=true;$('priority').hidden=true;}
+  if(ticket===epoch){stale=true;$('health').hidden=true;$('monitor').hidden=true;$('priority').hidden=true;}
   if(ticket===epoch)$('live').textContent='อ่านไม่ได้ • ตรวจการเชื่อมต่อและลองลดช่วงวันที่ • ข้อมูลที่เห็นยังไม่อัปเดต';
  }finally{if(ticket===epoch)busy=false}
 }
