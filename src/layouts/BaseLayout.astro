@@ -78,6 +78,7 @@ const baseGraph = [orgJsonLd(), localBusinessJsonLd(), websiteJsonLd(), ...jsonL
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageAbs} />
     <JsonLd data={baseGraph} />
+    <script is:inline defer src="/rc51-line.js" data-site="buyhubthai" data-page={Astro.url.pathname}></script>
   </head>
   <body class="min-h-screen min-w-0 overflow-x-hidden pb-0">
     <a href="#main-content" class="skip-link">ข้ามไปยังเนื้อหา</a>
