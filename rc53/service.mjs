@@ -76,6 +76,7 @@ export async function scheduled(event,env){
  await env.DB.prepare('DELETE FROM rc59_round WHERE slot<=?').bind(slot-8640).run();
 }
 export function historyOf(rounds,now){
+ const observed=Object.fromEntries(Object.keys(productionChecks).map(site=>[site,{good:0,total:0}]));
  const changes=[];
  let prev=null,missing=0;
  for(const row of rounds){
@@ -85,6 +86,7 @@ export function historyOf(rounds,now){
      changes.push({time:row.checked,state:'gap',count:row.slot-prev.slot-1});
    }
    for(const c of current){
+     if(observed[c.site]){observed[c.site].total++;if(healthy(c.state))observed[c.site].good++;}
      const before=prev?.checks.find(x=>x.site===c.site);
      if(!healthy(c.state)&&(!before||healthy(before.state)||row.slot!==prev.slot+1))
        changes.push({site:c.site,time:row.checked,state:c.state});
@@ -93,7 +95,7 @@ export function historyOf(rounds,now){
    }
    prev={...row,checks:current};
  }
- return {latest:prev,missing,rounds:rounds.length,stale:!prev||now-prev.checked>2*interval,changes:changes.reverse().slice(0,30)};
+ return {observed,latest:prev,missing,rounds:rounds.length,stale:!prev||now-prev.checked>2*interval,changes:changes.reverse().slice(0,30)};
 }
 
 async function handle(req,env,html){
