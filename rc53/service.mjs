@@ -1,0 +1,56 @@
+const allowed = {
+  site:'korat khonkaen ubon camera buyhubthai',
+  product_group:'general tablet notebook phone camera game gpu display printer audio computer watch drone',
+  cta_location:'header hero sticky floating sidebar content bottom footer',
+  device_context:'mobile desktop', page_type:'home article area repair detail',
+  event:'line_click', contact_method:'line'
+};
+const valid=(key,value)=>typeof value==='string' && allowed[key].split(' ').includes(value);
+function auth(req,key,env) {
+  const expected=env[key];
+  if(!/^[a-f0-9]{64}$/.test(expected||'')) return false;
+  const keys=['READ_KEY',...allowed.site.split(' ').map(s=>'WRITE_'+s.toUpperCase())];
+  if(keys.some(k=>k!==key && env[k]===expected)) return false;
+  const token=req.headers.get('authorization')||'';
+  if(!/^Bearer [a-f0-9]{64}$/.test(token))return false;
+  let delta=0;
+  for(let i=0;i<64;i++)delta|=expected.charCodeAt(i)^token.charCodeAt(i+7);
+  return delta===0;
+}
+function reply(status,data=null,type='application/json'){
+  return new Response(data,{status,headers:{'content-type':type,'cache-control':'no-store',
+    'x-content-type-options':'nosniff','referrer-policy':'no-referrer','x-frame-options':'DENY'}});
+}
+async function handle(req,env,html){
+  const url=new URL(req.url);
+  if (!['preview','production'].includes(env.STAGE)||!env.DB) return reply(503);
+  if (url.pathname==='/' && req.method==='GET') return reply(200,html,'text/html; charset=utf-8');
+  if(url.pathname==='/v1/report' && req.method==='GET'){
+    if(!auth(req,'READ_KEY',env))return reply(401);
+    const since=url.searchParams.get('from'),until=url.searchParams.get('to');
+    if(![since,until].every(x=>/^20\d\d-\d\d-\d\d$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().startsWith(x))||
+       since>until||Date.parse(until)-Date.parse(since)>365*86400000)return reply(400);
+    const {results}=await env.DB.prepare(`SELECT day,site,product_group,cta_location,
+      CASE WHEN page_path='/index.html' THEN '/' ELSE page_path END AS page_path,
+      device_context,count(*) AS clicks
+      FROM rc53_click WHERE day BETWEEN ? AND ? GROUP BY 1,2,3,4,5,6 ORDER BY 1,2,3,4,5,6 LIMIT 10001`).bind(since,until).all();
+    if(results.length>10000)return reply(413);
+    return reply(200,JSON.stringify({stage:env.STAGE,rows:results}));
+  }
+  if(url.pathname!=='/v1/click'||req.method!=='POST')return reply(404);
+  if(req.headers.get('content-type')!=='application/json')return reply(415);
+  const size=Number(req.headers.get('content-length'));
+  if(!Number.isInteger(size)||size<1||size>2048)return reply(413);
+  let b;
+  try{b=await req.json()}catch{return reply(400)}
+  if(!b||!valid('site',b.site)||!auth(req,'WRITE_'+b.site.toUpperCase(),env))return reply(401);
+  if(Object.keys(b).length!==9||Object.keys(allowed).some(k=>!valid(k,b[k]))||
+     typeof b.id!=='string'||!(/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(b.id))||
+     typeof b.page_path!=='string'||!/^\/[a-zA-Z0-9ก-๙_./-]{0,158}$/.test(b.page_path)||/\d{8}|\.\.|\/\//.test(b.page_path))return reply(400);
+  await env.DB.prepare(`INSERT INTO rc53_click(site,id,product_group,cta_location,page_path,device_context)
+    VALUES (?,?,?,?,?,?) ON CONFLICT(site,id) DO NOTHING`).bind(b.site,b.id,b.product_group,b.cta_location,b.page_path,b.device_context).run();
+  return reply(204);
+}
+export async function serve(req,env,html){
+  try{return await handle(req,env,html)}catch{return reply(503)}
+}
