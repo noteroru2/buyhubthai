@@ -116,7 +116,7 @@ function validate79(rows,output){
  }
 }
 async function weekly79(event,env){
- if(env.STAGE!=='preview'||event.cron!=='42 8 * * 1'||Math.abs(Date.now()-event.scheduledTime)>600000)return;
+ if(env.STAGE!=='production'||event.cron!=='42 8 * * 1'||Math.abs(Date.now()-event.scheduledTime)>600000)return;
  if(!/^sk-[A-Za-z0-9_-]{20,}$/.test(env.OPENAI_API_KEY||''))return;
  const db=env.DB,day=day74(),key=day+'/seo79',month=day.slice(0,7),reserve=300;
  if((await db.prepare('SELECT day FROM rc74_usage WHERE day=?').bind(key).all()).results.length)return;
@@ -125,7 +125,7 @@ async function weekly79(event,env){
  const ready=rows.filter(r=>r.state==='ready').map(({site,name,old})=>({site,name,...old}));
  const input=JSON.stringify(ready);
  if(!ready.length||day!==day74()||new TextEncoder().encode(input).length>20000)return;
- const hold=await db.prepare("INSERT OR IGNORE INTO rc74_usage(day,reserve,state) SELECT ?,?,'pending' WHERE (SELECT COALESCE(SUM(reserve),0) FROM rc74_usage WHERE substr(day,1,7)=?)+?<=?").bind(key,reserve,month,reserve,5000).run();
+ const hold=await db.prepare("INSERT OR IGNORE INTO rc74_usage(day,reserve,state) SELECT ?,?,'pending' WHERE (SELECT COALESCE(SUM(reserve),0) FROM rc74_usage WHERE substr(day,1,7)=?)+?<=?").bind(key,reserve,month,reserve,45000).run();
  if((hold.meta?.changes??hold.changes)!==1)return;
  let state='failed',i=null,o=null,error='';
  try{
@@ -144,7 +144,7 @@ async function weekly79(event,env){
  await db.prepare('UPDATE rc74_usage SET state=?,report=?,input_tokens=?,output_tokens=? WHERE day=?').bind(state,JSON.stringify({day,rows,error}),i,o,key).run();
 }
 async function report79(req,env){
- if(env.STAGE!=='preview')return reply(404);
+ if(!['preview','production'].includes(env.STAGE))return reply(404);
  if(!auth(req,'READ_KEY',env))return reply(401);
  if(req.method!=='GET')return reply(405);
  const {results}=await env.DB.prepare("SELECT state,report,reserve,input_tokens,output_tokens FROM rc74_usage WHERE day LIKE '%/seo79' ORDER BY day DESC LIMIT 1").bind().all();
@@ -162,7 +162,7 @@ async function report79(req,env){
 }
 
 export async function scheduled(event,env){
- if(env.STAGE==='preview'&&event.cron!=='*/5 * * * *')return weekly79(event,env);
+ if(event.cron==='42 8 * * 1')return weekly79(event,env);
  if(!['production','preview'].includes(env.STAGE)||event.cron!=='*/5 * * * *')throw Error('Invalid schedule');
  const slot=Math.floor(event.scheduledTime/interval);
  const checked=Date.now();
