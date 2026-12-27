@@ -355,10 +355,15 @@ async function ai74(req,env){
   })));
   const instructions='Write a brief Thai report for all five sites. These are PREVIEW test LINE click counts (recent 7 full Bangkok days vs previous 7), not sales or real traffic. Homepage SEO and LINE checks are live; ok means tracker and link present, null means unavailable. Give evidence and one concrete next check per site. Avoid unsupported conclusions, rankings, conversion rates and links. Plain text only.';
   if(input.length+instructions.length>5000||/[^ -~]/.test(input+instructions)||day74()!==day)throw Error();
-  const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',redirect:'error',signal:AbortSignal.timeout(35000),
+  const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',redirect:'manual',signal:AbortSignal.timeout(35000),
    headers:{authorization:'Bearer '+env.OPENAI_API_KEY,'content-type':'application/json'},
    body:JSON.stringify({model:'gpt-5.4-mini-2026-03-17',store:false,service_tier:'default',instructions,input,max_output_tokens:1200})});
-  if(!response.ok)throw Error();
+  if(!response.ok){
+   const error=await response.json().catch(()=>null);
+   const code=error?.error?.code;
+   report='HTTP '+response.status+(['invalid_api_key','insufficient_quota','model_not_found','rate_limit_exceeded','unsupported_parameter','invalid_value'].includes(code)?' '+code:'');
+   throw Error();
+  }
   const data=await response.json();
   const message=data.output.filter(x=>x.type==='message'&&x.role==='assistant').flatMap(x=>x.content).filter(x=>x.type==='output_text'&&typeof x.text==='string').map(x=>x.text).join('\n').trim();
   if(data.status!=='completed'||!message||message.length>8000)throw Error();
