@@ -213,12 +213,46 @@ export function trend64(rows,now){
  });
  return {checked:last?.checked??null,stale,count:samples.length,sites};
 }
+// Group only adjacent failed samples. A gap cannot establish recovery or continuity.
+export function timeline65(rows,now){
+ const end=Math.floor(now/quarter64);
+ const samples=rows.filter(r=>r.slot<=end&&r.slot>end-672)
+  .sort((a,b)=>a.slot-b.slot).map(r=>({...r,checks:JSON.parse(r.checks)}));
+ const incidents=[],totals=[];
+ const reasons=['tag','site','route','line','script','home'];
+ for(const site of Object.keys(productionChecks)){
+  let run=null,passed=0,observed=0,single=0;
+  function close(status,restored=null){
+   if(!run)return;
+   if(run.failures>=2)incidents.push({...run,status,restored});
+   else single++;
+   run=null;
+  }
+  let prior;
+  for(const row of samples){
+   if(row.slot!==prior+1)close('gap');
+   prior=row.slot;
+   const state=row.checks.find(x=>x.site===site)?.state;
+   if(state==='ok'){observed++;passed++;close('restored',row.checked);continue}
+   if(!reasons.includes(state)){close('gap');continue}
+   observed++;
+   if(!run)run={site,started:row.checked,confirmed:null,failures:0};
+   run.last=row.checked;run.reason=state;run.failures++;
+   if(run.failures===2)run.confirmed=row.checked;
+  }
+  if(run)close(now-run.last>2*quarter64?'gap':'open');
+  totals.push({site,observed,passed,single});
+ }
+ incidents.sort((a,b)=>Number(b.status==='open')-Number(a.status==='open')||b.last-a.last);
+ return {totals,incidents,first:samples[0]?.checked??null,last:samples.at(-1)?.checked??null,rounds:samples.length};
+}
+
 async function history64(req,env){
  if(req.method!=='GET')return reply(405);
  if(!auth(req,'READ_KEY',env))return reply(401);
  const now=Date.now();
- const {results}=await env.DB.prepare('SELECT slot,checked,checks FROM rc64_home WHERE slot>? ORDER BY slot DESC LIMIT 96').bind(Math.floor(now/quarter64)-96).all();
- return reply(200,JSON.stringify(trend64(results,now)));
+ const {results}=await env.DB.prepare('SELECT slot,checked,checks FROM rc64_home WHERE slot>? ORDER BY slot DESC LIMIT 672').bind(Math.floor(now/quarter64)-672).all();
+ return reply(200,JSON.stringify({...trend64(results,now),timeline:timeline65(results,now)}));
 }
 
 async function handle(req,env,html){
