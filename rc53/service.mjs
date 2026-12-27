@@ -215,7 +215,27 @@ export function trend64(rows,now){
 }
 // Group only adjacent failed samples. A gap cannot establish recovery or continuity.
 // Thai calendar dates, distinct from the rolling 672-slot incident window.
+// Slots preceding a site's first known sample are not evidence of a failed check.
+// The active quarter can still produce a result; only closed slots count as gaps.
+function coverage71(days,first,end){
+ const startToday=end-(end+28)%96;
+ for(const [i,d] of days.entries()){
+  const start=startToday-96*i;
+  d.coverage={};
+  for(const [site,counts] of Object.entries(d.sites)){
+   const known=Number.isInteger(first[site]);
+   const before=known?Math.min(d.slots,Math.max(0,first[site]-start)):0;
+   const unknown=known?0:d.slots;
+   const pending=known&&i===0&&!counts.current?1:0;
+   const expected=d.slots-before-unknown-pending;
+   d.coverage[site]={before,unknown,pending,expected,gap:expected-counts.observed};
+   delete counts.current;
+  }
+ }
+ return days;
+}
 function daily70(samples,end){
+ const first={};
  const today=Math.floor((end+28)/96);
  const days=Array.from({length:7},(_,i)=>{
   const day=today-i;
@@ -224,15 +244,17 @@ function daily70(samples,end){
  });
  for(const row of samples){
   const day=days[today-Math.floor((row.slot+28)/96)];
-  if(!day)continue;
-  for(const site of Object.keys(day.sites)){
+  for(const site of Object.keys(productionChecks)){
    const state=row.checks.find(x=>x.site===site)?.state;
    if(!['ok','home','tag','site','route','line','script'].includes(state))continue;
+   if(first[site]===undefined)first[site]=row.slot;
+   if(!day)continue;
    const counts=day.sites[site];counts.observed++;
+   if(row.slot===end)counts.current=true;
    if(state==='ok')counts.passed++;
   }
  }
- return days;
+ return coverage71(days,first,end);
 }
 
 export function timeline65(rows,now){
