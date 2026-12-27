@@ -24,18 +24,23 @@ const content=async()=>{
 let calls=[];
 ctx.fetch=async(url,opts)=>{
  assert.equal(url,'/v1/ai');calls.push(opts.method);
+ if(opts.method==='POST')assert.equal(opts.headers['x-rc76-mode'],'seo');
  if(opts.method==='POST')assert.equal(opts.headers['x-rc74-day'],'2026-12-27');
- return Response.json({day:'2026-12-27',ready:true,allowed:opts.method==='GET',state:opts.method==='GET'?'idle':'done',reserved:100,cap:50000,report:'<script>example'});
+ return Response.json({day:'2026-12-27',evidence:[{site:'camera',todayPartial:1,recent:0,prior:0,daysWithClicks:0}],ready:true,allowed:opts.method==='GET',state:opts.method==='GET'?'idle':'done',reserved:100,cap:50000,report:'<script>example'});
 };
 await run("stage='preview';active=true;demo=false;stale=false;secret='sample';load74()");
 assert.equal(nodes.run74.disabled,false);
+nodes.mode76.value='seo';nodes.mode76.onchange();assert.match(nodes.run74.textContent,/3 บาท/);
+run('remaining76=200;sync76()');assert.equal(nodes.run74.disabled,true);
+run('remaining76=300;sync76()');assert.equal(nodes.run74.disabled,false);
 await run('load74(true)');
 assert.equal(nodes.run74.disabled,true);
 assert.equal(nodes.result74.textContent,'<script>example');
 assert.deepEqual(calls,['GET','POST']);
 await run("stage='production';load74()");
 assert.match(nodes.scope74.textContent,/ข้อมูลจริง/);
-nodes.stop.onclick();assert.equal(nodes.result74.textContent,'');assert.equal(nodes.ai74.hidden,true);
+assert.equal(nodes.facts76.children[0].children[1].textContent,'1');
+nodes.stop.onclick();assert.equal(nodes.facts76.children.length,0);assert.equal(nodes.result74.textContent,'');assert.equal(nodes.ai74.hidden,true);
 nodes.key.value='invalid';nodes.load.onclick();assert.match(nodes.live.textContent,/READ_KEY/);
 nodes.key.value='c'.repeat(64);nodes.from.value='2026-12-27';nodes.to.value='2026-12-26';nodes.load.onclick();
 assert.match(nodes.live.textContent,/366/);assert.deepEqual(calls,['GET','POST','GET']);
