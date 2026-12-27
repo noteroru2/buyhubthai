@@ -141,11 +141,54 @@ async function verify62(req,env){
  return reply(results.length===1?204:503);
 }
 
+// Read only fixed production origins. Never forward headers or follow links.
+function line63(site,href){
+ try{
+  const u=new URL(href);
+  if(u.protocol!=='https:'||u.username||u.password||u.port)return false;
+  const p=decodeURIComponent(u.pathname).replace(/\/$/,'');
+  return site==='camera'?u.hostname==='lin.ee'&&['/Nh7ZANi','/jItlaqF'].includes(p)
+   :u.hostname==='line.me'&&/^\/(?:R\/)?(?:ti\/p|oaMessage)\/@buyhub$/i.test(p);
+ }catch{return false}
+}
+async function inspect63(site){
+ const origin='https://'+productionChecks[site];
+ const opts={redirect:'manual',signal:AbortSignal.timeout(7500),cache:'no-store'};
+ let state='home';
+ try{
+  const home=await fetch(origin+'/',opts);
+  if(home.status!==200||!/^text\/html\b/i.test(home.headers.get('content-type')||''))return {site,state};
+  let count=0,correct=false,root=false,link=false;
+  const page=new HTMLRewriter().on('script[src]',{element(el){
+   if(el.getAttribute('src')!=='/rc51-line.js')return;
+   count++;correct=el.getAttribute('data-site')===site;root=el.getAttribute('data-page')==='/';
+  }}).on('a[href]',{element(el){if(!link)link=line63(site,el.getAttribute('href'))}}).transform(home);
+  await page.body.pipeTo(new WritableStream({write(){}}));
+  if(count!==1)return {site,state:'tag'};
+  if(!correct)return {site,state:'site'};
+  if(!root)return {site,state:'route'};
+  if(!link)return {site,state:'line'};
+  state='script';
+  const js=await fetch(origin+'/rc51-line.js',opts);
+  if(js.status!==200||!/^(?:text|application)\/(?:java|ecma)script\b/i.test(js.headers.get('content-type')||''))return {site,state};
+  const code=await js.text();
+  if(code.includes('rc51IsLine')&&code.includes('/api/line-click')&&code.includes('line_click'))state='ok';
+ }catch{}
+ return {site,state}
+}
+async function audit63(req,env){
+ if(req.method!=='GET')return reply(405);
+ if(!auth(req,'READ_KEY',env))return reply(401);
+ const checks=await Promise.all(Object.keys(productionChecks).map(inspect63));
+ return reply(200,JSON.stringify({checks,checked:Date.now()}));
+}
+
 async function handle(req,env,html){
   const url=new URL(req.url);
   if (!['preview','production'].includes(env.STAGE)||!env.DB) return reply(503);
   if (url.pathname==='/' && req.method==='GET') return reply(200,html,'text/html; charset=utf-8');
   if(url.pathname==='/v1/verify')return verify62(req,env);
+  if(url.pathname==='/v1/homepages')return audit63(req,env);
   if(url.pathname==='/v1/history' && req.method==='GET'){
     if(!auth(req,'READ_KEY',env))return reply(401);
     const now=Date.now(),slot=Math.floor(now/interval);
