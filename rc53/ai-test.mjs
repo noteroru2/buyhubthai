@@ -23,6 +23,7 @@ const run=()=>call('POST',day);
 await Promise.all([run(),run(),run()]);
 const data=await (await call()).json();
 assert.equal(calls,1);assert.equal(data.report,'ผลทดสอบ');assert.equal(data.reserved,100);assert.equal(data.allowed,false);
+assert.equal(body.model,'gpt-5.4-mini-2026-03-17');
 assert.equal(JSON.parse(body.input).length,5);assert.equal(body.store,false);assert.equal(body.max_output_tokens,1200);
 assert.ok(!JSON.stringify(body).includes(env.OPENAI_API_KEY));
 DB.prepare("UPDATE rc74_usage SET day=?,reserve=50000").bind(day.slice(0,7)+'-00').run();
