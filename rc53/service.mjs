@@ -74,6 +74,9 @@ export async function scheduled(event,env){
     .bind(slot,checked,JSON.stringify(checks)).run();
  await recordIncidents(env.DB,slot);
  await env.DB.prepare('DELETE FROM rc59_round WHERE slot<=?').bind(slot-8640).run();
+ if(slot%3===0&&env.STAGE==='production'){
+  try{await record64(env.DB,event.scheduledTime)}catch{console.error('RC64 homepage sample unavailable')}
+ }
 }
 export function historyOf(rounds,now){
  const observed=Object.fromEntries(Object.keys(productionChecks).map(site=>[site,{good:0,total:0}]));
@@ -183,12 +186,48 @@ async function audit63(req,env){
  return reply(200,JSON.stringify({checks,checked:Date.now()}));
 }
 
+// Use the existing 5-minute trigger every third slot. Keep API incidents independent.
+const quarter64=900000;
+export async function record64(db,when){
+ const slot=Math.floor(when/quarter64);
+ const checks=await Promise.all(Object.keys(productionChecks).map(inspect63));
+ await db.prepare('INSERT OR IGNORE INTO rc64_home(slot,checked,checks) VALUES(?,?,?)')
+   .bind(slot,Date.now(),JSON.stringify(checks)).run();
+ await db.prepare('DELETE FROM rc64_home WHERE slot<=?').bind(slot-672).run();
+}
+export function trend64(rows,now){
+ const slot=Math.floor(now/quarter64);
+ const samples=rows.filter(r=>r.slot<=slot&&r.slot>slot-96).map(r=>({...r,checks:JSON.parse(r.checks)}));
+ const [last,prev]=samples;
+ const stale=!last||now-last.checked>2*quarter64;
+ const sites=Object.keys(productionChecks).map(site=>{
+  const state=r=>r?.checks.find(c=>c.site===site)?.state;
+  const latest=state(last),before=state(prev);
+  const adjacent=prev&&last.slot===prev.slot+1;
+  let status='unknown';
+  if(!stale&&latest){
+   if(latest==='ok')status=adjacent&&before&&before!=='ok'?'restored':'ok';
+   else status=adjacent&&before&&before!=='ok'?'alert':'watch';
+  }
+  return {site,status,reason:latest||null,passed:samples.filter(r=>state(r)==='ok').length};
+ });
+ return {checked:last?.checked??null,stale,count:samples.length,sites};
+}
+async function history64(req,env){
+ if(req.method!=='GET')return reply(405);
+ if(!auth(req,'READ_KEY',env))return reply(401);
+ const now=Date.now();
+ const {results}=await env.DB.prepare('SELECT slot,checked,checks FROM rc64_home WHERE slot>? ORDER BY slot DESC LIMIT 96').bind(Math.floor(now/quarter64)-96).all();
+ return reply(200,JSON.stringify(trend64(results,now)));
+}
+
 async function handle(req,env,html){
   const url=new URL(req.url);
   if (!['preview','production'].includes(env.STAGE)||!env.DB) return reply(503);
   if (url.pathname==='/' && req.method==='GET') return reply(200,html,'text/html; charset=utf-8');
   if(url.pathname==='/v1/verify')return verify62(req,env);
   if(url.pathname==='/v1/homepages')return audit63(req,env);
+  if(url.pathname==='/v1/homepage-history')return history64(req,env);
   if(url.pathname==='/v1/history' && req.method==='GET'){
     if(!auth(req,'READ_KEY',env))return reply(401);
     const now=Date.now(),slot=Math.floor(now/interval);
