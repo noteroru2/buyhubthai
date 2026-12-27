@@ -22,7 +22,7 @@ const content=async()=>{
  return bytes.subarray(3).toString('utf8').trimEnd().split('\r\n');
 };
 nodes.demo.onclick();
-nodes.export67.onclick();assert.match(name,/RC69-DEMO-monitor/);
+nodes.export67.onclick();assert.match(name,/RC70-DEMO-monitor/);
 let lines=await content();assert.equal(lines.length,6);
 assert.ok(lines.slice(1).every(l=>l.startsWith('"DEMO",')));
 assert.ok(lines.some(l=>l.includes('BuyHubThai')&&l.includes('เร่งตรวจ')));

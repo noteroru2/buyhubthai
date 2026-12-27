@@ -214,6 +214,27 @@ export function trend64(rows,now){
  return {checked:last?.checked??null,stale,count:samples.length,sites};
 }
 // Group only adjacent failed samples. A gap cannot establish recovery or continuity.
+// Thai calendar dates, distinct from the rolling 672-slot incident window.
+function daily70(samples,end){
+ const today=Math.floor((end+28)/96);
+ const days=Array.from({length:7},(_,i)=>{
+  const day=today-i;
+  return {date:new Date(day*86400000).toISOString().slice(0,10),slots:i?96:end+28-day*96+1,
+   sites:Object.fromEntries(Object.keys(productionChecks).map(k=>[k,{passed:0,observed:0}]))};
+ });
+ for(const row of samples){
+  const day=days[today-Math.floor((row.slot+28)/96)];
+  if(!day)continue;
+  for(const site of Object.keys(day.sites)){
+   const state=row.checks.find(x=>x.site===site)?.state;
+   if(!['ok','home','tag','site','route','line','script'].includes(state))continue;
+   const counts=day.sites[site];counts.observed++;
+   if(state==='ok')counts.passed++;
+  }
+ }
+ return days;
+}
+
 export function timeline65(rows,now){
  const end=Math.floor(now/quarter64);
  const samples=rows.filter(r=>r.slot<=end&&r.slot>end-672)
@@ -244,7 +265,7 @@ export function timeline65(rows,now){
   totals.push({site,observed,passed,single});
  }
  incidents.sort((a,b)=>Number(b.status==='open')-Number(a.status==='open')||b.last-a.last);
- return {totals,incidents,first:samples[0]?.checked??null,last:samples.at(-1)?.checked??null,rounds:samples.length};
+ return {daily:daily70(samples,end),totals,incidents,first:samples[0]?.checked??null,last:samples.at(-1)?.checked??null,rounds:samples.length};
 }
 
 async function history64(req,env){
