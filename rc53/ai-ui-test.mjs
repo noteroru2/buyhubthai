@@ -1,0 +1,39 @@
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const html=readFileSync(new URL('./dashboard.html',import.meta.url),'utf8');
+class El{
+ children=[];style={};value='';
+ add(x){this.append(x)}
+ append(x){this.children.push(x)}
+ replaceChildren(){this.children=[]}
+ setAttribute(){}
+}
+const nodes=Object.fromEntries(Array.from(html.matchAll(/id="(\w+)"/g),m=>[m[1],new El]));
+const ctx=vm.createContext({document:{getElementById:k=>nodes[k],createElement:()=>new El},window:{addEventListener(){}},Option:El,URLSearchParams,AbortSignal,setInterval(){}});
+const run=s=>vm.runInContext(s,ctx);
+run(html.split('<script>')[1].split('</script>')[0]);
+let file,name,downloads=0;
+Object.assign(ctx,{Blob,URL:{createObjectURL(b){file=b;return 'blob:local'},revokeObjectURL(){}},setTimeout:f=>f()});
+El.prototype.click=function(){name=this.download;downloads++};
+const content=async()=>{
+ const bytes=Buffer.from(await file.arrayBuffer());
+ assert.equal(bytes.subarray(0,3).toString('hex'),'efbbbf');
+ return bytes.subarray(3).toString('utf8').trimEnd().split('\r\n');
+};
+let calls=[];
+ctx.fetch=async(url,opts)=>{
+ assert.equal(url,'/v1/ai');calls.push(opts.method);
+ if(opts.method==='POST')assert.equal(opts.headers['x-rc74-day'],'2026-12-27');
+ return Response.json({day:'2026-12-27',ready:true,allowed:opts.method==='GET',state:opts.method==='GET'?'idle':'done',reserved:100,cap:50000,report:'<script>example'});
+};
+await run("stage='preview';active=true;demo=false;stale=false;secret='sample';load74()");
+assert.equal(nodes.run74.disabled,false);
+await run('load74(true)');
+assert.equal(nodes.run74.disabled,true);
+assert.equal(nodes.result74.textContent,'<script>example');
+assert.deepEqual(calls,['GET','POST']);
+await run("stage='production';load74()");
+assert.match(nodes.scope74.textContent,/ข้อมูลจริง/);
+nodes.stop.onclick();assert.equal(nodes.result74.textContent,'');assert.equal(nodes.ai74.hidden,true);
+console.log('RC74 UI ok');

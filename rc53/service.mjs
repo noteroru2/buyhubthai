@@ -322,10 +322,65 @@ async function history64(req,env){
  return reply(200,JSON.stringify({...trend64(results,now),timeline:timeline65(results,now)}));
 }
 
+// All amounts are satang. One bounded request per Bangkok day, shared by five sites.
+// 5000 ASCII bytes + message overhead (<8192 tokens), 1200 output tokens.
+// At $0.40/$1.60 per million and a planning rate of 50 THB/USD, under 27 satang.
+// Keep a full baht reserved even after timeout. No retries, tools or client prompts.
+const reserve74=100;
+function day74(offset=0,now=Date.now()){return new Date(now+25200000-offset*86400000).toISOString().slice(0,10)}
+async function ai74(req,env){
+ if(!auth(req,'READ_KEY',env))return reply(401);
+ if(!['production','preview'].includes(env.STAGE))return reply(403);
+ const live=env.STAGE==='production',cap74=live?45000:5000;
+ if(!['GET','POST'].includes(req.method))return reply(405);
+ const db=env.DB,now=Date.now(),day=day74(0,now),month=day.slice(0,7);
+ const ready=/^sk-[A-Za-z0-9_-]{20,}$/.test(env.OPENAI_API_KEY||'');
+ const status=async()=>{
+  const {results}=await db.prepare('SELECT day,reserve,state,report FROM rc74_usage WHERE substr(day,1,7)=? ORDER BY day DESC').bind(month).all();
+  const used=results.reduce((a,b)=>a+b.reserve,0);
+  const today=results.find(x=>x.day===day);
+  return reply(200,JSON.stringify({day,ready,cap:cap74,reserved:used,allowed:ready&&!today&&used+reserve74<=cap74,state:today?.state||'idle',report:today?.report||''}));
+ };
+ if(req.method==='GET')return status();
+ if(req.headers.get('x-rc74-day')!==day||req.body!==null)return reply(400);
+ if(!ready)return reply(503);
+ const r=await db.prepare("INSERT OR IGNORE INTO rc74_usage(day,reserve,state) SELECT ?,?,'pending' WHERE (SELECT COALESCE(SUM(reserve),0) FROM rc74_usage WHERE substr(day,1,7)=?)+?<=?").bind(day,reserve74,month,reserve74,cap74).run();
+ if((r.meta?.changes??r.changes)!==1)return status();
+ let state='failed',report=null,i=null,o=null;
+ try{
+  const {results}=await db.prepare('SELECT site, SUM(day>=?) recent, SUM(day<?) prior FROM rc53_click WHERE day>=? AND day<? GROUP BY site').bind(day74(7,now),day74(7,now),day74(14,now),day).all();
+  const seo={};
+  const input=JSON.stringify(await Promise.all(Object.keys(productionChecks).map(async site=>{
+   const {state}=await inspect63(site,seo),row=results.find(x=>x.site===site);
+   return {site,homepageLine:state,seo:seo[site]||null,recent:row?.recent??0,prior:row?.prior??0};
+  })));
+  const instructions='Write a brief Thai report for all five sites. These are '+(live?'production aggregated':'PREVIEW test')+' LINE click counts (recent 7 full Bangkok days vs previous 7), not sales or unique visitors. Homepage SEO and LINE checks are live; ok means tracker and link present, null means unavailable. Give evidence and one concrete next check per site. Avoid unsupported conclusions, rankings, conversion rates and links. Plain text only.';
+  if(input.length+instructions.length>5000||/[^ -~]/.test(input+instructions)||day74()!==day)throw Error();
+  const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',redirect:'manual',signal:AbortSignal.timeout(35000),
+   headers:{authorization:'Bearer '+env.OPENAI_API_KEY,'content-type':'application/json'},
+   body:JSON.stringify({model:'gpt-5.4-mini-2026-03-17',store:false,service_tier:'default',instructions,input,max_output_tokens:1200})});
+  if(!response.ok){
+   const error=await response.json().catch(()=>null);
+   const code=error?.error?.code;
+   report='HTTP '+response.status+(['invalid_api_key','insufficient_quota','model_not_found','rate_limit_exceeded','unsupported_parameter','invalid_value'].includes(code)?' '+code:'');
+   throw Error();
+  }
+  const data=await response.json();
+  const message=data.output.filter(x=>x.type==='message'&&x.role==='assistant').flatMap(x=>x.content).filter(x=>x.type==='output_text'&&typeof x.text==='string').map(x=>x.text).join('\n').trim();
+  if(data.status!=='completed'||!message||message.length>8000)throw Error();
+  i=data.usage.input_tokens;o=data.usage.output_tokens;
+  if(![i,o].every(Number.isSafeInteger)){i=o=null;throw Error()}
+  state='done';report=message;
+ }catch{}
+ await db.prepare('UPDATE rc74_usage SET state=?,report=?,input_tokens=?,output_tokens=? WHERE day=?').bind(state,report,i,o,day).run();
+ return status();
+}
+
 async function handle(req,env,html){
   const url=new URL(req.url);
   if (!['preview','production'].includes(env.STAGE)||!env.DB) return reply(503);
   if (url.pathname==='/' && req.method==='GET') return reply(200,html,'text/html; charset=utf-8');
+  if(url.pathname==='/v1/ai')return ai74(req,env);
   if(url.pathname==='/v1/verify')return verify62(req,env);
   if(url.pathname==='/v1/homepages')return audit63(req,env);
   if(url.pathname==='/v1/homepage-history')return history64(req,env);
