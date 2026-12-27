@@ -357,7 +357,7 @@ async function ai74(req,env){
   if(input.length+instructions.length>5000||/[^ -~]/.test(input+instructions)||day74()!==day)throw Error();
   const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',redirect:'error',signal:AbortSignal.timeout(35000),
    headers:{authorization:'Bearer '+env.OPENAI_API_KEY,'content-type':'application/json'},
-   body:JSON.stringify({model:'gpt-4.1-mini-2025-04-14',store:false,service_tier:'default',instructions,input,max_output_tokens:1200})});
+   body:JSON.stringify({model:'gpt-5.4-mini-2026-03-17',store:false,service_tier:'default',instructions,input,max_output_tokens:1200})});
   if(!response.ok)throw Error();
   const data=await response.json();
   const message=data.output.filter(x=>x.type==='message'&&x.role==='assistant').flatMap(x=>x.content).filter(x=>x.type==='output_text'&&typeof x.text==='string').map(x=>x.text).join('\n').trim();
