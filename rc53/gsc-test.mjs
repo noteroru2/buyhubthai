@@ -58,7 +58,7 @@ import vm from 'node:vm';
 const page=await serve(new Request('https://local/search-console'),env,'');
 assert.equal(page.status,200);
 const code=(await page.text()).split('<script>')[1].split('</script>')[0];
-const ctx=vm.createContext({URL,document:{getElementById:()=>({})},window:{addEventListener(){}}});
+const ctx=vm.createContext({URL,document:{getElementById:()=>({append(){}}),createElement:()=>({append(){}})},window:{addEventListener(){}}});
 vm.runInContext(code,ctx);
 ctx.items=['sc-domain:a.com','https://a.com/','https://www.a.com/','https://b.com/','sc-domain:c.com'].map((siteUrl,i)=>({siteUrl,permissionLevel:i===4?'siteUnverifiedUser':'siteOwner'}));
 const groups=vm.runInContext('groupSites(items)',ctx);
