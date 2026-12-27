@@ -157,6 +157,130 @@ async function reviews81(db,drafts){
   return {day,checked,rows};
  }catch{return null}
 }
+// Commit-pinned recovery records. Never forward dashboard credentials or follow redirects.
+const recovery83={
+ "ubon": {
+  "url": "https://rubsueubon-8pz5y6d3r-amphons-projects-bb1ec3bf.vercel.app/",
+  "sha": "8dda102c22d3371b86662ebfc799631b2ef942cb",
+  "pr": 18,
+  "source": "Vercel",
+  "mode": "browser"
+ },
+ "khonkaen": {
+  "url": "https://buyitkhonkan-nr5kurvrp-amphons-projects-bb1ec3bf.vercel.app/",
+  "sha": "f512d4ea27c958219d8d610d151cc586d30ca7a7",
+  "pr": 15,
+  "source": "Vercel",
+  "mode": "browser"
+ },
+ "korat": {
+  "url": "https://buyitkorat-46nbb1t1s-amphons-projects-bb1ec3bf.vercel.app/",
+  "sha": "416ff64a9fc3463a1575bc1e2c05eb6602b9e6e7",
+  "pr": 14,
+  "source": "Vercel",
+  "mode": "browser"
+ },
+ "buyhubthai": {
+  "url": "https://buyhubthai-6f3vgysjb-amphons-projects-bb1ec3bf.vercel.app/",
+  "sha": "3982a74632e300f69f4d3881148e466cfba644f0",
+  "pr": 38,
+  "source": "Vercel",
+  "mode": "browser"
+ },
+ "amphon": {
+  "url": null,
+  "sha": "eadb2a6b804abbc9dcf60a6034a5146ec26a42b9",
+  "pr": 96,
+  "source": "GitHub Actions",
+  "mode": "ci"
+ },
+ "camera": {
+  "url": "https://rubsuekongmuesong-brf0gzfli-amphons-projects-bb1ec3bf.vercel.app/",
+  "sha": "20745f75c68a1bd25261e95cf88f8d2836bff3d4",
+  "pr": 19,
+  "source": "Vercel",
+  "mode": "browser"
+ },
+ "trading": {
+  "url": "https://2ad36c7e-amphontd.noteroru2.workers.dev/",
+  "sha": "154271a78974fff1b2f2334f6a7d6fb66b3d97d4",
+  "pr": 5,
+  "source": "Cloudflare",
+  "mode": "browser"
+ },
+ "winner": {
+  "url": null,
+  "sha": "f5cc9d9d78abf701f997597712da87710868628b",
+  "pr": 7,
+  "source": "Cloudflare",
+  "mode": "temporary"
+ },
+ "webuy": {
+  "url": "https://469b743d-webuy.noteroru2.workers.dev/",
+  "sha": "5ebcc122673d4fed895b901d5b59701524581104",
+  "pr": 8,
+  "source": "Cloudflare",
+  "mode": "browser"
+ },
+ "notebook": {
+  "url": "https://c3678ed9-shopbuynotebook-thai.noteroru2.workers.dev/",
+  "sha": "c0abdecc00db447ca99d63cc77ecab4e5837a26e",
+  "pr": 7,
+  "source": "Cloudflare",
+  "mode": "browser"
+ },
+ "werab": {
+  "url": "https://2d592a18-werab-v2.noteroru2.workers.dev/",
+  "sha": "9ded05bbfb8b09bac1a2dd8d548fdd614f6e0f34",
+  "pr": 4,
+  "source": "Cloudflare",
+  "mode": "browser"
+ },
+ "iphone": {
+  "url": null,
+  "sha": "981135c3f540eaa55eac8d7911fd618ea3a44ad3",
+  "pr": 5,
+  "source": "Cloudflare",
+  "mode": "temporary"
+ }
+};
+async function probe83(site){
+ const {url,mode}=recovery83[site];
+ if(!url)return {site,state:mode};
+ for(let attempt=0;attempt<2;attempt++){
+  try{
+   const r=await fetch(url,{redirect:'manual',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(5500)});
+   if(r.status!==200||!/^text\/html\b/i.test(r.headers.get('content-type')||'')){
+    await r.body?.cancel();
+    if(!attempt&&[502,503,504].includes(r.status))continue;
+    return {site,state:r.status>=300&&r.status<400?'redirect':[401,403].includes(r.status)?'protected':'http',status:r.status};
+   }
+   let title='',h1='',desc='',canonical='',nt=0,nd=0,nh=0,nc=0,size=0;
+   const blocked=v=>/(?:^|[\s,:])(noindex|none)(?:[\s,]|$)/i.test(v||'');
+   let noindex=blocked(r.headers.get('x-robots-tag'));
+   const parser=new HTMLRewriter().on('head title',{element(){nt++},text(t){if(title.length<250)title+=t.text}})
+    .on('h1',{element(){nh++},text(t){if(h1.length<250)h1+=t.text}})
+    .on('meta[name]',{element(el){
+      const k=el.getAttribute('name')?.toLowerCase(),v=el.getAttribute('content')||'';
+      if(k==='description'){nd++;desc=v}
+      if(k==='robots'&&blocked(v))noindex=true;
+    }}).on('link[rel]',{element(el){
+      if(el.getAttribute('rel')?.toLowerCase()==='canonical'){nc++;canonical=el.getAttribute('href')||''}
+    }});
+   await parser.transform(r).body.pipeTo(new WritableStream({write(chunk){size+=chunk.length;if(size>2500000)throw Error()}}));
+   const host=fleet79[site];
+   const flags={title:nt===1&&!!title.trim(),description:nd===1&&!!desc.trim(),h1:nh===1&&!!h1.trim(),canonical:nc===1&&[host,'www.'+host].some(h=>canonical==='https://'+h||canonical==='https://'+h+'/'),noindex};
+   return {site,state:Object.values(flags).every(Boolean)?'structure':'review',flags};
+  }catch{if(attempt)return {site,state:'unavailable'}}
+ }
+}
+async function check83(req,env){
+ if(!auth(req,'READ_KEY',env))return reply(401);
+ if(req.method!=='GET')return reply(405);
+ const sites=Object.keys(recovery83),rows=[];
+ while(sites.length)rows.push(...await Promise.all(sites.splice(0,3).map(probe83)));
+ return reply(200,JSON.stringify({rows}));
+}
 async function report79(req,env){
  if(!['preview','production'].includes(env.STAGE))return reply(404);
  if(!auth(req,'READ_KEY',env))return reply(401);
@@ -166,7 +290,7 @@ async function report79(req,env){
    const drafts={"korat":["buyitkkorat",14,true],"khonkaen":["buyitkhonkan",15,true],"ubon":["rubsueubon",18,true],"camera":["rubsuekongmuesong",19,true],"buyhubthai":["buyhubthai",38,true],"amphon":["amphon.co.th",95,false],"trading":["amphontd",5,false],"webuy":["webuy",8,false],"winner":["new-winnerit",6,false],"notebook":["shopbuynotebook-thai",7,false],"iphone":["shopbuyiphone-thai",4,false],"werab":["werab-v2",4,false]};
  const queue=await reviews81(env.DB,drafts);
  const archive=Object.entries(drafts).map(([site,[repo,number,quota]])=>({site,name:labels79[site],review:{repo,number,quota}}));
- if(!r)return reply(200,JSON.stringify({state:'idle',archive,queue}));
+ if(!r)return reply(200,JSON.stringify({state:'idle',archive,queue,recovery83}));
  const report=r.report?JSON.parse(r.report):null;
  if(report){
   if(report.day==='2026-12-27'){
@@ -177,7 +301,7 @@ async function report79(req,env){
   }
   report.rows=report.rows.filter(row=>Object.hasOwn(fleet79,row.site));
  }
- return reply(200,JSON.stringify({...r,report,archive,queue}))
+ return reply(200,JSON.stringify({...r,report,archive,queue,recovery83}))
 }
 
 export async function scheduled(event,env){
@@ -603,7 +727,7 @@ const consoleHtml77=String.raw`<!doctype html><html lang="th"><meta charset="utf
 #dates82,#results82{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:10px}#dates82 label,#results82 small{display:block}#results82 article{border-left:4px solid teal;margin:0;padding:14px}#dates82 input{display:block;padding:6px;margin:4px 0}</style><main><header><small>AMPHON AI OPS / SEARCH CONSOLE</small><h1>ผลค้นหา Google ทุกเว็บไซต์</h1>
 <p>อ่านข้อมูลด้วยบัญชี Google ของคุณ ใช้เฉพาะสิทธิ์อ่าน ไม่ต้องกรอก READ_KEY ข้อมูลคงอยู่ในแท็บนี้จนกว่าจะล้างหรือปิดหน้า</p>
 <button id="login">เชื่อมต่อ Google Search Console</button><button id="clear">ล้างข้อมูล</button><a href="/">Dashboard</a>
-</header><section><h2>RC82.1 • ประสิทธิภาพหน้าแรก 12 เว็บไซต์</h2><p>เชื่อมต่อ Google เพื่อเทียบ 28 วันล่าสุดกับ 28 วันก่อนหน้า เฉพาะหน้าแรก HTTPS ข้อมูลสิ้นสุดก่อนวันนี้ 3 วันตามเวลาแปซิฟิก การเปลี่ยนแปลงอาจมีหลายสาเหตุ</p><details><summary>ระบุวันเผยแพร่จริงเพื่อวัดผลก่อนและหลัง</summary><p>ใส่วันที่เว็บขึ้นจริงตามเวลาแปซิฟิกก่อนเชื่อมต่อ ระบบจะเว้นวันเผยแพร่และรอข้อมูลหลังเผยแพร่ครบ 28 วัน ช่องว่างใช้ดูแนวโน้มเท่านั้น</p><div id="dates82"></div></details><div id="results82"></div></section><section><p id="status" role="status">เลือกบัญชีที่ดูแลเว็บไซต์เพื่อเริ่มตรวจ</p><p id="warn"></p><small>ข้อมูลเว็บ 28 วัน สิ้นสุด 3 วันก่อนตามเวลาแปซิฟิก • รวมพร็อพเพอร์ตี้ซ้ำใต้โดเมนที่ยืนยันแล้ว • รายการคำค้นและหน้าเว็บคัดจาก 500 แถวแรกตามคลิก</small></section><section hidden id="queue78" style="overflow-wrap:anywhere"><small>RC78.1 / แผนงาน SEO</small><h2>หน้าที่ควรตรวจเป็นลำดับแรก</h2><p id="summary78"></p><p>คัดจากหน้าแสดงผลอย่างน้อย 30 ครั้ง และ CTR ต่ำกว่า 2% รวมตามเส้นทางโดยไม่แสดงพารามิเตอร์ ตัวเลขเป็นผลรวมในตัวอย่าง อาจต่างจากยอดรวมของเว็บไซต์</p><div id="jobs78"></div><button disabled id="save78">ดาวน์โหลดแผนงานทั้งหมด JSON</button><small>วิเคราะห์ในเบราว์เซอร์ • ยังไม่มีการแก้หน้าเว็บหรือส่งข้อมูลให้ AI</small></section><div id="cards"></div></main>
+</header><section><h2>RC83 • ประสิทธิภาพหน้าแรก 12 เว็บไซต์</h2><p>เชื่อมต่อ Google เพื่อเทียบ 28 วันล่าสุดกับ 28 วันก่อนหน้า เฉพาะหน้าแรก HTTPS ข้อมูลสิ้นสุดก่อนวันนี้ 3 วันตามเวลาแปซิฟิก การเปลี่ยนแปลงอาจมีหลายสาเหตุ</p><details><summary>ระบุวันเผยแพร่จริงเพื่อวัดผลก่อนและหลัง</summary><p>ใส่วันที่เว็บขึ้นจริงตามเวลาแปซิฟิกก่อนเชื่อมต่อ ระบบจะเว้นวันเผยแพร่และรอข้อมูลหลังเผยแพร่ครบ 28 วัน ช่องว่างใช้ดูแนวโน้มเท่านั้น</p><div id="dates82"></div></details><div id="results82"></div></section><section><p id="status" role="status">เลือกบัญชีที่ดูแลเว็บไซต์เพื่อเริ่มตรวจ</p><p id="warn"></p><small>ข้อมูลเว็บ 28 วัน สิ้นสุด 3 วันก่อนตามเวลาแปซิฟิก • รวมพร็อพเพอร์ตี้ซ้ำใต้โดเมนที่ยืนยันแล้ว • รายการคำค้นและหน้าเว็บคัดจาก 500 แถวแรกตามคลิก</small></section><section hidden id="queue78" style="overflow-wrap:anywhere"><small>RC78.1 / แผนงาน SEO</small><h2>หน้าที่ควรตรวจเป็นลำดับแรก</h2><p id="summary78"></p><p>คัดจากหน้าแสดงผลอย่างน้อย 30 ครั้ง และ CTR ต่ำกว่า 2% รวมตามเส้นทางโดยไม่แสดงพารามิเตอร์ ตัวเลขเป็นผลรวมในตัวอย่าง อาจต่างจากยอดรวมของเว็บไซต์</p><div id="jobs78"></div><button disabled id="save78">ดาวน์โหลดแผนงานทั้งหมด JSON</button><small>วิเคราะห์ในเบราว์เซอร์ • ยังไม่มีการแก้หน้าเว็บหรือส่งข้อมูลให้ AI</small></section><div id="cards"></div></main>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script>
 const by=id=>document.getElementById(id);
@@ -794,6 +918,7 @@ async function handle(req,env,html){
   if(url.pathname==='/search-console'&&req.method==='GET')return reply(200,consoleHtml77,'text/html; charset=utf-8');
   if (url.pathname==='/' && req.method==='GET') return reply(200,html,'text/html; charset=utf-8');
   if(url.pathname==='/v1/gsc')return gsc77(req,env);
+  if(url.pathname==='/v1/recovery83')return check83(req,env);
   if(url.pathname==='/v1/seo79')return report79(req,env);
   if(url.pathname==='/v1/ai')return ai74(req,env);
   if(url.pathname==='/v1/verify')return verify62(req,env);
