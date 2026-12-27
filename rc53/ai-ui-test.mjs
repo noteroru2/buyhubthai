@@ -55,3 +55,8 @@ assert.equal(nodes.rows77.children.length,2);
 assert.equal(nodes.include77.disabled,false);
 nodes.stop.onclick();assert.equal(nodes.rows77.children.length,0);assert.equal(nodes.include77.checked,false);assert.ok(nodes.gsc77.hidden);
 console.log('PASS RC77 Google UI and logout');
+ctx.fetch=async url=>{assert.equal(url,'/v1/seo79');return Response.json({reserve:300,report:{day:'2026-12-27',rows:[{name:'example',state:'draft',proposed:{title:'A & B',description:'"test"',reason:'review'}}]}})};
+await run("stage='preview';active=true;demo=false;stale=false;secret='sample';load79()");
+assert.equal(nodes.drafts79.children.length,1);assert.equal(nodes.save79.disabled,false);
+assert.match(run('weeklyData79.rows[0].html'),/A &amp; B/);nodes.stop.onclick();assert.equal(run('weeklyData79'),null);
+console.log('PASS RC79 escaped HTML and logout');
