@@ -45,3 +45,13 @@ nodes.key.value='invalid';nodes.load.onclick();assert.match(nodes.live.textConte
 nodes.key.value='c'.repeat(64);nodes.from.value='2026-12-27';nodes.to.value='2026-12-26';nodes.load.onclick();
 assert.match(nodes.live.textContent,/366/);assert.deepEqual(calls,['GET','POST','GET']);
 console.log('PASS UI and login validation');
+ctx.fetch=async(url,opts)=>{
+ assert.equal(url,'/v1/gsc');
+ return Response.json({period:{startDate:'2026-11-01',endDate:'2026-11-28'},rows:[{site:'camera',state:'ok',clicks:1,impressions:100,ctr:1,position:8,keywords:[{label:'<script>',ctr:1,impressions:100,position:8}],pages:[]},{site:'ubon',state:'permission'}]});
+};
+run("stage='preview';active=true;demo=false;stale=false;secret='sample'");
+await nodes.read77.onclick();
+assert.equal(nodes.rows77.children.length,2);
+assert.equal(nodes.include77.disabled,false);
+nodes.stop.onclick();assert.equal(nodes.rows77.children.length,0);assert.equal(nodes.include77.checked,false);assert.ok(nodes.gsc77.hidden);
+console.log('PASS RC77 Google UI and logout');
