@@ -244,6 +244,60 @@ const recovery83={
   "mode": "temporary"
  }
 };
+async function inspect84(r){
+   let title='',h1='',desc='',canonical='',nt=0,nd=0,nh=0,nc=0,size=0;
+   const blocked=v=>/(?:^|[\s,:])(noindex|none)(?:[\s,]|$)/i.test(v||'');
+   let noindex=blocked(r.headers.get('x-robots-tag'));
+   const parser=new HTMLRewriter().on('head title',{element(){nt++},text(t){if(title.length<250)title+=t.text}})
+    .on('h1',{element(){nh++},text(t){if(h1.length<250)h1+=t.text}})
+    .on('meta[name]',{element(el){
+      const k=el.getAttribute('name')?.toLowerCase(),v=el.getAttribute('content')||'';
+      if(k==='description'){nd++;desc=v}
+      if((k==='robots'||k==='googlebot')&&blocked(v))noindex=true;
+    }}).on('link[rel]',{element(el){
+      if(el.getAttribute('rel')?.toLowerCase()==='canonical'){nc++;canonical=el.getAttribute('href')||''}
+    }});
+   await parser.transform(r).body.pipeTo(new WritableStream({write(chunk){size+=chunk.length;if(size>2500000)throw Error()}}));
+   return {title,h1,desc,canonical,nt,nd,nh,nc,noindex};
+}
+export const releases84=[
+{"site":"korat","name":"รับซื้อไอทีโคราช","repo":"buyitkkorat","n":14,"base":"b538b40867fe97e66fbd2ae76ae815de3f0171c5","commit":"1e562fc73a413c81e886d0da1cf89faef53c59a8","paths":["src/pages/index.astro"],"old":["รับซื้อสินค้าไอทีโคราช ประเมินเบื้องต้นผ่าน LINE | WINNER IT","ร้านอำพล เทรดดิ้ง รับซื้อสินค้าไอทีมือสอง ประเมินผ่าน LINE @buyhub หน้าร้านอุบลราชธานี ให้บริการลูกค้าในนครราชสีมา นัดรับตามเงื่อนไข"],"next":["รับซื้อสินค้าไอทีโคราช เช็กราคาก่อนขายผ่าน LINE | WINNER IT","รับซื้อสินค้าไอทีมือสองในนครราชสีมา ส่งรูปเพื่อประเมินเบื้องต้นผ่าน LINE ได้ก่อนตัดสินใจขาย หน้าร้านอุบลราชธานี และนัดรับตามเงื่อนไข"]},
+{"site":"khonkaen","name":"รับซื้อไอทีขอนแก่น","repo":"buyitkhonkan","n":15,"base":"056159169e1c02126a6c97278851617c817bbdc5","commit":"357de51869750ac92ed78f0c6060a28250915d45","paths":["src/data/k1SeoOverrides.js"],"old":["รับซื้อไอที ขอนแก่น | โน้ตบุ๊ค คอม มือถือ เครื่องเกม","ขายโน้ตบุ๊ค คอมพิวเตอร์ มือถือ MacBook การ์ดจอ เครื่องเกมและกล้องในขอนแก่น ส่งรูปประเมินเบื้องต้นผ่าน LINE นัดรับตามคิว และชำระหลังตรวจสภาพ"],"next":["รับซื้อไอที ขอนแก่น โน้ตบุ๊ค คอม มือถือ เครื่องเกม","รับซื้อโน้ตบุ๊ค คอมพิวเตอร์ มือถือ MacBook การ์ดจอ เครื่องเกม และกล้องในขอนแก่น ส่งรูปประเมินเบื้องต้นผ่าน LINE นัดรับตามคิว"]},
+{"site":"ubon","name":"รับซื้ออุบล","repo":"rubsueubon","n":18,"base":"34167dafc258c1ab9778d8559af42090c1dbd92c","commit":"a548fca1767bc6abdfcc429d7566886fb6bbd28f","paths":["src/pages/index.astro"],"old":["รับซื้อสินค้าไอที อุบลราชธานี | รับซื้ออุบล.com","รับซื้อโทรศัพท์มือถือ โน้ตบุ๊ก กล้อง และอุปกรณ์ไอทีมือหนึ่ง-มือสองในอุบลราชธานี ส่งรูปประเมินราคาเบื้องต้นก่อนได้ฟรีผ่าน LINE @buyhub ยืนยันราคาอีกครั้งหลังตรวจเครื่องจริง"],"next":["รับซื้อสินค้าไอที อุบลราชธานี ส่งรูปประเมินราคาได้ | รับซื้ออุบล.com","รับซื้อโทรศัพท์มือถือ โน้ตบุ๊ก กล้อง และอุปกรณ์ไอทีมือหนึ่ง-มือสองในอุบลราชธานี ส่งรูปประเมินราคาเบื้องต้นผ่าน LINE ได้ก่อนยืนยัน"]},
+{"site":"camera","name":"รับซื้อกล้องมือสอง","repo":"rubsuekongmuesong","n":19,"base":"d99c176d8e1a55fe971e97a81727f4515ef69614","commit":"b99e6d72d1d1914e8dfada6688fbb8fd6daf3fc0","paths":["src/pages/index.astro"],"old":["รับซื้อกล้องมือสองทั่วประเทศ | ประเมินฟรี LINE @webuy","รับซื้อกล้องมือสอง Canon Sony Nikon Fujifilm Leica DJI ส่งรุ่น รูป สภาพ อุปกรณ์ และ Shutter Count เพื่อประเมินเบื้องต้นฟรีทาง LINE @webuy มีหน้าร้านอุบลราชธานี รับทั่วประเทศ"],"next":["รับซื้อกล้องมือสองทั่วประเทศ ประเมินฟรีทาง LINE","รับซื้อกล้องมือสอง Canon Sony Nikon Fujifilm Leica และ DJI ส่งรุ่น รูป สภาพ อุปกรณ์ และ Shutter Count เพื่อประเมินเบื้องต้นผ่าน LINE"]},
+{"site":"buyhubthai","name":"BuyHubThai","repo":"buyhubthai","n":38,"base":"9ddf89c13636ee36cb228f76060ab331aa077251","commit":"fdce5288f39c9a925f0c6538e466c3d0c7b13495","paths":["src/pages/index.astro"],"old":["รับซื้อสินค้าไอทีมือสอง รับซื้อโน๊ตบุ๊ค คอมพิวเตอร์ | BuyHub","BuyHub รับซื้อสินค้าไอทีมือสอง โน๊ตบุ๊ค คอมพิวเตอร์ iPhone iPad MacBook และกล้อง ส่งรูปพร้อมสเปกผ่าน LINE @buyhub เพื่อประเมินเบื้องต้นฟรีก่อนตัดสินใจขาย"],"next":["BuyHub รับซื้อสินค้าไอทีมือสอง เช็กราคาก่อนขาย","BuyHub รับซื้อสินค้าไอทีมือสอง โน้ตบุ๊ค คอมพิวเตอร์ iPhone iPad MacBook และกล้อง ส่งรูปพร้อมสเปกผ่าน LINE @buyhub เพื่อประเมินเบื้องต้น"]},
+{"site":"amphon","name":"amphon.co.th","repo":"amphon.co.th","n":97,"base":"6e948017a4aabffc6d99d0da121d9ebc186952a2","commit":"a9827483cb5c6753e58318fdfe38fe47cd78d178","paths":["src/pages/index.astro"],"main":{"base":"5c94ce8b4596bc3e14ef5344c7a3e57a9f3ca50b","commit":"75e6e154191aac6e0c863416dc97a9da764a1a62","n":96},"old":["รับซื้อสินค้าไอทีมือสองทั่วประเทศ | AMPHON TRADING | Amphon.co.th","อำพล เทรดดิ้ง รับซื้อสินค้าไอทีมือสอง ทั้งโน๊ตบุ๊ค โทรศัพท์ iPad MacBook RAM คอมพิวเตอร์และกล้อง ส่งรูปประเมินฟรี หน้าร้านอยู่อุบลราชธานี พร้อมนัดรับหรือจัดส่งตามพื้นที่"],"next":["รับซื้อสินค้าไอทีมือสองทั่วประเทศ | AMPHON TRADING | Amphon.co.th","อำพล เทรดดิ้ง รับซื้อโน้ตบุ๊ค โทรศัพท์ iPad MacBook RAM คอมพิวเตอร์ และกล้อง ส่งรูปประเมินฟรี หน้าร้านอยู่จังหวัดอุบลราชธานี"]},
+{"site":"trading","name":"amphontd.com","repo":"amphontd","n":5,"base":"3aed11e5b1adedb25aa36f48b1599611a9bc93cd","commit":"9607fb28e5854c204414a9538ad9ee4e0764a066","paths":["src/pages/index.astro"],"old":["AMPHON TRADING | รับซื้อสินค้าไอทีมือสอง เช็กราคาก่อนขาย","AMPHON TRADING (อำพล เทรดดิ้ง) บริการรับซื้อโน๊ตบุ๊ค คอม ไอโฟน กล้อง และสินค้าไอทีทุกชนิด ประเมินราคาโปร่งใส ชำระเงินหลังตรวจและตกลงราคา ติดต่อ Line @webuy ตลอด 24 ชั่วโมง"],"next":["AMPHON TRADING รับซื้อสินค้าไอทีมือสอง เช็กราคา","AMPHON TRADING รับซื้อโน้ตบุ๊ค คอม ไอโฟน กล้อง และสินค้าไอทีทุกชนิด ประเมินราคาและชำระเงินหลังตรวจและตกลงราคา"]},
+{"site":"webuy","name":"webuy.in.th","repo":"webuy","n":8,"base":"a4c908a147e80c654a24ceb8f5a1981a6cee78bc","commit":"9162c65593178595b809bb644966b4149d39f1e9","paths":["src/pages/index.astro"],"old":["WEBUY HUB ในเครือ AMPHON | ส่งรูปประเมินโน๊ตบุ๊ค MacBook PC","WEBUY HUB ช่องทางรับข้อมูลสินค้าไอทีมือสองในเครือ AMPHON TRADING ส่งรูปและสเปกประเมินเบื้องต้น LINE @webuy มีหน้าร้านจริงที่อุบลราชธานี การนัดรับหรือจัดส่งและชำระเงินยืนยันตามข้อตกลงหลังตรวจเครื่อง"],"next":["WEBUY HUB ในเครือ AMPHON ส่งรูปประเมินไอทีมือสอง","WEBUY HUB ช่องทางรับข้อมูลสินค้าไอทีมือสองในเครือ AMPHON TRADING ส่งรูปและสเปกเพื่อประเมินเบื้องต้น มีหน้าร้านจริงที่อุบลราชธานี"]},
+{"site":"winner","name":"winnerit.in.th","repo":"new-winnerit","n":6,"base":"c91b4943458612e14dc512d6d50b561414a8bb9c","commit":"e0d64d1970e0248e4cdd51dcff24dd2187dd5237","paths":["src/pages/index.astro"],"old":["Winner IT — รับซื้อโน๊ตบุ๊ค คอม อุปกรณ์ IT มือสอง ราคาดี","Winner IT รับซื้อโน๊ตบุ๊ค คอม MacBook iPhone และอุปกรณ์ไอทีมือสอง ส่งรูป รุ่น สเปกและตำหนิทาง LINE @webuy เพื่อเช็กราคาก่อนยืนยันการตรวจเครื่องและชำระเงิน"],"next":["Winner IT รับซื้อโน้ตบุ๊ค คอม และอุปกรณ์ IT มือสอง","Winner IT รับซื้อโน้ตบุ๊ค คอม MacBook iPhone และอุปกรณ์ไอทีมือสอง ส่งรูป รุ่น สเปก และตำหนิทาง LINE @webuy เพื่อเช็กราคา"]},
+{"site":"notebook","name":"ร้านรับซื้อโน๊ตบุ๊ค","repo":"shopbuynotebook-thai","n":7,"base":"321e7a7c34d0e199af8ff725f7575440c2adaff2","commit":"0b62931fbf77ba56579860b1bfc1a9e20c492847","paths":["src/pages/index.astro","scripts/validate-seo.mjs"],"old":["รับซื้อโน๊ตบุ๊คมือสอง เช็คราคาก่อนขาย | ร้านรับซื้อโน๊ตบุ๊ค.com","รับซื้อโน๊ตบุ๊คมือสอง ส่งรุ่น สเปก รูปสภาพ แบตเตอรี่ และอุปกรณ์เพื่อประเมินเบื้องต้น ราคาสุดท้ายยืนยันหลังตรวจเครื่องจริง หน้าร้านอยู่จังหวัดอุบลราชธานี"],"next":["รับซื้อโน๊ตบุ๊คมือสอง เช็คราคาก่อนขาย | ร้านรับซื้อโน๊ตบุ๊ค.com","รับซื้อโน๊ตบุ๊คมือสอง ส่งรูปเครื่อง รุ่น สเปก สภาพแบตเตอรี่ และอุปกรณ์เพื่อเช็กราคาเบื้องต้น ยืนยันราคาหลังตรวจเครื่องจริง มีหน้าร้านอุบลราชธานี"]},
+{"site":"iphone","name":"ร้านรับซื้อไอโฟน","repo":"shopbuyiphone-thai","n":4,"base":"6af7edfda635dcfde0f8b8bf1509e9b452a887f7","commit":"b84cc814879b1bc55dad66b60783f2e218ba88ef","paths":["src/pages/index.astro"],"old":["รับซื้อไอโฟน ประเมินฟรีผ่านไลน์ @webuy | ร้านรับซื้อไอโฟน.com","ร้านรับซื้อไอโฟน.com ให้บริการประเมินราคา iPhone มือสอง ประเมินตามรุ่นและสภาพจริง (รวมความจุตามเครื่อง) ลูกค้าสามารถส่งรูปผ่านไลน์ @webuy เพื่อเช็คราคาเบื้องต้นก่อนตัดสินใจขาย หรือโทร 0642579353"],"next":["รับซื้อไอโฟน ประเมินฟรีผ่านไลน์ @webuy","รับซื้อ iPhone มือสอง ประเมินตามรุ่นและสภาพจริง รวมความจุตามเครื่อง ลูกค้าส่งรูปผ่านไลน์ @webuy เพื่อเช็กราคาเบื้องต้นก่อนตัดสินใจ"]},
+{"site":"werab","name":"เรารับซื้อ","repo":"werab-v2","n":4,"base":"1e9a5d50100b4492196dee2b7d9cf9fc2b083848","commit":"a9c5837be2d9a0c020245b724e1dce8c2240ef21","paths":["src/pages/index.astro","docs/content-approved/homepage.md"],"old":["รับซื้อสินค้าไอทีมือสอง เช็กราคาก่อนขาย","รับซื้อสินค้าไอทีมือสอง โน๊ตบุ๊ค คอม MacBook iPhone iPad กล้อง ลำโพง และอุปกรณ์ไอที ส่งรุ่น รูป สภาพและอุปกรณ์เพื่อเช็กราคาเบื้องต้นก่อนตัดสินใจขาย"],"next":["รับซื้อสินค้าไอทีมือสอง เช็กราคาก่อนขาย","รับซื้อสินค้าไอทีมือสอง โน้ตบุ๊ค คอม MacBook iPhone iPad กล้อง ลำโพง และอุปกรณ์ไอที ส่งรุ่น รูป สภาพ และอุปกรณ์เพื่อเช็กราคาเบื้องต้น"]}
+];
+async function live84({site,name,repo,n,base,commit,old,next}){
+ const url='https://'+fleet79[site]+'/';
+ const item={site,name,url,repo,n,base,commit};
+ try{
+  const r=await fetch(url,{redirect:'manual',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(8000)});
+  item.http=r.status;
+  if(r.status!==200||!/^text\/html\b/i.test(r.headers.get('content-type')||'')){
+   await r.body?.cancel();return {...item,state:'hold'};
+  }
+  const a=await inspect84(r);
+  const flags={title:a.nt===1&&a.title.trim()===next[0],description:a.nd===1&&a.desc===next[1],
+   h1:a.nh===1&&!!a.h1.trim(),canonical:a.nc===1&&new URL(a.canonical).href===url,indexable:!a.noindex};
+  const previous=a.nt===1&&a.nd===1&&a.title.trim()===old[0]&&a.desc===old[1];
+  const state=Object.values(flags).every(Boolean)?'live':previous&&flags.h1&&flags.canonical&&flags.indexable?'previous':'hold';
+  return {...item,flags,state};
+ }catch{return {...item,state:'unknown'}}
+}
+async function check84(req,env){
+ if(!auth(req,'READ_KEY',env))return reply(401);
+ if(req.method!=='GET')return reply(405);
+ const queue=[...releases84],rows=[];
+ while(queue.length)rows.push(...await Promise.all(queue.splice(0,3).map(live84)));
+ return reply(200,JSON.stringify({checked:new Date().toISOString(),rows}));
+}
 async function probe83(site){
  const {url,mode}=recovery83[site];
  if(!url)return {site,state:mode};
@@ -255,19 +309,7 @@ async function probe83(site){
     if(!attempt&&[502,503,504].includes(r.status))continue;
     return {site,state:r.status>=300&&r.status<400?'redirect':[401,403].includes(r.status)?'protected':'http',status:r.status};
    }
-   let title='',h1='',desc='',canonical='',nt=0,nd=0,nh=0,nc=0,size=0;
-   const blocked=v=>/(?:^|[\s,:])(noindex|none)(?:[\s,]|$)/i.test(v||'');
-   let noindex=blocked(r.headers.get('x-robots-tag'));
-   const parser=new HTMLRewriter().on('head title',{element(){nt++},text(t){if(title.length<250)title+=t.text}})
-    .on('h1',{element(){nh++},text(t){if(h1.length<250)h1+=t.text}})
-    .on('meta[name]',{element(el){
-      const k=el.getAttribute('name')?.toLowerCase(),v=el.getAttribute('content')||'';
-      if(k==='description'){nd++;desc=v}
-      if(k==='robots'&&blocked(v))noindex=true;
-    }}).on('link[rel]',{element(el){
-      if(el.getAttribute('rel')?.toLowerCase()==='canonical'){nc++;canonical=el.getAttribute('href')||''}
-    }});
-   await parser.transform(r).body.pipeTo(new WritableStream({write(chunk){size+=chunk.length;if(size>2500000)throw Error()}}));
+   const {title,h1,desc,canonical,nt,nd,nh,nc,noindex}=await inspect84(r);
    const host=fleet79[site];
    const flags={title:nt===1&&!!title.trim(),description:nd===1&&!!desc.trim(),h1:nh===1&&!!h1.trim(),canonical:nc===1&&[host,'www.'+host].some(h=>canonical==='https://'+h||canonical==='https://'+h+'/'),noindex};
    return {site,state:Object.values(flags).every(Boolean)?'structure':'review',flags};
@@ -727,7 +769,7 @@ const consoleHtml77=String.raw`<!doctype html><html lang="th"><meta charset="utf
 #dates82,#results82{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:10px}#dates82 label,#results82 small{display:block}#results82 article{border-left:4px solid teal;margin:0;padding:14px}#dates82 input{display:block;padding:6px;margin:4px 0}</style><main><header><small>AMPHON AI OPS / SEARCH CONSOLE</small><h1>ผลค้นหา Google ทุกเว็บไซต์</h1>
 <p>อ่านข้อมูลด้วยบัญชี Google ของคุณ ใช้เฉพาะสิทธิ์อ่าน ไม่ต้องกรอก READ_KEY ข้อมูลคงอยู่ในแท็บนี้จนกว่าจะล้างหรือปิดหน้า</p>
 <button id="login">เชื่อมต่อ Google Search Console</button><button id="clear">ล้างข้อมูล</button><a href="/">Dashboard</a>
-</header><section><h2>RC83.1 • ประสิทธิภาพหน้าแรก 12 เว็บไซต์</h2><p>เชื่อมต่อ Google เพื่อเทียบ 28 วันล่าสุดกับ 28 วันก่อนหน้า เฉพาะหน้าแรก HTTPS ข้อมูลสิ้นสุดก่อนวันนี้ 3 วันตามเวลาแปซิฟิก การเปลี่ยนแปลงอาจมีหลายสาเหตุ</p><details><summary>ระบุวันเผยแพร่จริงเพื่อวัดผลก่อนและหลัง</summary><p>ใส่วันที่เว็บขึ้นจริงตามเวลาแปซิฟิกก่อนเชื่อมต่อ ระบบจะเว้นวันเผยแพร่และรอข้อมูลหลังเผยแพร่ครบ 28 วัน ช่องว่างใช้ดูแนวโน้มเท่านั้น</p><div id="dates82"></div></details><div id="results82"></div></section><section><p id="status" role="status">เลือกบัญชีที่ดูแลเว็บไซต์เพื่อเริ่มตรวจ</p><p id="warn"></p><small>ข้อมูลเว็บ 28 วัน สิ้นสุด 3 วันก่อนตามเวลาแปซิฟิก • รวมพร็อพเพอร์ตี้ซ้ำใต้โดเมนที่ยืนยันแล้ว • รายการคำค้นและหน้าเว็บคัดจาก 500 แถวแรกตามคลิก</small></section><section hidden id="queue78" style="overflow-wrap:anywhere"><small>RC78.1 / แผนงาน SEO</small><h2>หน้าที่ควรตรวจเป็นลำดับแรก</h2><p id="summary78"></p><p>คัดจากหน้าแสดงผลอย่างน้อย 30 ครั้ง และ CTR ต่ำกว่า 2% รวมตามเส้นทางโดยไม่แสดงพารามิเตอร์ ตัวเลขเป็นผลรวมในตัวอย่าง อาจต่างจากยอดรวมของเว็บไซต์</p><div id="jobs78"></div><button disabled id="save78">ดาวน์โหลดแผนงานทั้งหมด JSON</button><small>วิเคราะห์ในเบราว์เซอร์ • ยังไม่มีการแก้หน้าเว็บหรือส่งข้อมูลให้ AI</small></section><div id="cards"></div></main>
+</header><section><h2>RC84 • ประสิทธิภาพหน้าแรก 12 เว็บไซต์</h2><p>เชื่อมต่อ Google เพื่อเทียบ 28 วันล่าสุดกับ 28 วันก่อนหน้า เฉพาะหน้าแรก HTTPS ข้อมูลสิ้นสุดก่อนวันนี้ 3 วันตามเวลาแปซิฟิก การเปลี่ยนแปลงอาจมีหลายสาเหตุ</p><details><summary>ระบุวันเผยแพร่จริงเพื่อวัดผลก่อนและหลัง</summary><p>ใส่วันที่เว็บขึ้นจริงตามเวลาแปซิฟิกก่อนเชื่อมต่อ ระบบจะเว้นวันเผยแพร่และรอข้อมูลหลังเผยแพร่ครบ 28 วัน ช่องว่างใช้ดูแนวโน้มเท่านั้น</p><div id="dates82"></div></details><div id="results82"></div></section><section><p id="status" role="status">เลือกบัญชีที่ดูแลเว็บไซต์เพื่อเริ่มตรวจ</p><p id="warn"></p><small>ข้อมูลเว็บ 28 วัน สิ้นสุด 3 วันก่อนตามเวลาแปซิฟิก • รวมพร็อพเพอร์ตี้ซ้ำใต้โดเมนที่ยืนยันแล้ว • รายการคำค้นและหน้าเว็บคัดจาก 500 แถวแรกตามคลิก</small></section><section hidden id="queue78" style="overflow-wrap:anywhere"><small>RC78.1 / แผนงาน SEO</small><h2>หน้าที่ควรตรวจเป็นลำดับแรก</h2><p id="summary78"></p><p>คัดจากหน้าแสดงผลอย่างน้อย 30 ครั้ง และ CTR ต่ำกว่า 2% รวมตามเส้นทางโดยไม่แสดงพารามิเตอร์ ตัวเลขเป็นผลรวมในตัวอย่าง อาจต่างจากยอดรวมของเว็บไซต์</p><div id="jobs78"></div><button disabled id="save78">ดาวน์โหลดแผนงานทั้งหมด JSON</button><small>วิเคราะห์ในเบราว์เซอร์ • ยังไม่มีการแก้หน้าเว็บหรือส่งข้อมูลให้ AI</small></section><div id="cards"></div></main>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script>
 const by=id=>document.getElementById(id);
@@ -918,6 +960,7 @@ async function handle(req,env,html){
   if(url.pathname==='/search-console'&&req.method==='GET')return reply(200,consoleHtml77,'text/html; charset=utf-8');
   if (url.pathname==='/' && req.method==='GET') return reply(200,html,'text/html; charset=utf-8');
   if(url.pathname==='/v1/gsc')return gsc77(req,env);
+  if(url.pathname==='/v1/rollout84')return check84(req,env);
   if(url.pathname==='/v1/recovery83')return check83(req,env);
   if(url.pathname==='/v1/seo79')return report79(req,env);
   if(url.pathname==='/v1/ai')return ai74(req,env);
