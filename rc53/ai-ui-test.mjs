@@ -36,4 +36,7 @@ assert.deepEqual(calls,['GET','POST']);
 await run("stage='production';load74()");
 assert.match(nodes.scope74.textContent,/ข้อมูลจริง/);
 nodes.stop.onclick();assert.equal(nodes.result74.textContent,'');assert.equal(nodes.ai74.hidden,true);
-console.log('RC74 UI ok');
+nodes.key.value='invalid';nodes.load.onclick();assert.match(nodes.live.textContent,/READ_KEY/);
+nodes.key.value='c'.repeat(64);nodes.from.value='2026-12-27';nodes.to.value='2026-12-26';nodes.load.onclick();
+assert.match(nodes.live.textContent,/366/);assert.deepEqual(calls,['GET','POST','GET']);
+console.log('PASS UI and login validation');
