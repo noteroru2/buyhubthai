@@ -478,9 +478,106 @@ async function gsc77(req,env){
  return reply(200,JSON.stringify(await search77(env)));
 }
 
+const consoleHtml77=String.raw`<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; script-src 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://accounts.google.com/gsi/ https://www.googleapis.com; frame-src https://accounts.google.com/gsi/; form-action 'none'">
+<title>AMPHON • Search Console ทุกเว็บไซต์</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f6f7;color:#153447;margin:auto;font:16px/1.6 Tahoma,Arial,sans-serif;max-width:1150px;padding:24px}header,section,article{background:white;padding:20px;border:1px solid #d5e0e5;border-radius:14px;margin-bottom:14px}header{border-top:5px solid #087460}h1,h2,p{margin:4px 0 12px}h1{font-size:25px}h2{font-size:18px}small{color:#456576}button,a{font:inherit;color:#126050}button{cursor:pointer;padding:10px 14px;border:1px solid #c4d7d5;border-radius:9px;background:white;margin:5px 5px 5px 0}#login{background:#086657;color:#fff}button:disabled{opacity:.55;cursor:default}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px}article{margin:0;overflow-wrap:anywhere}strong{color:#116652}article p{font-size:14px}#status{font-weight:bold}#warn{color:#8c4f0d}summary{cursor:pointer;font-weight:bold}li{margin-bottom:8px}ul{padding-left:20px}
+</style><main><header><small>AMPHON AI OPS / SEARCH CONSOLE</small><h1>ผลค้นหา Google ทุกเว็บไซต์</h1>
+<p>อ่านข้อมูลด้วยบัญชี Google ของคุณ ใช้เฉพาะสิทธิ์อ่าน ไม่ต้องกรอก READ_KEY ข้อมูลคงอยู่ในแท็บนี้จนกว่าจะล้างหรือปิดหน้า</p>
+<button id="login">เชื่อมต่อ Google Search Console</button><button id="clear">ล้างข้อมูล</button><a href="/">Dashboard</a>
+</header><section><p id="status" role="status">เลือกบัญชีที่ดูแลเว็บไซต์เพื่อเริ่มตรวจ</p><p id="warn"></p><small>ข้อมูลเว็บ 28 วัน สิ้นสุด 3 วันก่อนตามเวลาแปซิฟิก • รวมพร็อพเพอร์ตี้ซ้ำใต้โดเมนที่ยืนยันแล้ว • รายการคำค้นและหน้าเว็บคัดจาก 500 แถวแรกตามคลิก</small></section><div id="cards"></div></main>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script>
+const by=id=>document.getElementById(id);
+const endpoint='https://www.googleapis.com/webmasters/v3/sites';
+const scope='https://www.googleapis.com/auth/webmasters.readonly';
+let current=0;
+function reset(){
+ current++;by('cards').replaceChildren();by('warn').textContent='';by('status').textContent='ล้างข้อมูลแล้ว';by('login').disabled=false;
+}
+by('clear').onclick=reset;window.addEventListener('pagehide',reset);
+function add(p,t,v){const el=document.createElement(t);el.textContent=v;p.append(el);return el}
+function groupSites(list){
+ const verified=[],denied=[];
+ for(const item of list){
+  const prop=item.siteUrl,domain=prop.startsWith('sc-domain:');
+  try{
+   const u=new URL(domain?'https://'+prop.slice(10):prop);
+   if(!['https:','http:'].includes(u.protocol)||u.username||u.password)continue;
+   const names={'xn--12cb0a0clbb5eueac5b7cya1nrb2eh.com':'รับซื้อไอทีขอนแก่น.com','xn--12cman8e0bjt1czaccb9b1fg31ad.com':'รับซื้อกล้องมือสอง.com','xn--42cmb2cn7ce1fa0bs7aw2n0a2f.com':'รับซื้อไอทีโคราช.com','xn--42cn4aobed0eb6hubj4es0m5dhvd.com':'ร้านรับซื้อโน๊ตบุ๊ค.com','xn--82c8aaex2b0cc4bb4e0fya6jc.com':'จํานําไอโฟนอุบล.com','xn--c3c1abc0aub6fa0bi9d0h0a0eh.com':'ร้านรับซื้อไอโฟน.com','xn--c3c3a0aa6cvaf8b9dze.com':'เรารับซื้อ.com','xn--c3c3ab7an0ca2a0dm8p.com':'รับซื้ออุบล.com','xn--82c8abc5bq8c2alb1e0nc.com':'รับจํานําอุบล.com'};
+   const entry={prop,domain,host:u.hostname,label:domain?(names[u.hostname]||prop.slice(10)):prop};
+   (['siteOwner','siteFullUser','siteRestrictedUser'].includes(item.permissionLevel)?verified:denied).push(entry);
+  }catch{}
+ }
+ const primary=verified.filter(x=>!verified.some(y=>y!==x&&y.domain&&(x.host.endsWith('.'+y.host)||(!x.domain&&x.host===y.host))));
+ return {primary,denied};
+}
+function period(){
+ const pt=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now());
+ const ago=n=>new Date(Date.parse(pt+'T00:00:00Z')-n*86400000).toISOString().slice(0,10);
+ return {startDate:ago(30),endDate:ago(3)};
+}
+const fmt=n=>Number(n).toLocaleString('th-TH',{maximumFractionDigits:1});
+const stats=r=>fmt(r.clicks)+' คลิก · แสดงผล '+fmt(r.impressions)+' ครั้ง · CTR '+fmt(100*r.ctr)+'% · อันดับ '+fmt(r.position);
+function show(box,title,rows,isPage){
+ const selected=rows.filter(x=>x.impressions>=30&&(isPage?x.ctr<.02:x.position>=4&&x.position<=20)).sort((a,b)=>b.impressions-a.impressions).slice(0,5);
+ const d=add(box,'details','');add(d,'summary',title+' ('+selected.length+')');
+ const ul=add(d,'ul','');
+ for(const x of selected)add(ul,'li',(isPage?x.keys[0].split(/[?#]/)[0]:x.keys[0])+' • '+stats(x));
+ if(!selected.length)add(d,'p','ไม่มีรายการเข้าเกณฑ์ในตัวอย่างนี้');
+}
+async function loadAll(token,seq){
+ const valid=()=>seq===current;
+ const get=async(url,body)=>{
+  if(!valid())throw Error();
+  const r=await fetch(url,{method:body?'POST':'GET',headers:{authorization:'Bearer '+token,...body?{'content-type':'application/json'}:{}},body:body?JSON.stringify(body):undefined,cache:'no-store',redirect:'error',credentials:'omit',signal:AbortSignal.timeout(25000)});
+  if(!r.ok)throw Error(String(r.status));return r.json()
+ };
+ const {primary,denied}=groupSites((await get(endpoint)).siteEntry||[]);
+ if(!valid())return;
+ if(denied.length)by('warn').textContent='ยังไม่มีสิทธิ์หรือยังไม่ยืนยัน • '+denied.map(x=>x.label).join(', ');
+ const dates=period(),jobs=primary.map(x=>{const box=add(by('cards'),'article','');add(box,'h2',x.label);return {...x,box,msg:add(box,'p','กำลังอ่าน…')}});
+ let ok=0,empty=0,fail=0;
+ const progress=()=>{if(valid())by('status').textContent=dates.startDate+' ถึง '+dates.endDate+' • '+primary.length+' รายการ • มีข้อมูล '+ok+' • ไม่มีแถว '+empty+' • อ่านไม่สำเร็จ '+fail+' • รอ '+(primary.length-ok-empty-fail)};
+ progress();
+ async function next(){
+  while(valid()&&jobs.length){
+   const {prop,box,msg}=jobs.shift();
+   const read=async dimensions=>(await get(endpoint+'/'+encodeURIComponent(prop)+'/searchAnalytics/query',{...dates,type:'web',dataState:'final',rowLimit:dimensions.length?500:1,dimensions})).rows||[];
+   try{
+    const total=await read([]);
+    if(!total.length){empty++;msg.textContent='ไม่มีแถวข้อมูลในช่วงนี้';continue}
+    msg.textContent=stats(total[0]);
+    const [q,p]=await Promise.all([read(['query']),read(['page'])]);if(!valid())return;
+    show(box,'คำค้นอันดับ 4–20 แสดงผล ≥ 30',q,false);show(box,'หน้า CTR ต่ำกว่า 2% แสดงผล ≥ 30',p,true);
+    ok++;
+   }catch(e){fail++;add(box,'p','ตรวจสิทธิ์หรือโควตา Google ('+(/^[0-9]{3}$/.test(e.message)?e.message:'เชื่อมต่อไม่ได้')+')');if(msg.textContent==='กำลังอ่าน…')msg.textContent='อ่านข้อมูลไม่ได้'}
+   finally{progress()}
+  }
+ }
+ await Promise.all([next(),next(),next()]);
+ if(valid()){by('login').disabled=false;progress()}
+}
+by('login').onclick=()=>{
+ reset();const seq=current;
+ const failed=()=>{if(seq===current){by('login').disabled=false;by('status').textContent='เชื่อมต่อไม่ได้ โปรดตรวจสิทธิ์ Google และอนุญาตหน้าต่างป๊อปอัป'}};
+ by('login').disabled=true;by('status').textContent='กำลังเชื่อมต่อ Google…';
+ try{
+ const client=google.accounts.oauth2.initTokenClient({client_id:'491366622224-l2belpup2ga93bpa5nvpdlacoebcrh25.apps.googleusercontent.com',scope,include_granted_scopes:false,error_callback:failed,callback:r=>{
+  if(seq!==current)return;
+  if(!r.access_token||r.error)return failed();
+  by('status').textContent='กำลังอ่านรายชื่อเว็บไซต์…';loadAll(r.access_token,seq).catch(failed)
+ }});
+ client.requestAccessToken();
+ }catch{failed()}
+};
+</script></html>`;
+
 async function handle(req,env,html){
   const url=new URL(req.url);
   if (!['preview','production'].includes(env.STAGE)||!env.DB) return reply(503);
+  if(url.pathname==='/search-console'&&req.method==='GET')return reply(200,consoleHtml77,'text/html; charset=utf-8');
   if (url.pathname==='/' && req.method==='GET') return reply(200,html,'text/html; charset=utf-8');
   if(url.pathname==='/v1/gsc')return gsc77(req,env);
   if(url.pathname==='/v1/ai')return ai74(req,env);
