@@ -354,7 +354,7 @@ async function ai74(req,env){
    const {state}=await inspect63(site,seo),row=results.find(x=>x.site===site);
    return {site,homepageLine:state,seo:seo[site]||null,recent:row?.recent??0,prior:row?.prior??0};
   })));
-  const instructions='Write a brief Thai report for all five sites. These are '+(live?'production aggregated':'PREVIEW test')+' LINE click counts (recent 7 full Bangkok days vs previous 7), not sales or unique visitors. Homepage SEO and LINE checks are live; ok means tracker and link present, null means unavailable. Give evidence and one concrete next check per site. Avoid unsupported conclusions, rankings, conversion rates and links. Plain text only.';
+  const instructions='Write a brief Thai report for all five sites. These are '+(live?'production aggregated':'PREVIEW test')+' LINE click counts (recent 7 full Bangkok days vs previous 7), not sales or unique visitors. Homepage SEO and LINE checks are live; ok means tracker and link present, null means unavailable. For each site give evidence, one prioritized change or experiment and an acceptance test. Put broken LINE and noindex first. Clearly label hypotheses. Do not suggest removing intentional restrictions or invent source paths. Avoid unsupported conclusions, rankings, conversion rates and links. Plain text only.';
   if(input.length+instructions.length>5000||/[^ -~]/.test(input+instructions)||day74()!==day)throw Error();
   const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',redirect:'manual',signal:AbortSignal.timeout(35000),
    headers:{authorization:'Bearer '+env.OPENAI_API_KEY,'content-type':'application/json'},
