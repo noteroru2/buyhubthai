@@ -66,10 +66,10 @@ export async function recordIncidents(db,slot){
 
 const fleet79={
  ...productionChecks,amphon:'amphon.co.th',trading:'amphontd.com',webuy:'webuy.in.th',winner:'winnerit.in.th',
- notebook:'xn--42cn4aobed0eb6hubj4es0m5dhvd.com',pawnphone:'xn--82c8aaex2b0cc4bb4e0fya6jc.com',
+ notebook:'xn--42cn4aobed0eb6hubj4es0m5dhvd.com',
  iphone:'xn--c3c1abc0aub6fa0bi9d0h0a0eh.com',werab:'xn--c3c3a0aa6cvaf8b9dze.com'
 };
-const labels79={korat:'รับซื้อไอทีโคราช',khonkaen:'รับซื้อไอทีขอนแก่น',ubon:'รับซื้ออุบล',camera:'รับซื้อกล้องมือสอง',buyhubthai:'BuyHubThai',amphon:'amphon.co.th',trading:'amphontd.com',webuy:'webuy.in.th',winner:'winnerit.in.th',notebook:'ร้านรับซื้อโน๊ตบุ๊ค',pawnphone:'จำนำไอโฟนอุบล',iphone:'ร้านรับซื้อไอโฟน',werab:'เรารับซื้อ'};
+const labels79={korat:'รับซื้อไอทีโคราช',khonkaen:'รับซื้อไอทีขอนแก่น',ubon:'รับซื้ออุบล',camera:'รับซื้อกล้องมือสอง',buyhubthai:'BuyHubThai',amphon:'amphon.co.th',trading:'amphontd.com',webuy:'webuy.in.th',winner:'winnerit.in.th',notebook:'ร้านรับซื้อโน๊ตบุ๊ค',iphone:'ร้านรับซื้อไอโฟน',werab:'เรารับซื้อ'};
 const clean79=(v,n)=>String(v||'').replace(/[\x00-\x1f\x7f<>]/g,' ').replace(/https?:\/\/\S+|\S+@\S+|(?:\d[ -]?){9,}/gi,' ').replace(/\s+/g,' ').trim().slice(0,n);
 async function home79(site){
  const host=fleet79[site],base={site,host,name:labels79[site]};
@@ -143,22 +143,165 @@ async function weekly79(event,env){
  }catch{error=error||'ตรวจข้อมูลหน้าแรกหรือผลการวิเคราะห์ไม่สำเร็จ'}
  await db.prepare('UPDATE rc74_usage SET state=?,report=?,input_tokens=?,output_tokens=? WHERE day=?').bind(state,JSON.stringify({day,rows,error}),i,o,key).run();
 }
+async function reviews81(db,drafts){
+ try{
+  const {results}=await db.prepare('SELECT day,payload,checked FROM rc81_reviews ORDER BY day DESC LIMIT 1').bind().all();
+  if(!results.length)return null;
+  const {day,payload,checked}=results[0],items=JSON.parse(payload);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Array.isArray(items)||items.length!==Object.keys(fleet79).length||new Set(items.map(x=>x.site)).size!==items.length)return null;
+  const rows=items.map(({site,number,status})=>{
+   if(!Object.hasOwn(fleet79,site)||!Object.hasOwn(drafts,site)||!['failed','pending','passed','held','unchanged','created','existing','merged'].includes(status))throw Error();
+   if(number!==null&&(!Number.isSafeInteger(number)||number<1))throw Error();
+   return {site,name:labels79[site],repo:drafts[site][0],number,status};
+  });
+  return {day,checked,rows};
+ }catch{return null}
+}
+// Commit-pinned recovery records. Never forward dashboard credentials or follow redirects.
+const recovery83={
+ "ubon": {
+  "url": "https://rubsueubon-8pz5y6d3r-amphons-projects-bb1ec3bf.vercel.app/",
+  "sha": "8dda102c22d3371b86662ebfc799631b2ef942cb",
+  "pr": 18,
+  "source": "Vercel",
+  "mode": "browser"
+ },
+ "khonkaen": {
+  "url": "https://buyitkhonkan-nr5kurvrp-amphons-projects-bb1ec3bf.vercel.app/",
+  "sha": "f512d4ea27c958219d8d610d151cc586d30ca7a7",
+  "pr": 15,
+  "source": "Vercel",
+  "mode": "browser"
+ },
+ "korat": {
+  "url": "https://buyitkorat-46nbb1t1s-amphons-projects-bb1ec3bf.vercel.app/",
+  "sha": "416ff64a9fc3463a1575bc1e2c05eb6602b9e6e7",
+  "pr": 14,
+  "source": "Vercel",
+  "mode": "browser"
+ },
+ "buyhubthai": {
+  "url": "https://buyhubthai-6f3vgysjb-amphons-projects-bb1ec3bf.vercel.app/",
+  "sha": "3982a74632e300f69f4d3881148e466cfba644f0",
+  "pr": 38,
+  "source": "Vercel",
+  "mode": "browser"
+ },
+ "amphon": {
+  "url": null,
+  "sha": "eadb2a6b804abbc9dcf60a6034a5146ec26a42b9",
+  "pr": 96,
+  "source": "GitHub Actions",
+  "mode": "ci"
+ },
+ "camera": {
+  "url": "https://rubsuekongmuesong-brf0gzfli-amphons-projects-bb1ec3bf.vercel.app/",
+  "sha": "20745f75c68a1bd25261e95cf88f8d2836bff3d4",
+  "pr": 19,
+  "source": "Vercel",
+  "mode": "browser"
+ },
+ "trading": {
+  "url": "https://2ad36c7e-amphontd.noteroru2.workers.dev/",
+  "sha": "154271a78974fff1b2f2334f6a7d6fb66b3d97d4",
+  "pr": 5,
+  "source": "Cloudflare",
+  "mode": "browser"
+ },
+ "winner": {
+  "url": null,
+  "sha": "f5cc9d9d78abf701f997597712da87710868628b",
+  "pr": 7,
+  "source": "Cloudflare",
+  "mode": "temporary"
+ },
+ "webuy": {
+  "url": "https://469b743d-webuy.noteroru2.workers.dev/",
+  "sha": "5ebcc122673d4fed895b901d5b59701524581104",
+  "pr": 8,
+  "source": "Cloudflare",
+  "mode": "browser"
+ },
+ "notebook": {
+  "url": "https://c3678ed9-shopbuynotebook-thai.noteroru2.workers.dev/",
+  "sha": "c0abdecc00db447ca99d63cc77ecab4e5837a26e",
+  "pr": 7,
+  "source": "Cloudflare",
+  "mode": "browser"
+ },
+ "werab": {
+  "url": "https://2d592a18-werab-v2.noteroru2.workers.dev/",
+  "sha": "9ded05bbfb8b09bac1a2dd8d548fdd614f6e0f34",
+  "pr": 4,
+  "source": "Cloudflare",
+  "mode": "browser"
+ },
+ "iphone": {
+  "url": null,
+  "sha": "981135c3f540eaa55eac8d7911fd618ea3a44ad3",
+  "pr": 5,
+  "source": "Cloudflare",
+  "mode": "temporary"
+ }
+};
+async function probe83(site){
+ const {url,mode}=recovery83[site];
+ if(!url)return {site,state:mode};
+ for(let attempt=0;attempt<2;attempt++){
+  try{
+   const r=await fetch(url,{redirect:'manual',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(5500)});
+   if(r.status!==200||!/^text\/html\b/i.test(r.headers.get('content-type')||'')){
+    await r.body?.cancel();
+    if(!attempt&&[502,503,504].includes(r.status))continue;
+    return {site,state:r.status>=300&&r.status<400?'redirect':[401,403].includes(r.status)?'protected':'http',status:r.status};
+   }
+   let title='',h1='',desc='',canonical='',nt=0,nd=0,nh=0,nc=0,size=0;
+   const blocked=v=>/(?:^|[\s,:])(noindex|none)(?:[\s,]|$)/i.test(v||'');
+   let noindex=blocked(r.headers.get('x-robots-tag'));
+   const parser=new HTMLRewriter().on('head title',{element(){nt++},text(t){if(title.length<250)title+=t.text}})
+    .on('h1',{element(){nh++},text(t){if(h1.length<250)h1+=t.text}})
+    .on('meta[name]',{element(el){
+      const k=el.getAttribute('name')?.toLowerCase(),v=el.getAttribute('content')||'';
+      if(k==='description'){nd++;desc=v}
+      if(k==='robots'&&blocked(v))noindex=true;
+    }}).on('link[rel]',{element(el){
+      if(el.getAttribute('rel')?.toLowerCase()==='canonical'){nc++;canonical=el.getAttribute('href')||''}
+    }});
+   await parser.transform(r).body.pipeTo(new WritableStream({write(chunk){size+=chunk.length;if(size>2500000)throw Error()}}));
+   const host=fleet79[site];
+   const flags={title:nt===1&&!!title.trim(),description:nd===1&&!!desc.trim(),h1:nh===1&&!!h1.trim(),canonical:nc===1&&[host,'www.'+host].some(h=>canonical==='https://'+h||canonical==='https://'+h+'/'),noindex};
+   return {site,state:Object.values(flags).every(Boolean)?'structure':'review',flags};
+  }catch{if(attempt)return {site,state:'unavailable'}}
+ }
+}
+async function check83(req,env){
+ if(!auth(req,'READ_KEY',env))return reply(401);
+ if(req.method!=='GET')return reply(405);
+ const sites=Object.keys(recovery83),rows=[];
+ while(sites.length)rows.push(...await Promise.all(sites.splice(0,3).map(probe83)));
+ return reply(200,JSON.stringify({rows}));
+}
 async function report79(req,env){
  if(!['preview','production'].includes(env.STAGE))return reply(404);
  if(!auth(req,'READ_KEY',env))return reply(401);
  if(req.method!=='GET')return reply(405);
  const {results}=await env.DB.prepare("SELECT state,report,reserve,input_tokens,output_tokens FROM rc74_usage WHERE day LIKE '%/seo79' ORDER BY day DESC LIMIT 1").bind().all();
  const r=results[0];
- if(!r)return reply(200,JSON.stringify({state:'idle'}));
+   const drafts={"korat":["buyitkkorat",14,true],"khonkaen":["buyitkhonkan",15,true],"ubon":["rubsueubon",18,true],"camera":["rubsuekongmuesong",19,true],"buyhubthai":["buyhubthai",38,true],"amphon":["amphon.co.th",95,false],"trading":["amphontd",5,false],"webuy":["webuy",8,false],"winner":["new-winnerit",6,false],"notebook":["shopbuynotebook-thai",7,false],"iphone":["shopbuyiphone-thai",4,false],"werab":["werab-v2",4,false]};
+ const queue=await reviews81(env.DB,drafts);
+ const archive=Object.entries(drafts).map(([site,[repo,number,quota]])=>({site,name:labels79[site],review:{repo,number,quota}}));
+ if(!r)return reply(200,JSON.stringify({state:'idle',archive,queue,recovery83}));
  const report=r.report?JSON.parse(r.report):null;
  if(report){
-  const missing=report.rows.find(x=>x.site==='pawnphone'&&x.state==='unavailable');
-  if(missing){
-   missing.notice='ตรวจ HTTPS ก่อนแก้ SEO • เมื่อ 27 ธ.ค. 2569 Chrome แจ้งว่าใบรับรองไม่ตรงกับโดเมน โปรดตรวจชื่อโดเมนที่โฮสต์และใบรับรองล่าสุด';
-   if(report.day==='2026-12-27')missing.reference={title:'จำนำไอโฟนอุบล | รับฝากและรับซื้อ iPhone ในอุบลราชธานี',description:'ดูบริการรับจำนำ รับฝาก และรับซื้อ iPhone ในอุบลราชธานี ตรวจสอบที่ตั้งร้านและช่องทางติดต่อเพื่อสอบถามราคาก่อนเดินทาง'};
+  if(report.day==='2026-12-27'){
+   for(const row of report.rows)if(row.state==='draft'&&Object.hasOwn(drafts,row.site)){
+    const [repo,number,quota]=drafts[row.site];
+    row.review={repo,number,quota};
+   }
   }
+  report.rows=report.rows.filter(row=>Object.hasOwn(fleet79,row.site));
  }
- return reply(200,JSON.stringify({...r,report}))
+ return reply(200,JSON.stringify({...r,report,archive,queue,recovery83}))
 }
 
 export async function scheduled(event,env){
@@ -581,10 +724,10 @@ const consoleHtml77=String.raw`<!doctype html><html lang="th"><meta charset="utf
 <title>AMPHON • Search Console ทุกเว็บไซต์</title>
 <style>
 *{box-sizing:border-box}body{background:#f3f6f7;color:#153447;margin:auto;font:16px/1.6 Tahoma,Arial,sans-serif;max-width:1150px;padding:24px}header,section,article{background:white;padding:20px;border:1px solid #d5e0e5;border-radius:14px;margin-bottom:14px}header{border-top:5px solid #087460}h1,h2,p{margin:4px 0 12px}h1{font-size:25px}h2{font-size:18px}small{color:#456576}button,a{font:inherit;color:#126050}button{cursor:pointer;padding:10px 14px;border:1px solid #c4d7d5;border-radius:9px;background:white;margin:5px 5px 5px 0}#login{background:#086657;color:#fff}button:disabled{opacity:.55;cursor:default}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px}article{margin:0;overflow-wrap:anywhere}strong{color:#116652}article p{font-size:14px}#status{font-weight:bold}#warn{color:#8c4f0d}summary{cursor:pointer;font-weight:bold}li{margin-bottom:8px}ul{padding-left:20px}
-</style><main><header><small>AMPHON AI OPS / SEARCH CONSOLE</small><h1>ผลค้นหา Google ทุกเว็บไซต์</h1>
+#dates82,#results82{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:10px}#dates82 label,#results82 small{display:block}#results82 article{border-left:4px solid teal;margin:0;padding:14px}#dates82 input{display:block;padding:6px;margin:4px 0}</style><main><header><small>AMPHON AI OPS / SEARCH CONSOLE</small><h1>ผลค้นหา Google ทุกเว็บไซต์</h1>
 <p>อ่านข้อมูลด้วยบัญชี Google ของคุณ ใช้เฉพาะสิทธิ์อ่าน ไม่ต้องกรอก READ_KEY ข้อมูลคงอยู่ในแท็บนี้จนกว่าจะล้างหรือปิดหน้า</p>
 <button id="login">เชื่อมต่อ Google Search Console</button><button id="clear">ล้างข้อมูล</button><a href="/">Dashboard</a>
-</header><section><p id="status" role="status">เลือกบัญชีที่ดูแลเว็บไซต์เพื่อเริ่มตรวจ</p><p id="warn"></p><small>ข้อมูลเว็บ 28 วัน สิ้นสุด 3 วันก่อนตามเวลาแปซิฟิก • รวมพร็อพเพอร์ตี้ซ้ำใต้โดเมนที่ยืนยันแล้ว • รายการคำค้นและหน้าเว็บคัดจาก 500 แถวแรกตามคลิก</small></section><section hidden id="queue78" style="overflow-wrap:anywhere"><small>RC78.1 / แผนงาน SEO</small><h2>หน้าที่ควรตรวจเป็นลำดับแรก</h2><p id="summary78"></p><p>คัดจากหน้าแสดงผลอย่างน้อย 30 ครั้ง และ CTR ต่ำกว่า 2% รวมตามเส้นทางโดยไม่แสดงพารามิเตอร์ ตัวเลขเป็นผลรวมในตัวอย่าง อาจต่างจากยอดรวมของเว็บไซต์</p><div id="jobs78"></div><button disabled id="save78">ดาวน์โหลดแผนงานทั้งหมด JSON</button><small>วิเคราะห์ในเบราว์เซอร์ • ยังไม่มีการแก้หน้าเว็บหรือส่งข้อมูลให้ AI</small></section><div id="cards"></div></main>
+</header><section><h2>RC83.1 • ประสิทธิภาพหน้าแรก 12 เว็บไซต์</h2><p>เชื่อมต่อ Google เพื่อเทียบ 28 วันล่าสุดกับ 28 วันก่อนหน้า เฉพาะหน้าแรก HTTPS ข้อมูลสิ้นสุดก่อนวันนี้ 3 วันตามเวลาแปซิฟิก การเปลี่ยนแปลงอาจมีหลายสาเหตุ</p><details><summary>ระบุวันเผยแพร่จริงเพื่อวัดผลก่อนและหลัง</summary><p>ใส่วันที่เว็บขึ้นจริงตามเวลาแปซิฟิกก่อนเชื่อมต่อ ระบบจะเว้นวันเผยแพร่และรอข้อมูลหลังเผยแพร่ครบ 28 วัน ช่องว่างใช้ดูแนวโน้มเท่านั้น</p><div id="dates82"></div></details><div id="results82"></div></section><section><p id="status" role="status">เลือกบัญชีที่ดูแลเว็บไซต์เพื่อเริ่มตรวจ</p><p id="warn"></p><small>ข้อมูลเว็บ 28 วัน สิ้นสุด 3 วันก่อนตามเวลาแปซิฟิก • รวมพร็อพเพอร์ตี้ซ้ำใต้โดเมนที่ยืนยันแล้ว • รายการคำค้นและหน้าเว็บคัดจาก 500 แถวแรกตามคลิก</small></section><section hidden id="queue78" style="overflow-wrap:anywhere"><small>RC78.1 / แผนงาน SEO</small><h2>หน้าที่ควรตรวจเป็นลำดับแรก</h2><p id="summary78"></p><p>คัดจากหน้าแสดงผลอย่างน้อย 30 ครั้ง และ CTR ต่ำกว่า 2% รวมตามเส้นทางโดยไม่แสดงพารามิเตอร์ ตัวเลขเป็นผลรวมในตัวอย่าง อาจต่างจากยอดรวมของเว็บไซต์</p><div id="jobs78"></div><button disabled id="save78">ดาวน์โหลดแผนงานทั้งหมด JSON</button><small>วิเคราะห์ในเบราว์เซอร์ • ยังไม่มีการแก้หน้าเว็บหรือส่งข้อมูลให้ AI</small></section><div id="cards"></div></main>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script>
 const by=id=>document.getElementById(id);
@@ -637,9 +780,10 @@ by('save78').onclick=()=>{
 
 let current=0;
 function reset(){
- tasks78=[];by('jobs78').replaceChildren();by('queue78').hidden=true;by('save78').disabled=true;current++;by('cards').replaceChildren();by('warn').textContent='';by('status').textContent='ล้างข้อมูลแล้ว';by('login').disabled=false;
+ by('results82').replaceChildren();tasks78=[];by('jobs78').replaceChildren();by('queue78').hidden=true;by('save78').disabled=true;current++;by('cards').replaceChildren();by('warn').textContent='';by('status').textContent='ล้างข้อมูลแล้ว';by('login').disabled=false;
 }
-by('clear').onclick=reset;window.addEventListener('pagehide',reset);
+function clear82(){reset();for(const site of Object.keys(hosts82))by('live82-'+site).value=''}
+by('clear').onclick=clear82;window.addEventListener('pagehide',clear82);
 function add(p,t,v){const el=document.createElement(t);el.textContent=v;p.append(el);return el}
 function groupSites(list){
  const verified=[],denied=[];
@@ -648,8 +792,8 @@ function groupSites(list){
   try{
    const u=new URL(domain?'https://'+prop.slice(10):prop);
    if(!['https:','http:'].includes(u.protocol)||u.username||u.password)continue;
-   if(u.hostname==='xn--82c8abc5bq8c2alb1e0nc.com'||u.hostname.endsWith('.xn--82c8abc5bq8c2alb1e0nc.com'))continue;
-   const names={'xn--12cb0a0clbb5eueac5b7cya1nrb2eh.com':'รับซื้อไอทีขอนแก่น.com','xn--12cman8e0bjt1czaccb9b1fg31ad.com':'รับซื้อกล้องมือสอง.com','xn--42cmb2cn7ce1fa0bs7aw2n0a2f.com':'รับซื้อไอทีโคราช.com','xn--42cn4aobed0eb6hubj4es0m5dhvd.com':'ร้านรับซื้อโน๊ตบุ๊ค.com','xn--82c8aaex2b0cc4bb4e0fya6jc.com':'จํานําไอโฟนอุบล.com','xn--c3c1abc0aub6fa0bi9d0h0a0eh.com':'ร้านรับซื้อไอโฟน.com','xn--c3c3a0aa6cvaf8b9dze.com':'เรารับซื้อ.com','xn--c3c3ab7an0ca2a0dm8p.com':'รับซื้ออุบล.com'};
+   if(['xn--82c8abc5bq8c2alb1e0nc.com','xn--82c8aaex2b0cc4bb4e0fya6jc.com'].some(host=>u.hostname===host||u.hostname.endsWith('.'+host)))continue;
+   const names={'xn--12cb0a0clbb5eueac5b7cya1nrb2eh.com':'รับซื้อไอทีขอนแก่น.com','xn--12cman8e0bjt1czaccb9b1fg31ad.com':'รับซื้อกล้องมือสอง.com','xn--42cmb2cn7ce1fa0bs7aw2n0a2f.com':'รับซื้อไอทีโคราช.com','xn--42cn4aobed0eb6hubj4es0m5dhvd.com':'ร้านรับซื้อโน๊ตบุ๊ค.com','xn--c3c1abc0aub6fa0bi9d0h0a0eh.com':'ร้านรับซื้อไอโฟน.com','xn--c3c3a0aa6cvaf8b9dze.com':'เรารับซื้อ.com','xn--c3c3ab7an0ca2a0dm8p.com':'รับซื้ออุบล.com'};
    const entry={prop,domain,host:u.hostname,label:domain?(names[u.hostname]||prop.slice(10)):prop};
    (['siteOwner','siteFullUser','siteRestrictedUser'].includes(item.permissionLevel)?verified:denied).push(entry);
   }catch{}
@@ -671,6 +815,54 @@ function show(box,title,rows,isPage){
  for(const x of selected)add(ul,'li',(isPage?readable78(x.keys[0].split(/[?#]/)[0]):x.keys[0])+' • '+stats(x));
  if(!selected.length)add(d,'p','ไม่มีรายการเข้าเกณฑ์ในตัวอย่างนี้');
 }
+const hosts82=${JSON.stringify(fleet79)}, labels82=${JSON.stringify(labels79)};
+const offset82=(date,n)=>new Date(Date.parse(date+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
+function windows82(end,live){
+ if(live&&(!/^\d{4}-\d{2}-\d{2}$/.test(live)||offset82(live,0)!==live))throw Error('date');
+ const beforeEnd=live?offset82(live,-1):offset82(end,-28),afterEnd=live?offset82(live,28):end;
+ return {before:{startDate:offset82(beforeEnd,-27),endDate:beforeEnd},after:{startDate:offset82(afterEnd,-27),endDate:afterEnd},waiting:afterEnd>end};
+}
+function delta82(a,b){
+ if(![a,b].every(x=>x&&Number.isFinite(x.position)&&x.position>0&&Number.isSafeInteger(x.clicks)&&Number.isSafeInteger(x.impressions)&&x.impressions>0&&x.clicks>=0&&x.clicks<=x.impressions))return null;
+ return {clicks:b.clicks-a.clicks,impressions:b.impressions-a.impressions,ctr:100*(b.clicks/b.impressions-a.clicks/a.impressions),rank:a.position-b.position,low:Math.min(a.impressions,b.impressions)<30};
+}
+const properties82=primary=>Object.entries(hosts82).map(([site,host])=>{
+ const choices=primary.filter(x=>[host,'www.'+host].includes(x.host)&&(x.domain||new URL(x.prop).pathname==='/'));
+ const match=choices.find(x=>x.domain&&x.host===host)||choices.find(x=>x.prop==='https://'+host+'/')||choices.find(x=>x.prop==='https://www.'+host+'/');
+ return {site,host,match};
+});
+function setup82(){
+ for(const [site,label] of Object.entries(labels82)){
+  const box=add(by('dates82'),'label',label+' ');
+  const input=add(box,'input','');input.type='date';input.id='live82-'+site;input.max=period().endDate;
+ }
+}
+async function compare82(primary,get,valid,end,dates){
+ const jobs=properties82(primary);
+ const signed=v=>(v>0?'+':'')+v.toFixed(2);
+ async function next(){
+  while(valid()&&jobs.length){
+   const {site,host,match}=jobs.shift(),live=dates[site],box=add(by('results82'),'article','');
+   add(box,'strong',labels82[site]+' • '+(live?'ก่อนและหลังเผยแพร่':'แนวโน้ม 28 วัน'));
+   if(!match){add(box,'p','ไม่มีสิทธิ์อ่านพร็อพเพอร์ตีที่ตรงกัน');continue}
+   try{
+    const w=windows82(end,live);
+    add(box,'small',w.before.startDate+' – '+w.before.endDate+' เทียบกับ '+w.after.startDate+' – '+w.after.endDate);
+    if(w.waiting){add(box,'p','รอข้อมูลครบถึง '+w.after.endDate);continue}
+    const read=async range=>(await get(endpoint+'/'+encodeURIComponent(match.prop)+'/searchAnalytics/query',{...range,dataState:'final',type:'web',dimensions:[],rowLimit:1,aggregationType:'byPage',dimensionFilterGroups:[{filters:[{dimension:'page',operator:'includingRegex',expression:'^https://(www\\.)?'+host.replaceAll('.','\\.')+'/$'}]}]})).rows?.[0];
+    const a=await read(w.before),b=await read(w.after);
+    if(!valid())return;
+    const d=delta82(a,b);
+    if(!d){add(box,'p','ข้อมูลไม่ครบทั้งสองช่วง จึงยังสรุปไม่ได้');continue}
+    add(box,'p','คลิก '+a.clicks+' → '+b.clicks+' • การแสดงผล '+a.impressions+' → '+b.impressions);
+    add(box,'p','CTR '+signed(d.ctr)+' จุดเปอร์เซ็นต์ • อันดับเฉลี่ย '+a.position.toFixed(2)+' → '+b.position.toFixed(2));
+    add(box,'small',d.low?'การแสดงผลต่ำกว่า 30 ครั้งในอย่างน้อยหนึ่งช่วง':d.clicks<0&&d.rank<0?'ตรวจสาเหตุก่อนปรับเพิ่ม • คลิกและอันดับลดลง':'ติดตามผลต่อเนื่อง');
+   }catch{if(valid())add(box,'p','อ่านผลเปรียบเทียบไม่ได้ ตรวจสิทธิ์และโควตา Google')}
+  }
+ }
+ await Promise.all([next(),next()]);
+}
+setup82();
 async function loadAll(token,seq){
  const valid=()=>seq===current;
  const get=async(url,body)=>{
@@ -681,7 +873,8 @@ async function loadAll(token,seq){
  const {primary,denied}=groupSites((await get(endpoint)).siteEntry||[]);
  if(!valid())return;
  if(denied.length)by('warn').textContent='ยังไม่มีสิทธิ์หรือยังไม่ยืนยัน • '+denied.map(x=>x.label).join(', ');
- const dates=period(),jobs=primary.map(x=>{const box=add(by('cards'),'article','');add(box,'h2',x.label);return {...x,box,msg:add(box,'p','กำลังอ่าน…')}});
+ const timeline=Object.fromEntries(Object.keys(hosts82).map(site=>[site,by('live82-'+site).value]));
+ const dates=period(),jobs=properties82(primary).map(x=>x.match).filter(Boolean).map(x=>{const box=add(by('cards'),'article','');add(box,'h2',x.label);return {...x,box,msg:add(box,'p','กำลังอ่าน…')}});
  let ok=0,empty=0,fail=0;
  const progress=()=>{if(valid())by('status').textContent=dates.startDate+' ถึง '+dates.endDate+' • '+primary.length+' รายการ • มีข้อมูล '+ok+' • ไม่มีแถว '+empty+' • อ่านไม่สำเร็จ '+fail+' • รอ '+(primary.length-ok-empty-fail)};
  progress();
@@ -702,7 +895,7 @@ async function loadAll(token,seq){
   }
  }
  await Promise.all([next(),next(),next()]);
- if(valid()){by('login').disabled=false;progress();render78()}
+ if(valid()){progress();render78();await compare82(primary,get,valid,dates.endDate,timeline);if(valid())by('login').disabled=false}
 }
 by('login').onclick=()=>{
  reset();const seq=current;
@@ -725,6 +918,7 @@ async function handle(req,env,html){
   if(url.pathname==='/search-console'&&req.method==='GET')return reply(200,consoleHtml77,'text/html; charset=utf-8');
   if (url.pathname==='/' && req.method==='GET') return reply(200,html,'text/html; charset=utf-8');
   if(url.pathname==='/v1/gsc')return gsc77(req,env);
+  if(url.pathname==='/v1/recovery83')return check83(req,env);
   if(url.pathname==='/v1/seo79')return report79(req,env);
   if(url.pathname==='/v1/ai')return ai74(req,env);
   if(url.pathname==='/v1/verify')return verify62(req,env);

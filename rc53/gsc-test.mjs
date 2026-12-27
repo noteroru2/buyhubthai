@@ -58,7 +58,7 @@ import vm from 'node:vm';
 const page=await serve(new Request('https://local/search-console'),env,'');
 assert.equal(page.status,200);
 const code=(await page.text()).split('<script>')[1].split('</script>')[0];
-const ctx=vm.createContext({URL,document:{getElementById:()=>({})},window:{addEventListener(){}}});
+const ctx=vm.createContext({URL,document:{getElementById:()=>({append(){}}),createElement:()=>({append(){}})},window:{addEventListener(){}}});
 vm.runInContext(code,ctx);
 ctx.items=['sc-domain:a.com','https://a.com/','https://www.a.com/','https://b.com/','sc-domain:c.com'].map((siteUrl,i)=>({siteUrl,permissionLevel:i===4?'siteUnverifiedUser':'siteOwner'}));
 const groups=vm.runInContext('groupSites(items)',ctx);
@@ -70,6 +70,7 @@ assert.equal(plan.length,2);assert.equal(plan[0].kind,'ตรวจ URL');assert
 assert.equal(plan[1].kind,'ปรับผลค้นหา');assert.equal(plan[1].ctrPct,0.4);
 assert.doesNotMatch(JSON.stringify(plan),/private/);
 console.log('PASS RC78 variant grouping, redaction and thresholds');
+ctx.items.push({siteUrl:'sc-domain:xn--82c8aaex2b0cc4bb4e0fya6jc.com',permissionLevel:'siteOwner'},{siteUrl:'https://www.xn--82c8aaex2b0cc4bb4e0fya6jc.com/',permissionLevel:'siteUnverifiedUser'});
 ctx.items.push({siteUrl:'sc-domain:xn--82c8abc5bq8c2alb1e0nc.com',permissionLevel:'siteUnverifiedUser'},{siteUrl:'https://www.xn--82c8abc5bq8c2alb1e0nc.com/',permissionLevel:'siteOwner'});
 assert.equal(JSON.stringify(vm.runInContext('groupSites(items)',ctx)),JSON.stringify(groups));
 console.log('PASS retired property omitted from both lists');
