@@ -149,11 +149,12 @@ async function report79(req,env){
  if(req.method!=='GET')return reply(405);
  const {results}=await env.DB.prepare("SELECT state,report,reserve,input_tokens,output_tokens FROM rc74_usage WHERE day LIKE '%/seo79' ORDER BY day DESC LIMIT 1").bind().all();
  const r=results[0];
- if(!r)return reply(200,JSON.stringify({state:'idle'}));
+   const drafts={"korat":["buyitkkorat",14,true],"khonkaen":["buyitkhonkan",15,true],"ubon":["rubsueubon",18,true],"camera":["rubsuekongmuesong",19,true],"buyhubthai":["buyhubthai",38,true],"amphon":["amphon.co.th",95,false],"trading":["amphontd",5,false],"webuy":["webuy",8,false],"winner":["new-winnerit",6,false],"notebook":["shopbuynotebook-thai",7,false],"iphone":["shopbuyiphone-thai",4,false],"werab":["werab-v2",4,false]};
+ const archive=Object.entries(drafts).map(([site,[repo,number,quota]])=>({site,name:labels79[site],review:{repo,number,quota}}));
+ if(!r)return reply(200,JSON.stringify({state:'idle',archive}));
  const report=r.report?JSON.parse(r.report):null;
  if(report){
   if(report.day==='2026-12-27'){
-   const drafts={"korat":["buyitkkorat",14,true],"khonkaen":["buyitkhonkan",15,true],"ubon":["rubsueubon",18,true],"camera":["rubsuekongmuesong",19,true],"buyhubthai":["buyhubthai",38,true],"amphon":["amphon.co.th",95,false],"trading":["amphontd",5,false],"webuy":["webuy",8,false],"winner":["new-winnerit",6,false],"notebook":["shopbuynotebook-thai",7,false],"iphone":["shopbuyiphone-thai",4,false],"werab":["werab-v2",4,false]};
    for(const row of report.rows)if(row.state==='draft'&&Object.hasOwn(drafts,row.site)){
     const [repo,number,quota]=drafts[row.site];
     row.review={repo,number,quota};
@@ -161,7 +162,7 @@ async function report79(req,env){
   }
   report.rows=report.rows.filter(row=>Object.hasOwn(fleet79,row.site));
  }
- return reply(200,JSON.stringify({...r,report}))
+ return reply(200,JSON.stringify({...r,report,archive}))
 }
 
 export async function scheduled(event,env){
