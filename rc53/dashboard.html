@@ -1025,6 +1025,11 @@ async function load79(){
   for(const x of rows){
    const box=add($('drafts79'),'details','');
    add(box,'summary',x.name+' • '+states[x.state]);
+   if(x.notice)add(box,'p',x.notice);
+   if(x.reference){
+    add(box,'strong','ร่างอ้างอิงจากข้อมูลเก่า • ยังไม่ผ่านการตรวจหน้าเว็บจริง ห้ามนำไปใช้ก่อนตรวจยืนยัน');
+    add(box,'p',x.reference.title);add(box,'p',x.reference.description);
+   }
    if(x.old){add(box,'p','ชื่อเดิม • '+x.old.title);add(box,'p','คำอธิบายเดิม • '+x.old.description)}
    if(x.proposed){
     add(box,'strong',x.proposed.title);add(box,'p',x.proposed.description);add(box,'small',x.proposed.reason);
