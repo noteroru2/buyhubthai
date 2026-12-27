@@ -70,6 +70,7 @@ assert.equal(plan.length,2);assert.equal(plan[0].kind,'ตรวจ URL');assert
 assert.equal(plan[1].kind,'ปรับผลค้นหา');assert.equal(plan[1].ctrPct,0.4);
 assert.doesNotMatch(JSON.stringify(plan),/private/);
 console.log('PASS RC78 variant grouping, redaction and thresholds');
+ctx.items.push({siteUrl:'sc-domain:xn--82c8aaex2b0cc4bb4e0fya6jc.com',permissionLevel:'siteOwner'},{siteUrl:'https://www.xn--82c8aaex2b0cc4bb4e0fya6jc.com/',permissionLevel:'siteUnverifiedUser'});
 ctx.items.push({siteUrl:'sc-domain:xn--82c8abc5bq8c2alb1e0nc.com',permissionLevel:'siteUnverifiedUser'},{siteUrl:'https://www.xn--82c8abc5bq8c2alb1e0nc.com/',permissionLevel:'siteOwner'});
 assert.equal(JSON.stringify(vm.runInContext('groupSites(items)',ctx)),JSON.stringify(groups));
 console.log('PASS retired property omitted from both lists');
