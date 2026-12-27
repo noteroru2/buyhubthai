@@ -75,7 +75,7 @@ export function patch(row,source,sites){
  if(!["'",'"'].includes(q)||!source.includes(q+title+q))throw Error('title mismatch');
  if(site==='khonkaen'&&!source.includes("'/': {\n    title: '"+title+"',\n    description: '"+old.description+"'"))throw Error('override');
  let next=source;
- if(site==='iphone'){
+ if(site==='iphone'&&source.includes('const description = SITE.description;')){
   unique('const description = SITE.description;');
   if(!old.description.startsWith('ร้านรับซื้อไอโฟน.com'))throw Error('config');
   next=source.replace('const description = SITE.description;', "const description = '"+p.description+"';");
@@ -99,20 +99,28 @@ export function run(report,write=false,call=api){
  return rows.map(row=>{
   const {site}=row,{repo,path}=sites[site];
   if(!repo||row.state!=='draft')return {site,status:'manual'};
-  const root='repos/noteroru2/'+repo+'/',branch='codex/rc80-home-seo-'+day.replaceAll('-','');
+  const root='repos/noteroru2/'+repo+'/',branch='codex/rc81-home-seo-'+day.replaceAll('-','');
   const get=p=>call('GET',root+p), post=(p,data)=>call('POST',root+p,data);
   const read=ref=>get('contents/'+path+'?ref='+ref);
   const decode=f=>Buffer.from(f.content,'base64').toString('utf8');
   try{
    const base=get('git/ref/heads/main').object.sha,file=read(base);
-   if(site==='iphone'&&!decode(get('contents/src/config/site.ts?ref='+base)).includes(row.old.description))throw Error();
+   if(site==='iphone'&&decode(file).includes('const description = SITE.description;')&&!decode(get('contents/src/config/site.ts?ref='+base)).includes(row.old.description))throw Error();
    const content=patch(row,decode(file),sites);
    if(!write)return {site,status:'ready',path};
-   if(get('pulls?state=open&base=main&per_page=100').some(p=>p.head.ref.startsWith('codex/rc80-home-seo-')))return {site,status:'existing'};
+   const history=get('pulls?state=all&base=main&sort=updated&direction=desc&per_page=100');
+   const seo=history.filter(p=>/^codex\/rc(?:80|81)-home-seo-/.test(p.head.ref));
+   if(seo.some(p=>p.state==='open'))return {site,status:'existing'};
+   if(seo.some(p=>p.merged_at&&Date.now()-Date.parse(p.merged_at)<28*86400000))return {site,status:'cooldown'};
+   if(history.length>=100||seo.some(p=>!p.merged_at&&p.state==='closed'&&Date.now()-Date.parse(p.closed_at)<28*86400000))return {site,status:'review'};
+   for(const p of history.filter(p=>p.state==='open')){
+    const changes=get('pulls/'+p.number+'/files?per_page=100');
+    if(changes.length>=100||changes.some(f=>f.filename===path||f.previous_filename===path))return {site,status:'conflict'};
+   }
    post('git/refs',{ref:'refs/heads/'+branch,sha:base});
-   const commit=call('PUT',root+'contents/'+path,{branch,sha:file.sha,message:'RC80 homepage SEO',content:Buffer.from(content).toString('base64')}).commit.sha;
+   const commit=call('PUT',root+'contents/'+path,{branch,sha:file.sha,message:'RC81 homepage SEO',content:Buffer.from(content).toString('base64')}).commit.sha;
    if(decode(read(commit))!==content||get('git/ref/heads/main').object.sha!==base||get('git/ref/heads/'+branch).object.sha!==commit)throw Error();
-   const pr=post('pulls',{base:'main',head:branch,draft:true,title:'RC80 homepage SEO '+day,body:'Review rendered metadata and business details before publishing. Compare 28 days in Search Console.'});
+   const pr=post('pulls',{base:'main',head:branch,draft:true,title:'RC81 homepage SEO '+day,body:'Review rendered metadata and business details before publishing. Compare 28 days in Search Console.'});
    return {site,status:'draft',url:pr.html_url};
   }catch{return {site,status:'check source or GitHub access'};}
  });

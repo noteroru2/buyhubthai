@@ -27,3 +27,14 @@ assert.throws(()=>patch(row,source+source,sites));
 assert.throws(()=>patch({...row,host:'wrong'},source,sites));
 for(const title of ['<script>unsafe here','New title @fake','New title "unsafe"'])assert.throws(()=>patch({...row,proposed:{...proposed,title}},source,sites));
 console.log('PASS RC80 fleet, dry run, stale data, drift, unsafe text and draft only');
+for(const [item,expected] of [
+ [{state:'open',head:{ref:'codex/rc80-home-seo-old'}},'existing'],
+ [{state:'open',head:{ref:'codex/rc81-home-seo-new'}},'existing'],
+ [{state:'closed',head:{ref:'codex/rc81-home-seo-old'},merged_at:new Date().toISOString()},'cooldown'],
+ [{state:'closed',head:{ref:'codex/rc80-home-seo-old'},closed_at:new Date().toISOString()},'review'],
+ [{state:'open',head:{ref:'other'},number:12},'conflict']
+]){
+ const guarded=(m,p,d)=>p.includes('pulls?')?[item]:p.includes('/files?')?[{filename:sites[row.site].path}]:mock(m,p,d);
+ writes.length=0;assert.equal(run({day,rows},true,guarded)[0].status,expected);assert.deepEqual(writes,[]);
+}
+console.log('PASS RC81 existing drafts, cooldown, rejection and conflicts');
