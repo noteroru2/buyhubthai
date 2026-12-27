@@ -326,11 +326,12 @@ async function history64(req,env){
 // 5000 ASCII bytes + message overhead (<8192 tokens), 1200 output tokens.
 // At $0.40/$1.60 per million and a planning rate of 50 THB/USD, under 27 satang.
 // Keep a full baht reserved even after timeout. No retries, tools or client prompts.
-const cap74=50000,reserve74=100;
+const reserve74=100;
 function day74(offset=0,now=Date.now()){return new Date(now+25200000-offset*86400000).toISOString().slice(0,10)}
 async function ai74(req,env){
  if(!auth(req,'READ_KEY',env))return reply(401);
- if(env.STAGE!=='preview')return reply(403);
+ if(!['production','preview'].includes(env.STAGE))return reply(403);
+ const live=env.STAGE==='production',cap74=live?45000:5000;
  if(!['GET','POST'].includes(req.method))return reply(405);
  const db=env.DB,now=Date.now(),day=day74(0,now),month=day.slice(0,7);
  const ready=/^sk-[A-Za-z0-9_-]{20,}$/.test(env.OPENAI_API_KEY||'');
@@ -353,7 +354,7 @@ async function ai74(req,env){
    const {state}=await inspect63(site,seo),row=results.find(x=>x.site===site);
    return {site,homepageLine:state,seo:seo[site]||null,recent:row?.recent??0,prior:row?.prior??0};
   })));
-  const instructions='Write a brief Thai report for all five sites. These are PREVIEW test LINE click counts (recent 7 full Bangkok days vs previous 7), not sales or real traffic. Homepage SEO and LINE checks are live; ok means tracker and link present, null means unavailable. Give evidence and one concrete next check per site. Avoid unsupported conclusions, rankings, conversion rates and links. Plain text only.';
+  const instructions='Write a brief Thai report for all five sites. These are '+(live?'production aggregated':'PREVIEW test')+' LINE click counts (recent 7 full Bangkok days vs previous 7), not sales or unique visitors. Homepage SEO and LINE checks are live; ok means tracker and link present, null means unavailable. Give evidence and one concrete next check per site. Avoid unsupported conclusions, rankings, conversion rates and links. Plain text only.';
   if(input.length+instructions.length>5000||/[^ -~]/.test(input+instructions)||day74()!==day)throw Error();
   const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',redirect:'manual',signal:AbortSignal.timeout(35000),
    headers:{authorization:'Bearer '+env.OPENAI_API_KEY,'content-type':'application/json'},
