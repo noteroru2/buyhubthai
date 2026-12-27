@@ -486,7 +486,7 @@ const consoleHtml77=String.raw`<!doctype html><html lang="th"><meta charset="utf
 </style><main><header><small>AMPHON AI OPS / SEARCH CONSOLE</small><h1>ผลค้นหา Google ทุกเว็บไซต์</h1>
 <p>อ่านข้อมูลด้วยบัญชี Google ของคุณ ใช้เฉพาะสิทธิ์อ่าน ไม่ต้องกรอก READ_KEY ข้อมูลคงอยู่ในแท็บนี้จนกว่าจะล้างหรือปิดหน้า</p>
 <button id="login">เชื่อมต่อ Google Search Console</button><button id="clear">ล้างข้อมูล</button><a href="/">Dashboard</a>
-</header><section><p id="status" role="status">เลือกบัญชีที่ดูแลเว็บไซต์เพื่อเริ่มตรวจ</p><p id="warn"></p><small>ข้อมูลเว็บ 28 วัน สิ้นสุด 3 วันก่อนตามเวลาแปซิฟิก • รวมพร็อพเพอร์ตี้ซ้ำใต้โดเมนที่ยืนยันแล้ว • รายการคำค้นและหน้าเว็บคัดจาก 500 แถวแรกตามคลิก</small></section><section hidden id="queue78" style="overflow-wrap:anywhere"><small>RC78 / แผนงาน SEO</small><h2>หน้าที่ควรตรวจเป็นลำดับแรก</h2><p id="summary78"></p><p>คัดจากหน้าแสดงผลอย่างน้อย 30 ครั้ง และ CTR ต่ำกว่า 2% รวมตามเส้นทางโดยไม่แสดงพารามิเตอร์ ตัวเลขเป็นผลรวมในตัวอย่าง อาจต่างจากยอดรวมของเว็บไซต์</p><div id="jobs78"></div><button disabled id="save78">ดาวน์โหลดแผนงานทั้งหมด JSON</button><small>วิเคราะห์ในเบราว์เซอร์ • ยังไม่มีการแก้หน้าเว็บหรือส่งข้อมูลให้ AI</small></section><div id="cards"></div></main>
+</header><section><p id="status" role="status">เลือกบัญชีที่ดูแลเว็บไซต์เพื่อเริ่มตรวจ</p><p id="warn"></p><small>ข้อมูลเว็บ 28 วัน สิ้นสุด 3 วันก่อนตามเวลาแปซิฟิก • รวมพร็อพเพอร์ตี้ซ้ำใต้โดเมนที่ยืนยันแล้ว • รายการคำค้นและหน้าเว็บคัดจาก 500 แถวแรกตามคลิก</small></section><section hidden id="queue78" style="overflow-wrap:anywhere"><small>RC78.1 / แผนงาน SEO</small><h2>หน้าที่ควรตรวจเป็นลำดับแรก</h2><p id="summary78"></p><p>คัดจากหน้าแสดงผลอย่างน้อย 30 ครั้ง และ CTR ต่ำกว่า 2% รวมตามเส้นทางโดยไม่แสดงพารามิเตอร์ ตัวเลขเป็นผลรวมในตัวอย่าง อาจต่างจากยอดรวมของเว็บไซต์</p><div id="jobs78"></div><button disabled id="save78">ดาวน์โหลดแผนงานทั้งหมด JSON</button><small>วิเคราะห์ในเบราว์เซอร์ • ยังไม่มีการแก้หน้าเว็บหรือส่งข้อมูลให้ AI</small></section><div id="cards"></div></main>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script>
 const by=id=>document.getElementById(id);
@@ -550,7 +550,8 @@ function groupSites(list){
   try{
    const u=new URL(domain?'https://'+prop.slice(10):prop);
    if(!['https:','http:'].includes(u.protocol)||u.username||u.password)continue;
-   const names={'xn--12cb0a0clbb5eueac5b7cya1nrb2eh.com':'รับซื้อไอทีขอนแก่น.com','xn--12cman8e0bjt1czaccb9b1fg31ad.com':'รับซื้อกล้องมือสอง.com','xn--42cmb2cn7ce1fa0bs7aw2n0a2f.com':'รับซื้อไอทีโคราช.com','xn--42cn4aobed0eb6hubj4es0m5dhvd.com':'ร้านรับซื้อโน๊ตบุ๊ค.com','xn--82c8aaex2b0cc4bb4e0fya6jc.com':'จํานําไอโฟนอุบล.com','xn--c3c1abc0aub6fa0bi9d0h0a0eh.com':'ร้านรับซื้อไอโฟน.com','xn--c3c3a0aa6cvaf8b9dze.com':'เรารับซื้อ.com','xn--c3c3ab7an0ca2a0dm8p.com':'รับซื้ออุบล.com','xn--82c8abc5bq8c2alb1e0nc.com':'รับจํานําอุบล.com'};
+   if(u.hostname==='xn--82c8abc5bq8c2alb1e0nc.com'||u.hostname.endsWith('.xn--82c8abc5bq8c2alb1e0nc.com'))continue;
+   const names={'xn--12cb0a0clbb5eueac5b7cya1nrb2eh.com':'รับซื้อไอทีขอนแก่น.com','xn--12cman8e0bjt1czaccb9b1fg31ad.com':'รับซื้อกล้องมือสอง.com','xn--42cmb2cn7ce1fa0bs7aw2n0a2f.com':'รับซื้อไอทีโคราช.com','xn--42cn4aobed0eb6hubj4es0m5dhvd.com':'ร้านรับซื้อโน๊ตบุ๊ค.com','xn--82c8aaex2b0cc4bb4e0fya6jc.com':'จํานําไอโฟนอุบล.com','xn--c3c1abc0aub6fa0bi9d0h0a0eh.com':'ร้านรับซื้อไอโฟน.com','xn--c3c3a0aa6cvaf8b9dze.com':'เรารับซื้อ.com','xn--c3c3ab7an0ca2a0dm8p.com':'รับซื้ออุบล.com'};
    const entry={prop,domain,host:u.hostname,label:domain?(names[u.hostname]||prop.slice(10)):prop};
    (['siteOwner','siteFullUser','siteRestrictedUser'].includes(item.permissionLevel)?verified:denied).push(entry);
   }catch{}
