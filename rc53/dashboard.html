@@ -1,4 +1,4 @@
-<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'"><title>AMPHON • RC71 | วิเคราะห์คลิก LINE</title>
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'"><title>AMPHON • RC72 | วิเคราะห์คลิก LINE</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:#163042;font:15px/1.6 Tahoma,Arial,sans-serif}main{max-width:1180px;margin:auto;padding:24px}header,.flex,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header,.flex{flex-wrap:wrap}header{margin-bottom:20px}strong{letter-spacing:2px}strong i{color:#08795e}small,label{font-size:13px;color:#50667a}button,select,input{background:white;color:inherit;border:1px solid #cfdae1;border-radius:9px;padding:9px 13px;font:inherit;max-width:100%}button,select,summary{cursor:pointer}button:hover{border-color:#04946d}button:disabled{opacity:.5}#pick{background:#006c55;color:white}section,article,details{border:1px solid #dde6eb;border-radius:17px;background:white;padding:20px;min-width:0}section{color:#effffa;background:#102f40;border:0;padding:26px}section small{color:#b6ced8}h1,h2,p{margin:0}h1{font-size:clamp(23px,4vw,34px)}h2{font-size:17px;margin-bottom:14px}#mode{color:#91f1cc;font-weight:bold}#mode.demo{color:#ffce71}.grid{display:grid;gap:15px;grid-template-columns:repeat(2,minmax(0,1fr));margin:15px 0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:20px;border-top:1px solid #345263;padding-top:17px}.stats b{display:block;font-size:28px;line-height:1.35}#filters{margin:16px 0;justify-content:flex-start}label>*{display:block;margin-top:3px}#filters button{align-self:end}.row{margin-top:11px;font-size:14px;overflow-wrap:anywhere}.row b{white-space:nowrap}progress{display:block;width:100%;height:8px;border:0;border-radius:6px;overflow:hidden;background:#e9f0f3;margin-top:4px}progress::-webkit-progress-bar{background:#e9f0f3}progress::-webkit-progress-value{background:#099678;border-radius:6px}progress::-moz-progress-bar{background:#099678}.rank{max-height:340px;overflow:auto;padding-right:5px}.hint{background:#e3f4ef;border-color:#c5e5da}.hint p{margin:8px 0}.chart{display:flex;overflow:auto;gap:8px}.col{flex:1;min-width:54px;text-align:center;font-size:12px}.bar{background:#3474ac;border-radius:6px 6px 0 0;width:70%;margin:4px auto}.axis{height:135px;display:flex;flex-direction:column;justify-content:flex-end}details{margin-top:15px}summary{font-weight:bold}li{margin-top:6px}#note{margin-top:10px;color:#52697b;overflow-wrap:anywhere}footer{margin:18px 0}code{overflow-wrap:anywhere}@media(max-width:740px){main{padding:13px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}section,article{padding:16px}.flex{gap:7px}button,select,input{padding:7px;font-size:14px}}
 #weekly{margin-top:16px}#weekly table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;margin:12px 0}#weekly th,#weekly td{padding:10px;border-bottom:1px solid #e0e8ed}#weekly th:first-child,#weekly td:last-child{text-align:left}#weekly thead{background:#eef6fa}#weekly .up{color:#006748}#weekly .down{color:#a23e1b}
@@ -72,8 +72,26 @@
 #daily70 .partial70{background:#e6f2fc;color:#184e75}
 #daily70 .fail70{background:#ffede4;color:#8d3416}
 #daily70 .gap71{background:#fff3cc;color:#704a09}#daily70 .none70{background:#f2f4f6;color:#546478}
+
+#sheet72{display:none}
+@media print{
+ body main>#sheet72.print72{display:block!important;color:#163248;margin:0;padding:0;box-shadow:none}
+ #sheet72.print72~#executive{display:none!important}
+ #sheet72 h2{border-top:4px solid #176250;padding-top:7px;font-size:19px;margin:0}
+ #sheet72 h3{font-size:14px;margin:10px 0 3px}
+ #sheet72 p{margin:3px 0;font-size:12px}
+ #sheet72 table{border-collapse:collapse;width:100%;text-align:center;font-size:11px;line-height:1.35}
+ #sheet72 th:first-child{text-align:left}
+ #sheet72 tbody th{white-space:nowrap}
+ #sheet72 th,#sheet72 td{padding:5px 4px;border-bottom:1px solid #cad8df}
+ #sheet72 thead{background:#e0f1eb;color:#104c41}
+ #sheet72 span{display:block;font-size:10px}
+ #sheet72 .attention72{color:#922c0d;background:#fff2e8}
+ #sheet72 small{display:block;margin-top:7px;font-size:11px}
+ #sheet72 tr{break-inside:avoid}
+}
 </style>
-<main><header><strong>AMPHON <i>•</i> OPS <small> / RC71</small></strong><div class="flex"><button id="demo">ดูตัวอย่าง</button><button id="pick">＋ นำเข้าข้อมูล RC51</button><input hidden multiple type="file" id="file" accept=".json,.ndjson,.jsonl,.log,.txt"></div></header>
+<main><header><strong>AMPHON <i>•</i> OPS <small> / RC72</small></strong><div class="flex"><button id="demo">ดูตัวอย่าง</button><button id="pick">＋ นำเข้าข้อมูล RC51</button><input hidden multiple type="file" id="file" accept=".json,.ndjson,.jsonl,.log,.txt"></div></header>
 <article style="margin-bottom:16px"><h2>ฐานข้อมูลกลาง · 5 เว็บไซต์</h2>
 <div class="flex"><label>คีย์อ่านรายงาน<input type="password" id="key" autocomplete="off" maxlength="64"></label>
 <label>จากวันที่<input type="date" id="from"></label><label>ถึงวันที่<input type="date" id="to"></label>
@@ -97,7 +115,7 @@
 <article id="timeline65" hidden>
 <div class="flex"><h2>เหตุผิดปกติบนหน้าแรก • 7 วัน</h2>
 <label>เลือกเว็บไซต์ <select id="site65"><option value="">ทุกเว็บไซต์</option></select></label></div>
-<div class="flex"><strong id="range65"></strong><button id="print69" disabled>พิมพ์ / บันทึก PDF 7 วัน</button><button id="incidents67" disabled>ดาวน์โหลดเหตุการณ์ (CSV)</button></div><div id="stats65"></div><div id="daily70" hidden><div class="flex"><h3>ผลตรวจหน้าแรกรายวัน • วันนี้และ 6 วันก่อน</h3><button id="csv70" disabled>ดาวน์โหลดรายวัน (CSV)</button></div>
+<div class="flex"><strong id="range65"></strong><button id="print69" disabled>พิมพ์ / บันทึก PDF 7 วัน</button><button id="incidents67" disabled>ดาวน์โหลดเหตุการณ์ (CSV)</button></div><div id="stats65"></div><div id="daily70" hidden><div class="flex"><h3>ผลตรวจหน้าแรกรายวัน • วันนี้และ 6 วันก่อน</h3><button id="print72" disabled>พิมพ์ / บันทึก PDF รายวัน</button><button id="csv70" disabled>ดาวน์โหลดรายวัน (CSV)</button></div>
 <small>ผ่าน / ตรวจได้ • รอบละ 15 นาทีตามเวลาไทย • “เก็บได้” นับตั้งแต่ผลแรกที่มีในประวัติของแต่ละเว็บ และเว้นรอบปัจจุบันหากยังรอผล • ขาดข้อมูลหมายถึงไม่มีผลตรวจในรอบที่จบแล้ว ยังสรุปไม่ได้ว่าเว็บล่ม</small>
 <div style="overflow:auto"><table aria-label="ผลตรวจหน้าแรกรายวัน"><thead><tr id="head70"></tr></thead><tbody id="body70"></tbody></table></div></div><div id="events65"></div>
 <button id="more65" hidden>แสดงเพิ่มอีก 8 เหตุการณ์</button>
@@ -113,6 +131,14 @@
 <h3>เหตุผิดปกติที่ยืนยันแล้ว</h3><p id="empty69"></p>
 <table id="detail69"><thead><tr><th>เว็บไซต์</th><th>สถานะ</th><th>ปัญหาล่าสุด</th><th>เริ่มพบ</th><th>ยืนยัน</th><th>พบล่าสุด</th><th>กลับมาปกติ</th><th>รอบติดกัน</th></tr></thead><tbody id="events69"></tbody></table>
 <small>ยืนยันเมื่อพบปัญหา 2 รอบติดกัน • แสดงเวลาที่ตรวจพบตามเวลาไทย • รอบตรวจที่ขาดไม่ถือเป็นช่วงเว็บล่มหรือหลักฐานว่ากลับมาปกติแล้ว</small></article>
+<article id="sheet72">
+<h2 id="scope72"></h2><p id="stamp72"></p><p id="period72"></p>
+<h3>สรุปตามเว็บไซต์</h3>
+<table><thead><tr><th>เว็บไซต์</th><th>ตรวจได้</th><th>ผ่าน</th><th>ผิดปกติ</th><th>ก่อนผลแรก</th><th>รอผล</th><th>ขาดข้อมูล</th><th>ไม่มีประวัติ</th><th>เก็บได้</th></tr></thead><tbody id="totals72"></tbody></table>
+<h3>ผ่าน / ตรวจได้ • แยกรายวัน</h3>
+<table><thead><tr id="head72"></tr></thead><tbody id="body72"></tbody></table>
+<small>เก็บได้ = จำนวนรอบที่มีผล ÷ จำนวนรอบที่ประเมินได้หลังเริ่มมีประวัติ • ไม่นับช่วงก่อนผลแรกและรอบที่ยังรอผล • ขาดข้อมูลหมายถึงรอบที่จบแล้วโดยไม่มีผลตรวจ ไม่ยืนยันว่าเว็บล่ม</small>
+</article>
 <article id="executive" hidden>
 <div class="flex"><h2>AMPHON • สรุปผู้บริหาร 5 เว็บไซต์</h2><button id="execPrint">พิมพ์ / บันทึก PDF</button></div>
 <small id="execDate"></small><div id="execMetrics"></div><div id="execPeriod"></div>
@@ -151,7 +177,7 @@
 <li>หรือใช้ไฟล์ JSON สรุปจาก <code>node scripts/rc51-report.mjs &lt; logs.ndjson &gt; report.json</code> ซึ่งคัด Production มาแล้ว ห้ามใช้ช่วงเวลาซ้อนกันในเว็บเดียวกันหรือรวมยอดจาก GA4 เข้ามาอีก</li>
 <li>การนำเข้าสำเร็จจะแทนชุดเดิม ไฟล์อยู่ในหน่วยความจำของเบราว์เซอร์เท่านั้น ปิดหน้าเพื่อล้างข้อมูล ใช้ไฟล์ที่ตัดข้อมูลส่วนตัวออกแล้ว ขนาดรวมไม่เกิน 25 MB</li>
 <li>ตัวเลขเป็นจำนวนครั้งที่คลิก อาจขาดช่วงตามอายุ Logs การตั้งค่าความเป็นส่วนตัวและการส่งข้อมูล หน้าไม่มีคลิกจะไม่ปรากฏ การคำนวณอัตราคลิกต้องมีจำนวนการแสดงปุ่มด้วย หมวดสินค้าอิงชื่อหน้า คำแนะนำใช้กฎจากยอดที่เลือก</li></ol></details>
-<footer><small>AMPHON TRADING · RC71 &nbsp; / &nbsp; อ่านข้อมูลจากเซิร์ฟเวอร์เดียวกัน • รีเฟรชทุก 5 นาที</small></footer></main>
+<footer><small>AMPHON TRADING · RC72 &nbsp; / &nbsp; อ่านข้อมูลจากเซิร์ฟเวอร์เดียวกัน • รีเฟรชทุก 5 นาที</small></footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), sites={buyhubthai:'BuyHubThai',camera:'รับซื้อกล้องมือสอง',khonkaen:'ขอนแก่น',ubon:'อุบล',korat:'โคราช'},products={general:'ทั่วไป',tablet:'แท็บเล็ต',notebook:'โน้ตบุ๊ก',phone:'มือถือ',camera:'กล้อง',game:'เกม',gpu:'การ์ดจอ',display:'จอภาพ',printer:'เครื่องพิมพ์',audio:'เครื่องเสียง',computer:'คอมพิวเตอร์',watch:'นาฬิกา',drone:'โดรน'},buttons={header:'เมนูบน',hero:'ส่วนเปิดหน้า',sticky:'แถบติดหน้าจอ',floating:'ปุ่มลอย',sidebar:'ด้านข้าง',content:'ในเนื้อหา',bottom:'ท้ายเนื้อหา',footer:'ส่วนท้ายเว็บ'};
@@ -366,7 +392,7 @@ return [result,false,mode+' • รับ '+fmt(result.length)+' รายกา
 $('file').onchange=async e=>{let files=[...e.target.files];e.target.value='';if(!files.length)return;try{if(files.reduce((a,b)=>a+b.size,0)>25000000)throw Error('ไฟล์รวมเกิน 25 MB');replace(...parse(await Promise.all(files.map(f=>f.text()))))}catch(err){$('note').textContent='นำเข้าไม่สำเร็จ • '+(err instanceof SyntaxError?'รูปแบบ JSON ไม่ถูกต้อง':err.message)+' • ยังแสดงชุดเดิม'}};
 $('download').onclick=()=>{let keys=['day','site','product_group','cta_location','device_context','page_path'],map=new Map;for(let r of current){let k=keys.map(x=>r[x]).join(',');map.set(k,(map.get(k)||0)+r.clicks)}
 let lines=['source,'+keys.join(',')+',clicks',...[...map].sort().map(([k,n])=>(demo?'DEMO':active?stage:'RC51')+','+k+','+n)];
-let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='AMPHON-RC71'+(demo?'-DEMO':active?'-'+stage:'')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='AMPHON-RC72'+(demo?'-DEMO':active?'-'+stage:'')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 
 let rolling=false,stale=false;
 let active=false,stage='',secret='',period='',epoch=0,busy=false;
@@ -507,7 +533,7 @@ function csv67(rows){
 function download67(kind,source,now,rows){
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([csv67(rows)],{type:'text/csv;charset=utf-8'}));
- a.download='AMPHON-RC71-'+source+'-'+kind+'-'+stamp67(now).replace(/[^0-9]/g,'')+'-ICT.csv';
+ a.download='AMPHON-RC72-'+source+'-'+kind+'-'+stamp67(now).replace(/[^0-9]/g,'')+'-ICT.csv';
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 }
 $('export67').onclick=()=>{
@@ -621,7 +647,55 @@ $('print69').onclick=()=>{
  }finally{clear69();$('print69').disabled=!report65?.rounds}
 };
 
+function clear72(){
+ $('sheet72').className='';
+ for(const id of ['scope72','stamp72','period72'])$(id).textContent='';
+ for(const id of ['totals72','head72','body72'])$(id).replaceChildren();
+}
+function render72(days,keys,now){
+ const latest=days[0],minute=15*(latest.slots-1);
+ const clock=new Date(minute*60000).toISOString().slice(11,16);
+ $('scope72').textContent='ผลตรวจหน้าแรกรายวัน • '+(keys.length===1?sites[keys[0]]:'ทุกเว็บไซต์');
+ $('stamp72').textContent='AMPHON  /  '+(source67==='DEMO'?'ข้อมูลจำลอง (DEMO)':source67)+'  •  พิมพ์ '+stamp67(now)+' น. เวลาไทย';
+ $('period72').textContent='ตั้งแต่ '+days[days.length-1].date+' ถึงรอบ '+latest.date+' เวลา '+clock+' น. • ตรวจทุก 15 นาที';
+ const header=$('head72');
+ add(header,'th','วันที่ไทย');add(header,'th','รอบตามเวลา');
+ for(const k of keys){
+  add(header,'th',sites[k]);
+  const row=add($('totals72'),'tr','');
+  const total=field=>days.reduce((sum,d)=>sum+(d.sites[k][field]??d.coverage[k][field]),0);
+  const n=total('observed'),pass=total('passed'),expected=total('expected');
+  add(row,'th',sites[k]);
+  for(const v of [n,pass,n-pass,total('before'),total('pending'),total('gap'),total('unknown'),expected?(100*n/expected).toFixed(1)+'%':'—'])add(row,'td',String(v));
+ }
+ for(const day of days){
+  const tr=add($('body72'),'tr','');
+  add(tr,'th',day.date);add(tr,'td',String(day.slots));
+  for(const k of keys){
+   const {passed,observed}=day.sites[k],c=day.coverage[k];
+   const failed=observed-passed;
+   const note=[];
+   if(failed)note.push('ผิดปกติ '+failed);
+   if(c.gap)note.push('ขาด '+c.gap);
+   if(c.pending)note.push('รอผล');
+   if(c.before)note.push('ก่อนผลแรก '+c.before);
+   if(c.unknown)note.push('ไม่มีประวัติ');
+   const td=add(tr,'td','',failed||c.gap?'attention72':'');
+   add(td,'b',observed?passed+'/'+observed:'—');
+   if(note.length)add(td,'span',note.join(' · '));
+  }
+ }
+}
+$('print72').onclick=()=>{
+ const days=report65?.daily,keys=keys70();
+ if(!days?.length||!source67||!keys.length||!days.every(d=>keys.every(k=>d.coverage?.[k])))return;
+ clear72();
+ try{render72(days,keys,Date.now());$('sheet72').className='print72';window.print()}
+ finally{clear72()}
+};
+
 function reset70(){
+ clear72();$('print72').disabled=true;
  $('daily70').hidden=true;$('csv70').disabled=true;
  $('head70').replaceChildren();$('body70').replaceChildren();
 }
@@ -653,7 +727,7 @@ function draw70(){
    }else if(observed<d.slots)add(cell,'small','ไม่มีผล '+(d.slots-observed)+' รอบ');
   }
  }
- $('csv70').disabled=!any;$('daily70').hidden=false;
+ $('print72').disabled=!days.every(d=>keys.every(k=>d.coverage?.[k]));$('csv70').disabled=!any;$('daily70').hidden=false;
 }
 $('csv70').onclick=()=>{
  if(!report65?.daily||!source67||$('csv70').disabled)return;
