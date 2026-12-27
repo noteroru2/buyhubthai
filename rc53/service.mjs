@@ -486,15 +486,60 @@ const consoleHtml77=String.raw`<!doctype html><html lang="th"><meta charset="utf
 </style><main><header><small>AMPHON AI OPS / SEARCH CONSOLE</small><h1>ผลค้นหา Google ทุกเว็บไซต์</h1>
 <p>อ่านข้อมูลด้วยบัญชี Google ของคุณ ใช้เฉพาะสิทธิ์อ่าน ไม่ต้องกรอก READ_KEY ข้อมูลคงอยู่ในแท็บนี้จนกว่าจะล้างหรือปิดหน้า</p>
 <button id="login">เชื่อมต่อ Google Search Console</button><button id="clear">ล้างข้อมูล</button><a href="/">Dashboard</a>
-</header><section><p id="status" role="status">เลือกบัญชีที่ดูแลเว็บไซต์เพื่อเริ่มตรวจ</p><p id="warn"></p><small>ข้อมูลเว็บ 28 วัน สิ้นสุด 3 วันก่อนตามเวลาแปซิฟิก • รวมพร็อพเพอร์ตี้ซ้ำใต้โดเมนที่ยืนยันแล้ว • รายการคำค้นและหน้าเว็บคัดจาก 500 แถวแรกตามคลิก</small></section><div id="cards"></div></main>
+</header><section><p id="status" role="status">เลือกบัญชีที่ดูแลเว็บไซต์เพื่อเริ่มตรวจ</p><p id="warn"></p><small>ข้อมูลเว็บ 28 วัน สิ้นสุด 3 วันก่อนตามเวลาแปซิฟิก • รวมพร็อพเพอร์ตี้ซ้ำใต้โดเมนที่ยืนยันแล้ว • รายการคำค้นและหน้าเว็บคัดจาก 500 แถวแรกตามคลิก</small></section><section hidden id="queue78" style="overflow-wrap:anywhere"><small>RC78.1 / แผนงาน SEO</small><h2>หน้าที่ควรตรวจเป็นลำดับแรก</h2><p id="summary78"></p><p>คัดจากหน้าแสดงผลอย่างน้อย 30 ครั้ง และ CTR ต่ำกว่า 2% รวมตามเส้นทางโดยไม่แสดงพารามิเตอร์ ตัวเลขเป็นผลรวมในตัวอย่าง อาจต่างจากยอดรวมของเว็บไซต์</p><div id="jobs78"></div><button disabled id="save78">ดาวน์โหลดแผนงานทั้งหมด JSON</button><small>วิเคราะห์ในเบราว์เซอร์ • ยังไม่มีการแก้หน้าเว็บหรือส่งข้อมูลให้ AI</small></section><div id="cards"></div></main>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script>
 const by=id=>document.getElementById(id);
 const endpoint='https://www.googleapis.com/webmasters/v3/sites';
 const scope='https://www.googleapis.com/auth/webmasters.readonly';
+let tasks78=[];
+function readable78(value){
+ try{return decodeURI(value).replace(/[\u0000-\u001f\u007f]/g,'')}catch{return value}
+}
+function plan78(site,pages,dates){
+ const grouped=new Map();
+ for(const x of pages){
+  let u;try{u=new URL(x.keys[0])}catch{continue}
+  if(!['https:','http:'].includes(u.protocol)||u.username||u.password)continue;
+  const path=readable78(u.origin+u.pathname);
+  const g=grouped.get(path)||{n:0,impressions:0,clicks:0,variants:false};
+  g.n++;g.impressions+=x.impressions;g.clicks+=x.clicks;
+  g.variants ||= !!(u.search||u.hash);grouped.set(path,g);
+ }
+ const list=[];
+ for(const [url,g] of grouped){
+  if(g.impressions<30||g.clicks/g.impressions>=0.02)continue;
+  const review=g.n>1||g.variants;
+  list.push({site,url,...dates,impressions:g.impressions,clicks:g.clicks,ctrPct:+(100*g.clicks/g.impressions).toFixed(2),rows:g.n,
+   kind:review?'ตรวจ URL':'ปรับผลค้นหา',
+   change:review?'ตรวจ URL ที่มีพารามิเตอร์และ canonical ก่อนเสนอแก้หน้า ห้ามรวมเป็นหน้าเดียวโดยอัตโนมัติ':'เทียบชื่อและคำอธิบายกับเนื้อหาจริง แล้วร่างการแก้ title และ description โดยคง URL เดิม',
+   test:review?'เปรียบเทียบ URL ที่ Google เลือกและ URL ที่ประกาศในหน้า':'ตรวจ Preview ว่ามีชื่อและคำอธิบายอย่างละหนึ่งชุด ตรวจลิงก์เดิม แล้วเทียบ CTR คลิก และอันดับหลัง 28 วัน'});
+ }
+ return list;
+}
+function render78(){
+ tasks78.sort((a,b)=>b.impressions-a.impressions||a.url.localeCompare(b.url));
+ const out=by('jobs78');out.replaceChildren();
+ by('save78').disabled=!tasks78.length;
+ by('summary78').textContent=tasks78.length+' งาน • แสดง 10 รายการแรกตามจำนวนครั้งที่แสดงผล';
+ for(const item of tasks78.slice(0,10)){
+  const d=add(out,'details','');
+  add(d,'summary',item.kind+' · '+item.site+' · '+fmt(item.impressions)+' ครั้ง · CTR '+item.ctrPct+'%');
+  add(d,'p',item.url+' • '+item.rows+' แถวในตัวอย่าง');
+  add(d,'p',item.change);add(d,'p','ตรวจรับ • '+item.test);
+ }
+ by('queue78').hidden=false;
+}
+by('save78').onclick=()=>{
+ if(!tasks78.length)return;
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(tasks78,null,2)],{type:'application/json'}));
+ a.download='AMPHON-SEO-'+tasks78[0].endDate+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+};
+
 let current=0;
 function reset(){
- current++;by('cards').replaceChildren();by('warn').textContent='';by('status').textContent='ล้างข้อมูลแล้ว';by('login').disabled=false;
+ tasks78=[];by('jobs78').replaceChildren();by('queue78').hidden=true;by('save78').disabled=true;current++;by('cards').replaceChildren();by('warn').textContent='';by('status').textContent='ล้างข้อมูลแล้ว';by('login').disabled=false;
 }
 by('clear').onclick=reset;window.addEventListener('pagehide',reset);
 function add(p,t,v){const el=document.createElement(t);el.textContent=v;p.append(el);return el}
@@ -505,7 +550,8 @@ function groupSites(list){
   try{
    const u=new URL(domain?'https://'+prop.slice(10):prop);
    if(!['https:','http:'].includes(u.protocol)||u.username||u.password)continue;
-   const names={'xn--12cb0a0clbb5eueac5b7cya1nrb2eh.com':'รับซื้อไอทีขอนแก่น.com','xn--12cman8e0bjt1czaccb9b1fg31ad.com':'รับซื้อกล้องมือสอง.com','xn--42cmb2cn7ce1fa0bs7aw2n0a2f.com':'รับซื้อไอทีโคราช.com','xn--42cn4aobed0eb6hubj4es0m5dhvd.com':'ร้านรับซื้อโน๊ตบุ๊ค.com','xn--82c8aaex2b0cc4bb4e0fya6jc.com':'จํานําไอโฟนอุบล.com','xn--c3c1abc0aub6fa0bi9d0h0a0eh.com':'ร้านรับซื้อไอโฟน.com','xn--c3c3a0aa6cvaf8b9dze.com':'เรารับซื้อ.com','xn--c3c3ab7an0ca2a0dm8p.com':'รับซื้ออุบล.com','xn--82c8abc5bq8c2alb1e0nc.com':'รับจํานําอุบล.com'};
+   if(u.hostname==='xn--82c8abc5bq8c2alb1e0nc.com'||u.hostname.endsWith('.xn--82c8abc5bq8c2alb1e0nc.com'))continue;
+   const names={'xn--12cb0a0clbb5eueac5b7cya1nrb2eh.com':'รับซื้อไอทีขอนแก่น.com','xn--12cman8e0bjt1czaccb9b1fg31ad.com':'รับซื้อกล้องมือสอง.com','xn--42cmb2cn7ce1fa0bs7aw2n0a2f.com':'รับซื้อไอทีโคราช.com','xn--42cn4aobed0eb6hubj4es0m5dhvd.com':'ร้านรับซื้อโน๊ตบุ๊ค.com','xn--82c8aaex2b0cc4bb4e0fya6jc.com':'จํานําไอโฟนอุบล.com','xn--c3c1abc0aub6fa0bi9d0h0a0eh.com':'ร้านรับซื้อไอโฟน.com','xn--c3c3a0aa6cvaf8b9dze.com':'เรารับซื้อ.com','xn--c3c3ab7an0ca2a0dm8p.com':'รับซื้ออุบล.com'};
    const entry={prop,domain,host:u.hostname,label:domain?(names[u.hostname]||prop.slice(10)):prop};
    (['siteOwner','siteFullUser','siteRestrictedUser'].includes(item.permissionLevel)?verified:denied).push(entry);
   }catch{}
@@ -519,12 +565,12 @@ function period(){
  return {startDate:ago(30),endDate:ago(3)};
 }
 const fmt=n=>Number(n).toLocaleString('th-TH',{maximumFractionDigits:1});
-const stats=r=>fmt(r.clicks)+' คลิก · แสดงผล '+fmt(r.impressions)+' ครั้ง · CTR '+fmt(100*r.ctr)+'% · อันดับ '+fmt(r.position);
+const stats=r=>fmt(r.clicks)+' คลิก · แสดงผล '+fmt(r.impressions)+' ครั้ง · CTR '+(100*r.ctr).toFixed(2)+'% · อันดับ '+fmt(r.position);
 function show(box,title,rows,isPage){
  const selected=rows.filter(x=>x.impressions>=30&&(isPage?x.ctr<.02:x.position>=4&&x.position<=20)).sort((a,b)=>b.impressions-a.impressions).slice(0,5);
  const d=add(box,'details','');add(d,'summary',title+' ('+selected.length+')');
  const ul=add(d,'ul','');
- for(const x of selected)add(ul,'li',(isPage?x.keys[0].split(/[?#]/)[0]:x.keys[0])+' • '+stats(x));
+ for(const x of selected)add(ul,'li',(isPage?readable78(x.keys[0].split(/[?#]/)[0]):x.keys[0])+' • '+stats(x));
  if(!selected.length)add(d,'p','ไม่มีรายการเข้าเกณฑ์ในตัวอย่างนี้');
 }
 async function loadAll(token,seq){
@@ -550,6 +596,7 @@ async function loadAll(token,seq){
     if(!total.length){empty++;msg.textContent='ไม่มีแถวข้อมูลในช่วงนี้';continue}
     msg.textContent=stats(total[0]);
     const [q,p]=await Promise.all([read(['query']),read(['page'])]);if(!valid())return;
+    tasks78.push(...plan78(box.querySelector('h2').textContent,p,dates));
     show(box,'คำค้นอันดับ 4–20 แสดงผล ≥ 30',q,false);show(box,'หน้า CTR ต่ำกว่า 2% แสดงผล ≥ 30',p,true);
     ok++;
    }catch(e){fail++;add(box,'p','ตรวจสิทธิ์หรือโควตา Google ('+(/^[0-9]{3}$/.test(e.message)?e.message:'เชื่อมต่อไม่ได้')+')');if(msg.textContent==='กำลังอ่าน…')msg.textContent='อ่านข้อมูลไม่ได้'}
@@ -557,7 +604,7 @@ async function loadAll(token,seq){
   }
  }
  await Promise.all([next(),next(),next()]);
- if(valid()){by('login').disabled=false;progress()}
+ if(valid()){by('login').disabled=false;progress();render78()}
 }
 by('login').onclick=()=>{
  reset();const seq=current;

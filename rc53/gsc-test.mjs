@@ -64,3 +64,12 @@ ctx.items=['sc-domain:a.com','https://a.com/','https://www.a.com/','https://b.co
 const groups=vm.runInContext('groupSites(items)',ctx);
 assert.equal(groups.primary.length,2);assert.equal(groups.denied.length,1);
 console.log('PASS browser OAuth page, verified property grouping');
+ctx.pairs=[['/a',10,1000],['/a?private=x',1,500],['/b',4,1000],['/c',10,500],['/d',0,29]].map(([p,clicks,impressions])=>({keys:['https://example.org'+p],clicks,impressions}));
+const plan=vm.runInContext("plan78('test',pairs,{})",ctx);
+assert.equal(plan.length,2);assert.equal(plan[0].kind,'ตรวจ URL');assert.equal(plan[0].rows,2);
+assert.equal(plan[1].kind,'ปรับผลค้นหา');assert.equal(plan[1].ctrPct,0.4);
+assert.doesNotMatch(JSON.stringify(plan),/private/);
+console.log('PASS RC78 variant grouping, redaction and thresholds');
+ctx.items.push({siteUrl:'sc-domain:xn--82c8abc5bq8c2alb1e0nc.com',permissionLevel:'siteUnverifiedUser'},{siteUrl:'https://www.xn--82c8abc5bq8c2alb1e0nc.com/',permissionLevel:'siteOwner'});
+assert.equal(JSON.stringify(vm.runInContext('groupSites(items)',ctx)),JSON.stringify(groups));
+console.log('PASS retired property omitted from both lists');
