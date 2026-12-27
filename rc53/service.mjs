@@ -326,11 +326,25 @@ async function history64(req,env){
 // 5000 ASCII bytes + message overhead (<8192 tokens), 1200 output tokens.
 // At $0.40/$1.60 per million and a planning rate of 50 THB/USD, under 27 satang.
 // Keep a full baht reserved even after timeout. No retries, tools or client prompts.
-const reserve74=100;
+
 function day74(offset=0,now=Date.now()){return new Date(now+25200000-offset*86400000).toISOString().slice(0,10)}
+async function evidence76(db,now){
+ const day=day74(0,now),week=day74(7,now),start=day74(14,now);
+ const {results}=await db.prepare(`SELECT site,SUM(day=?) todayPartial,
+   SUM(day>=? AND day<?) recent,SUM(day<?) prior,
+   COUNT(DISTINCT CASE WHEN day<? THEN day END) daysWithClicks
+   FROM rc53_click WHERE day>=? AND day<=? GROUP BY site`).bind(day,week,day,week,day,start,day).all();
+ return Object.keys(productionChecks).map(site=>{
+  const r=results.find(x=>x.site===site);
+  return {site,todayPartial:r?.todayPartial??0,recent:r?.recent??0,prior:r?.prior??0,daysWithClicks:r?.daysWithClicks??0};
+ });
+}
 async function ai74(req,env){
  if(!auth(req,'READ_KEY',env))return reply(401);
  if(!['production','preview'].includes(env.STAGE))return reply(403);
+ const mode=req.headers.get('x-rc76-mode')??'standard';
+ if(!['standard','seo'].includes(mode))return reply(400);
+ const deep=mode==='seo',reserve74=deep?300:100;
  const live=env.STAGE==='production',cap74=live?45000:5000;
  if(!['GET','POST'].includes(req.method))return reply(405);
  const db=env.DB,now=Date.now(),day=day74(0,now),month=day.slice(0,7);
@@ -339,7 +353,7 @@ async function ai74(req,env){
   const {results}=await db.prepare('SELECT day,reserve,state,report FROM rc74_usage WHERE substr(day,1,7)=? ORDER BY day DESC').bind(month).all();
   const used=results.reduce((a,b)=>a+b.reserve,0);
   const today=results.find(x=>x.day===day);
-  return reply(200,JSON.stringify({day,ready,cap:cap74,reserved:used,allowed:ready&&!today&&used+reserve74<=cap74,state:today?.state||'idle',report:today?.report||''}));
+  return reply(200,JSON.stringify({day,evidence:await evidence76(db,now),ready,cap:cap74,reserved:used,allowed:ready&&!today&&used+reserve74<=cap74,state:today?.state||'idle',report:today?.report||''}));
  };
  if(req.method==='GET')return status();
  if(req.headers.get('x-rc74-day')!==day||req.body!==null)return reply(400);
@@ -348,17 +362,18 @@ async function ai74(req,env){
  if((r.meta?.changes??r.changes)!==1)return status();
  let state='failed',report=null,i=null,o=null;
  try{
-  const {results}=await db.prepare('SELECT site, SUM(day>=?) recent, SUM(day<?) prior FROM rc53_click WHERE day>=? AND day<? GROUP BY site').bind(day74(7,now),day74(7,now),day74(14,now),day).all();
+  const facts=await evidence76(db,now);
   const seo={};
-  const input=JSON.stringify(await Promise.all(Object.keys(productionChecks).map(async site=>{
-   const {state}=await inspect63(site,seo),row=results.find(x=>x.site===site);
-   return {site,homepageLine:state,seo:seo[site]||null,recent:row?.recent??0,prior:row?.prior??0};
+  const input=JSON.stringify(await Promise.all(facts.map(async row=>{
+   const {state}=await inspect63(row.site,seo);
+   return {...row,homepageLine:state,seo:seo[row.site]||null};
   })));
-  const instructions='Write a brief Thai report for all five sites. These are '+(live?'production aggregated':'PREVIEW test')+' LINE click counts (recent 7 full Bangkok days vs previous 7), not sales or unique visitors. Homepage SEO and LINE checks are live; ok means tracker and link present, null means unavailable. For each site give evidence, one prioritized change or experiment and an acceptance test. Put broken LINE and noindex first. Clearly label hypotheses. Do not suggest removing intentional restrictions or invent source paths. Avoid unsupported conclusions, rankings, conversion rates and links. Plain text only.';
+  let instructions='Write a brief Thai report for all five sites. These are '+(live?'production aggregated':'PREVIEW test')+' LINE click counts (recent 7 full Bangkok days vs previous 7), not sales or unique visitors. todayPartial is separate, incomplete. daysWithClicks counts distinct historical days with any recorded clicks, not monitoring coverage. Never infer no traffic from zero rows. Do not compare partial days. Homepage SEO and LINE checks are live; ok means tracker and link present, null means unavailable. For each site give evidence, one prioritized change or experiment and an acceptance test. Put broken LINE and noindex first. Clearly label hypotheses. Do not suggest removing intentional restrictions or invent source paths. Avoid unsupported conclusions, rankings, conversion rates and links. Plain text only.';
+  if(deep)instructions+=' Focus on technical SEO. Separate observed issues from hypotheses. Suggest one measurable Search Console check per site. Do not infer content quality, keyword position or search demand from tag counts.';
   if(input.length+instructions.length>5000||/[^ -~]/.test(input+instructions)||day74()!==day)throw Error();
-  const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',redirect:'manual',signal:AbortSignal.timeout(35000),
+  const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',redirect:'manual',signal:AbortSignal.timeout(deep?60000:35000),
    headers:{authorization:'Bearer '+env.OPENAI_API_KEY,'content-type':'application/json'},
-   body:JSON.stringify({model:'gpt-5.4-mini-2026-03-17',store:false,service_tier:'default',instructions,input,max_output_tokens:1200})});
+   body:JSON.stringify({model:deep?'gpt-6.2-sol':'gpt-5.4-mini-2026-03-17',store:false,service_tier:'default',instructions,input,max_output_tokens:deep?3000:1200})});
   if(!response.ok){
    const error=await response.json().catch(()=>null);
    const code=error?.error?.code;
@@ -370,7 +385,7 @@ async function ai74(req,env){
   if(data.status!=='completed'||!message||message.length>8000)throw Error();
   i=data.usage.input_tokens;o=data.usage.output_tokens;
   if(![i,o].every(Number.isSafeInteger)){i=o=null;throw Error()}
-  state='done';report=message;
+  state='done';report=(deep?'GPT-6.2 Sol • SEO\n':'GPT-5.4 mini\n')+message;
  }catch{}
  await db.prepare('UPDATE rc74_usage SET state=?,report=?,input_tokens=?,output_tokens=? WHERE day=?').bind(state,report,i,o,day).run();
  return status();
