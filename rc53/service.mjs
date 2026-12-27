@@ -358,6 +358,14 @@ async function ai74(req,env){
  if(req.method==='GET')return status();
  if(req.headers.get('x-rc74-day')!==day||req.body!==null)return reply(400);
  if(!ready)return reply(503);
+ let search=null;
+ if(req.headers.get('x-rc77-search')==='yes'){
+  if(live||!deep)return reply(400);
+  const snapshot=await search77(env);
+  const rows=snapshot.rows.filter(x=>x.state==='ok');
+  if(!rows.length||day74()!==day)return reply(409);
+  search={...snapshot.period,rows:rows.map(({site,clicks,impressions,ctr,position,keywords,pages})=>({site,clicks,impressions,ctrPct:ctr,position,queryCandidates:keywords.length,pageCandidates:pages.length}))};
+ }
  const r=await db.prepare("INSERT OR IGNORE INTO rc74_usage(day,reserve,state) SELECT ?,?,'pending' WHERE (SELECT COALESCE(SUM(reserve),0) FROM rc74_usage WHERE substr(day,1,7)=?)+?<=?").bind(day,reserve74,month,reserve74,cap74).run();
  if((r.meta?.changes??r.changes)!==1)return status();
  let state='failed',report=null,i=null,o=null;
@@ -370,6 +378,7 @@ async function ai74(req,env){
   })));
   let instructions='Write a brief Thai report for all five sites. These are '+(live?'production aggregated':'PREVIEW test')+' LINE click counts (recent 7 full Bangkok days vs previous 7), not sales or unique visitors. todayPartial is separate, incomplete. daysWithClicks counts distinct historical days with any recorded clicks, not monitoring coverage. Never infer no traffic from zero rows. Do not compare partial days. Homepage SEO and LINE checks are live; ok means tracker and link present, null means unavailable. For each site give evidence, one prioritized change or experiment and an acceptance test. Put broken LINE and noindex first. Clearly label hypotheses. Do not suggest removing intentional restrictions or invent source paths. Avoid unsupported conclusions, rankings, conversion rates and links. Plain text only.';
   if(deep)instructions+=' Focus on technical SEO. Separate observed issues from hypotheses. Suggest one measurable Search Console check per site. Do not infer content quality, keyword position or search demand from tag counts.';
+  if(search)instructions+=' Google Search Console final web aggregates (real, Pacific dates, separate from LINE preview). Missing sites unknown. Counts of shortlisted candidates capped at three per category. Prioritize one measurable SEO experiment per site, never invent query text. '+JSON.stringify(search);
   if(input.length+instructions.length>5000||/[^ -~]/.test(input+instructions)||day74()!==day)throw Error();
   const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',redirect:'manual',signal:AbortSignal.timeout(deep?60000:35000),
    headers:{authorization:'Bearer '+env.OPENAI_API_KEY,'content-type':'application/json'},
@@ -391,10 +400,89 @@ async function ai74(req,env){
  return status();
 }
 
+const google77='https://www.googleapis.com/webmasters/v3/sites';
+const token77='https://oauth2.googleapis.com/token';
+async function access77(env){
+ const a=JSON.parse(env.GSC_SERVICE_ACCOUNT_JSON);
+ if(a.type!=='service_account'||!a.client_email?.endsWith('.gserviceaccount.com'))throw Error();
+ const enc=new TextEncoder();
+ const b64=bytes=>btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+ const part=v=>b64(enc.encode(JSON.stringify(v)));
+ const now=Math.floor(Date.now()/1000);
+ const head=part({alg:'RS256',typ:'JWT'})+'.'+part({iss:a.client_email,aud:token77,iat:now,exp:now+1800,scope:'https://www.googleapis.com/auth/webmasters.readonly'});
+ const raw=atob(a.private_key.replace(/-----[^-]+-----|\s/g,''));
+ const key=await crypto.subtle.importKey('pkcs8',Uint8Array.from(raw,c=>c.charCodeAt(0)),{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['sign']);
+ const sig=await crypto.subtle.sign('RSASSA-PKCS1-v1_5',key,enc.encode(head));
+ const r=await fetch(token77,{method:'POST',redirect:'manual',signal:AbortSignal.timeout(8000),body:new URLSearchParams({grant_type:'urn:ietf:params:oauth:grant-type:jwt-bearer',assertion:head+'.'+b64(new Uint8Array(sig))})});
+ if(!r.ok)throw Error();
+ const {access_token}=await r.json();
+ if(!access_token)throw Error();
+ return access_token;
+}
+function dates77(now){
+ const pt=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
+ const ago=n=>new Date(Date.parse(pt+'T00:00:00Z')-86400000*n).toISOString().slice(0,10);
+ return {startDate:ago(30),endDate:ago(3)};
+}
+function property77(list,host){
+ for(const domain of [true,false]){
+  for(const {siteUrl,permissionLevel} of list){
+   if(!['siteOwner','siteFullUser','siteRestrictedUser'].includes(permissionLevel))continue;
+   try{
+    if(domain!==siteUrl.startsWith('sc-domain:'))continue;
+    const u=new URL(domain?'https://'+siteUrl.slice(10):siteUrl);
+    if(u.href==='https://'+host+'/')return siteUrl;
+   }catch{}
+  }
+ }
+}
+function metrics77(r){
+ const {clicks,impressions,ctr,position}=r;
+ if(![clicks,impressions,ctr,position].every(x=>Number.isFinite(x)&&x>=0)||ctr>1||clicks>impressions)throw Error();
+ return {clicks,impressions,ctr:Number((ctr*100).toFixed(2)),position:Number(position.toFixed(1))};
+}
+async function search77(env){
+ const period=dates77(Date.now()),sites=Object.entries(productionChecks);
+ const unavailable=state=>({period,rows:sites.map(([site])=>({site,state}))});
+ if(!env.GSC_SERVICE_ACCOUNT_JSON)return unavailable('setup');
+ try{
+  const token=await access77(env);
+  const get=async(url,params)=>{
+   const r=await fetch(url,{method:params?'POST':'GET',headers:{authorization:'Bearer '+token,'content-type':'application/json'},redirect:'manual',signal:AbortSignal.timeout(8000),body:params?JSON.stringify(params):undefined});
+   if(!r.ok)throw Error();
+   return r.json();
+  };
+  const list=(await get(google77)).siteEntry||[];
+  const rows=await Promise.all(sites.map(async([site,host])=>{
+   const prop=property77(list,host);
+   if(!prop)return {site,state:'permission'};
+   try{
+    const url=google77+'/'+encodeURIComponent(prop)+'/searchAnalytics/query';
+    const read=async dimensions=>(await get(url,{...period,type:'web',dataState:'final',dimensions,rowLimit:dimensions.length?500:1})).rows||[];
+    const [total,queries,pages]=await Promise.all([read([]),read(['query']),read(['page'])]);
+    if(!total.length)return {site,state:'empty'};
+    const shortlist=(data,page)=>data.map(r=>{
+     const m=metrics77(r),label=page?new URL(r.keys[0]).pathname:r.keys[0];
+     return {...m,label:String(label).slice(0,140)};
+    }).filter(x=>x.impressions>=30&&(page?x.ctr<2:x.position>=4&&x.position<=20)).sort((a,b)=>b.impressions-a.impressions).slice(0,3);
+    return {site,state:'ok',...metrics77(total[0]),keywords:shortlist(queries,false),pages:shortlist(pages,true)};
+   }catch{return {site,state:'error'}}
+  }));
+  return {period,rows};
+ }catch{return unavailable('auth')}
+}
+async function gsc77(req,env){
+ if(!auth(req,'READ_KEY',env))return reply(401);
+ if(env.STAGE!=='preview')return reply(403);
+ if(req.method!=='GET')return reply(405);
+ return reply(200,JSON.stringify(await search77(env)));
+}
+
 async function handle(req,env,html){
   const url=new URL(req.url);
   if (!['preview','production'].includes(env.STAGE)||!env.DB) return reply(503);
   if (url.pathname==='/' && req.method==='GET') return reply(200,html,'text/html; charset=utf-8');
+  if(url.pathname==='/v1/gsc')return gsc77(req,env);
   if(url.pathname==='/v1/ai')return ai74(req,env);
   if(url.pathname==='/v1/verify')return verify62(req,env);
   if(url.pathname==='/v1/homepages')return audit63(req,env);
