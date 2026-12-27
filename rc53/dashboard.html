@@ -1,4 +1,4 @@
-<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'"><title>AMPHON • RC74 | วิเคราะห์คลิก LINE</title>
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'"><title>AMPHON • RC74.1 | วิเคราะห์คลิก LINE</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:#163042;font:15px/1.6 Tahoma,Arial,sans-serif}main{max-width:1180px;margin:auto;padding:24px}header,.flex,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header,.flex{flex-wrap:wrap}header{margin-bottom:20px}strong{letter-spacing:2px}strong i{color:#08795e}small,label{font-size:13px;color:#50667a}button,select,input{background:white;color:inherit;border:1px solid #cfdae1;border-radius:9px;padding:9px 13px;font:inherit;max-width:100%}button,select,summary{cursor:pointer}button:hover{border-color:#04946d}button:disabled{opacity:.5}#pick{background:#006c55;color:white}section,article,details{border:1px solid #dde6eb;border-radius:17px;background:white;padding:20px;min-width:0}section{color:#effffa;background:#102f40;border:0;padding:26px}section small{color:#b6ced8}h1,h2,p{margin:0}h1{font-size:clamp(23px,4vw,34px)}h2{font-size:17px;margin-bottom:14px}#mode{color:#91f1cc;font-weight:bold}#mode.demo{color:#ffce71}.grid{display:grid;gap:15px;grid-template-columns:repeat(2,minmax(0,1fr));margin:15px 0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:20px;border-top:1px solid #345263;padding-top:17px}.stats b{display:block;font-size:28px;line-height:1.35}#filters{margin:16px 0;justify-content:flex-start}label>*{display:block;margin-top:3px}#filters button{align-self:end}.row{margin-top:11px;font-size:14px;overflow-wrap:anywhere}.row b{white-space:nowrap}progress{display:block;width:100%;height:8px;border:0;border-radius:6px;overflow:hidden;background:#e9f0f3;margin-top:4px}progress::-webkit-progress-bar{background:#e9f0f3}progress::-webkit-progress-value{background:#099678;border-radius:6px}progress::-moz-progress-bar{background:#099678}.rank{max-height:340px;overflow:auto;padding-right:5px}.hint{background:#e3f4ef;border-color:#c5e5da}.hint p{margin:8px 0}.chart{display:flex;overflow:auto;gap:8px}.col{flex:1;min-width:54px;text-align:center;font-size:12px}.bar{background:#3474ac;border-radius:6px 6px 0 0;width:70%;margin:4px auto}.axis{height:135px;display:flex;flex-direction:column;justify-content:flex-end}details{margin-top:15px}summary{font-weight:bold}li{margin-top:6px}#note{margin-top:10px;color:#52697b;overflow-wrap:anywhere}footer{margin:18px 0}code{overflow-wrap:anywhere}@media(max-width:740px){main{padding:13px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}section,article{padding:16px}.flex{gap:7px}button,select,input{padding:7px;font-size:14px}}
 #weekly{margin-top:16px}#weekly table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;margin:12px 0}#weekly th,#weekly td{padding:10px;border-bottom:1px solid #e0e8ed}#weekly th:first-child,#weekly td:last-child{text-align:left}#weekly thead{background:#eef6fa}#weekly .up{color:#006748}#weekly .down{color:#a23e1b}
@@ -95,7 +95,7 @@
 #rows73>div.review73{background:#fff7e9;border-color:#bd7014}
 #rows73 strong{letter-spacing:normal}#rows73 small{display:block}#rows73 p{margin:5px 0}
 </style>
-<main><header><strong>AMPHON <i>•</i> OPS <small> / RC74</small></strong><div class="flex"><button id="demo">ดูตัวอย่าง</button><button id="pick">＋ นำเข้าข้อมูล RC51</button><input hidden multiple type="file" id="file" accept=".json,.ndjson,.jsonl,.log,.txt"></div></header>
+<main><header><strong>AMPHON <i>•</i> OPS <small> / RC74.1</small></strong><div class="flex"><button id="demo">ดูตัวอย่าง</button><button id="pick">＋ นำเข้าข้อมูล RC51</button><input hidden multiple type="file" id="file" accept=".json,.ndjson,.jsonl,.log,.txt"></div></header>
 <article style="margin-bottom:16px"><h2>ฐานข้อมูลกลาง · 5 เว็บไซต์</h2>
 <div class="flex"><label>คีย์อ่านรายงาน<input type="password" id="key" autocomplete="off" maxlength="64"></label>
 <label>จากวันที่<input type="date" id="from"></label><label>ถึงวันที่<input type="date" id="to"></label>
@@ -125,10 +125,10 @@
 <button id="more65" hidden>แสดงเพิ่มอีก 8 เหตุการณ์</button>
 <small>เวลาไทย • ยืนยันเมื่อผิดปกติ 2 รอบติดกัน รอบเดี่ยวแยกนับต่างหาก หากขาดรอบตรวจจะแยกเหตุออกจากกัน เวลาที่แสดงคือเวลาที่ระบบตรวจพบ</small></article>
 <article id="ai74" hidden style="border-top:4px solid #186054;margin:16px 0">
-<h2>OpenAI • วิเคราะห์ 5 เว็บไซต์ใน Preview</h2><p id="budget74"></p>
-<p>ส่งเฉพาะผลตรวจหน้าแรกและยอดคลิก LINE ทดสอบรวมรายเว็บ 7 วัน เทียบ 7 วันก่อนหน้าไปยัง OpenAI เมื่อกดปุ่มนี้</p>
+<h2>OpenAI • วิเคราะห์ 5 เว็บไซต์ <span id="scope74"></span></h2><p id="budget74"></p>
+<p>ส่งเฉพาะผลตรวจหน้าแรกและยอดคลิก LINE รวมรายเว็บ 7 วัน เทียบ 7 วันก่อนหน้าไปยัง OpenAI เมื่อกดปุ่มนี้</p>
 <button disabled id="run74">วิเคราะห์ด้วย GPT-5.4 mini • กันงบ 1 บาท</button>
-<p><small>รวมทุกเว็บวันละ 1 ครั้งตามเวลาไทย • ยอดกันงบเป็นค่าประมาณ แม้คำขอล้มเหลว • AI ให้คำแนะนำเท่านั้น</small></p>
+<p><small>งบรวม 500 บาท/เดือน แบ่งเป็น Production 450 บาท และ Preview 50 บาท • รวมทุกเว็บวันละ 1 ครั้งต่อระบบตามเวลาไทย • ยอดกันงบเป็นค่าประมาณ แม้คำขอล้มเหลว • AI ให้คำแนะนำเท่านั้น</small></p>
 <div style="white-space:pre-wrap;overflow-wrap:anywhere" id="result74"></div></article>
 <article id="seo73"  hidden><div class="flex"><h2>ตรวจ SEO หน้าแรก • 5 เว็บไซต์</h2>
 <button id="brief73" disabled>ดาวน์โหลดผลตรวจ JSON</button></div>
@@ -191,7 +191,7 @@
 <li>หรือใช้ไฟล์ JSON สรุปจาก <code>node scripts/rc51-report.mjs &lt; logs.ndjson &gt; report.json</code> ซึ่งคัด Production มาแล้ว ห้ามใช้ช่วงเวลาซ้อนกันในเว็บเดียวกันหรือรวมยอดจาก GA4 เข้ามาอีก</li>
 <li>การนำเข้าสำเร็จจะแทนชุดเดิม ไฟล์อยู่ในหน่วยความจำของเบราว์เซอร์เท่านั้น ปิดหน้าเพื่อล้างข้อมูล ใช้ไฟล์ที่ตัดข้อมูลส่วนตัวออกแล้ว ขนาดรวมไม่เกิน 25 MB</li>
 <li>ตัวเลขเป็นจำนวนครั้งที่คลิก อาจขาดช่วงตามอายุ Logs การตั้งค่าความเป็นส่วนตัวและการส่งข้อมูล หน้าไม่มีคลิกจะไม่ปรากฏ การคำนวณอัตราคลิกต้องมีจำนวนการแสดงปุ่มด้วย หมวดสินค้าอิงชื่อหน้า คำแนะนำใช้กฎจากยอดที่เลือก</li></ol></details>
-<footer><small>AMPHON TRADING · RC74 &nbsp; / &nbsp; อ่านข้อมูลจากเซิร์ฟเวอร์เดียวกัน • รีเฟรชทุก 5 นาที</small></footer></main>
+<footer><small>AMPHON TRADING · RC74.1 &nbsp; / &nbsp; อ่านข้อมูลจากเซิร์ฟเวอร์เดียวกัน • รีเฟรชทุก 5 นาที</small></footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), sites={buyhubthai:'BuyHubThai',camera:'รับซื้อกล้องมือสอง',khonkaen:'ขอนแก่น',ubon:'อุบล',korat:'โคราช'},products={general:'ทั่วไป',tablet:'แท็บเล็ต',notebook:'โน้ตบุ๊ก',phone:'มือถือ',camera:'กล้อง',game:'เกม',gpu:'การ์ดจอ',display:'จอภาพ',printer:'เครื่องพิมพ์',audio:'เครื่องเสียง',computer:'คอมพิวเตอร์',watch:'นาฬิกา',drone:'โดรน'},buttons={header:'เมนูบน',hero:'ส่วนเปิดหน้า',sticky:'แถบติดหน้าจอ',floating:'ปุ่มลอย',sidebar:'ด้านข้าง',content:'ในเนื้อหา',bottom:'ท้ายเนื้อหา',footer:'ส่วนท้ายเว็บ'};
@@ -900,7 +900,8 @@ function clear74(){
  seq74++;dayAI='';$('ai74').hidden=true;$('run74').disabled=true;$('result74').textContent='';$('budget74').textContent='';
 }
 async function load74(send=false){
- if(!active||stage!=='preview'||!secret||demo||stale)return;
+ if(!active||!['preview','production'].includes(stage)||!secret||demo||stale)return;
+ $('scope74').textContent=stage==='production'?'• ข้อมูลจริง':'• Preview ใช้ยอดคลิกทดสอบ';
  const id=++seq74,headers={authorization:'Bearer '+secret};
  if(send)headers['x-rc74-day']=dayAI;
  $('ai74').hidden=false;$('run74').disabled=true;
