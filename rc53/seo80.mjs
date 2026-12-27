@@ -54,11 +54,6 @@ export const sites={
     "repo": "shopbuynotebook-thai",
     "path": "src/pages/index.astro"
   },
-  "pawnphone": {
-    "host": "xn--82c8aaex2b0cc4bb4e0fya6jc.com",
-    "repo": null,
-    "path": null
-  },
   "iphone": {
     "host": "xn--c3c1abc0aub6fa0bi9d0h0a0eh.com",
     "repo": "shopbuyiphone-thai",
@@ -99,7 +94,7 @@ function api(method,path,data){
 }
 export function run(report,write=false,call=api){
  const {day,rows}=report;
- if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||rows.length!==13||new Set(rows.map(x=>x.site)).size!==13||rows.some(x=>!Object.hasOwn(sites,x.site)||x.host!==sites[x.site].host))throw Error('Invalid fleet');
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||rows.length!==Object.keys(sites).length||new Set(rows.map(x=>x.site)).size!==Object.keys(sites).length||rows.some(x=>!Object.hasOwn(sites,x.site)||x.host!==sites[x.site].host))throw Error('Invalid fleet');
  if(write&&day!==new Date(Date.now()+7*3600000).toISOString().slice(0,10))throw Error('Stale report');
  return rows.map(row=>{
   const {site}=row,{repo,path}=sites[site];
