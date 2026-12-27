@@ -33,5 +33,7 @@ await run('load74(true)');
 assert.equal(nodes.run74.disabled,true);
 assert.equal(nodes.result74.textContent,'<script>example');
 assert.deepEqual(calls,['GET','POST']);
+await run("stage='production';load74()");
+assert.match(nodes.scope74.textContent,/ข้อมูลจริง/);
 nodes.stop.onclick();assert.equal(nodes.result74.textContent,'');assert.equal(nodes.ai74.hidden,true);
 console.log('RC74 UI ok');
