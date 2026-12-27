@@ -1,0 +1,37 @@
+import {database} from './local.mjs';
+import {scheduled,record64,serve,trend64} from './service.mjs';
+import assert from 'node:assert/strict';
+const DB=database(':memory:'),env={DB,STAGE:'production',READ_KEY:'c'.repeat(64)};
+const now=Date.now(),q=900000,slot=Math.floor(now/q);
+const read=async key=>serve(new Request('https://local/v1/homepage-history',{headers:{authorization:'Bearer '+key}}),env,'');
+const get=async()=> (await read(env.READ_KEY)).json();
+assert.equal((await read('wrong')).status,401);
+assert.equal((await get()).count,0);
+globalThis.fetch=async url=>url.endsWith('?health=1')?new Response('ok'):new Response('Unavailable',{status:503});
+await record64(DB,(slot-672)*q);
+await record64(DB,(slot-1)*q);
+assert.equal((await get()).sites[0].status,'watch');
+await record64(DB,slot*q);await record64(DB,slot*q);
+const data=await get();
+assert.equal(data.count,2);
+assert.ok(data.sites.every(r=>r.status==='alert'&&r.reason==='home'));
+assert.equal(DB.prepare('SELECT count(*) n FROM rc64_home').bind().all().results[0].n,2);
+const row=(offset,state)=>({slot:slot-offset,checked:now-offset*q,checks:JSON.stringify([{site:'korat',state}])});
+const state=(...rows)=>trend64(rows,now).sites[0].status;
+assert.equal(state(row(0,'route'),row(2,'route')),'watch');
+assert.equal(state(row(0,'ok'),row(1,'route')),'restored');
+assert.equal(state(row(3,'ok')),'unknown');
+assert.equal(state(row(0,'ok')),'ok');
+const original=Date.now;
+try{
+ Date.now=()=>slot*q+100;
+ DB.prepare('DELETE FROM rc64_home').bind().run();
+ await scheduled({cron:'*/5 * * * *',scheduledTime:slot*q},env);
+ assert.equal((await get()).count,1);
+ Date.now=()=>slot*q+300100;
+ await scheduled({cron:'*/5 * * * *',scheduledTime:slot*q+300000},env);
+ assert.equal((await get()).count,1);
+ assert.equal(DB.prepare('SELECT count(*) n FROM rc59_round').bind().all().results[0].n,2);
+ assert.equal(DB.prepare('SELECT count(*) n FROM rc53_click').bind().all().results[0].n,0);
+}finally{Date.now=original;DB.close()}
+console.log('PASS RC64 auth, retention, alert, recovery, stale, gap, cadence, isolation');
