@@ -124,10 +124,16 @@
 <div style="overflow:auto"><table aria-label="ผลตรวจหน้าแรกรายวัน"><thead><tr id="head70"></tr></thead><tbody id="body70"></tbody></table></div></div><div id="events65"></div>
 <button id="more65" hidden>แสดงเพิ่มอีก 8 เหตุการณ์</button>
 <small>เวลาไทย • ยืนยันเมื่อผิดปกติ 2 รอบติดกัน รอบเดี่ยวแยกนับต่างหาก หากขาดรอบตรวจจะแยกเหตุออกจากกัน เวลาที่แสดงคือเวลาที่ระบบตรวจพบ</small></article>
-<article id="seo73" hidden><div class="flex"><h2>ตรวจ SEO หน้าแรก • 5 เว็บไซต์</h2>
+<article id="ai74" hidden style="border-top:4px solid #186054;margin:16px 0">
+<h2>OpenAI • วิเคราะห์ 5 เว็บไซต์ใน Preview</h2><p id="budget74"></p>
+<p>ส่งเฉพาะผลตรวจหน้าแรกและยอดคลิก LINE ทดสอบรวมรายเว็บ 7 วัน เทียบ 7 วันก่อนหน้าไปยัง OpenAI เมื่อกดปุ่มนี้</p>
+<button disabled id="run74">วิเคราะห์ด้วย GPT-4.1 mini • กันงบ 1 บาท</button>
+<p><small>รวมทุกเว็บวันละ 1 ครั้งตามเวลาไทย • ยอดกันงบเป็นค่าประมาณ แม้คำขอล้มเหลว • AI ให้คำแนะนำเท่านั้น</small></p>
+<div style="white-space:pre-wrap;overflow-wrap:anywhere" id="result74"></div></article>
+<article id="seo73"  hidden><div class="flex"><h2>ตรวจ SEO หน้าแรก • 5 เว็บไซต์</h2>
 <button id="brief73" disabled>ดาวน์โหลดผลตรวจ JSON</button></div>
 <p id="summary73"></p><div id="rows73"></div>
-<small>ตรวจจาก HTML ตามกฎเมื่อรีเฟรช Dashboard • ไม่ยืนยันอันดับหรือการทำดัชนีของ Google • ยังไม่ได้ส่งข้อมูลไปยัง AI หรือแก้ไขเว็บไซต์</small></article>
+<small>ตรวจจาก HTML ตามกฎเมื่อรีเฟรช Dashboard • ไม่ยืนยันอันดับหรือการทำดัชนีของ Google • การตรวจพื้นฐานไม่เรียก AI</small></article>
 <article id="audit63" hidden style="margin:16px 0;border-top:4px solid #186054"><h2>ความพร้อมของปุ่ม LINE บนหน้าแรก</h2>
 <strong id="auditSummary"></strong><div id="auditRows"></div>
 <small>ตรวจรหัสเว็บ เส้นทางหน้าแรก ลิงก์บัญชี LINE และไฟล์ติดตามเมื่อรีเฟรช Dashboard • ไม่คลิกปุ่มและไม่บันทึกยอดลูกค้า</small></article>
@@ -889,6 +895,29 @@ $('brief73').onclick=()=>{
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 };
 
+let dayAI='',seq74=0;
+function clear74(){
+ seq74++;dayAI='';$('ai74').hidden=true;$('run74').disabled=true;$('result74').textContent='';$('budget74').textContent='';
+}
+async function load74(send=false){
+ if(!active||stage!=='preview'||!secret||demo||stale)return;
+ const id=++seq74,headers={authorization:'Bearer '+secret};
+ if(send)headers['x-rc74-day']=dayAI;
+ $('ai74').hidden=false;$('run74').disabled=true;
+ $('budget74').textContent=send?'กำลังวิเคราะห์ทั้ง 5 เว็บไซต์…':'กำลังตรวจงบประมาณ…';
+ try{
+  const r=await fetch('/v1/ai',{method:send?'POST':'GET',headers,credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(60000)});
+  if(!r.ok)throw Error();
+  const data=await r.json();if(id!==seq74)return;
+  dayAI=data.day;
+  const state={idle:'ยังไม่ได้วิเคราะห์',pending:'จองงบแล้ว • รอผลหรือยังยืนยันผลไม่ได้',done:'วิเคราะห์แล้ว',failed:'วิเคราะห์ไม่สำเร็จ • งดส่งซ้ำวันนี้'};
+  $('budget74').textContent=data.day+' • กันงบเดือนนี้ '+data.reserved/100+' / '+data.cap/100+' บาท • '+(data.ready?state[data.state]:'รอตั้งค่า OPENAI_API_KEY ใน Worker');
+  $('result74').textContent=data.report;
+  $('run74').disabled=!data.allowed;
+ }catch{if(id===seq74){$('budget74').textContent='ตรวจสถานะไม่ได้ • รอรีเฟรชก่อนทำรายการ';$('result74').textContent=''}}
+}
+$('run74').onclick=()=>{if(!$('run74').disabled&&dayAI)load74(true)};
+
 let auditId=0;
 function clearAudit(){clear73();
  auditId++;$('audit63').hidden=true;$('auditRows').replaceChildren();$('auditSummary').textContent='';
@@ -979,7 +1008,7 @@ async function loadHistory(ticket){
 }
 
 let lastChecks={},checkSeq=0;
-function clearChecks(){clear66();
+function clearChecks(){clear74();clear66();
  $('site65').value='';hide64();clearAudit();forgetReceipts();checkSeq++;lastChecks={};clearHistory();$('recovery').hidden=true;$('checkRows').replaceChildren();
 }
 function showChecks(checks,sample){
@@ -1030,7 +1059,7 @@ async function refresh(first=false){
   stale=false;rows=loaded;demo=false;stage=data.stage;active=true;
   info=stage.toUpperCase()+' • '+period.replace('from=','').replace('&to=',' ถึง ')+' • '+(rows.length?'อัปเดตแล้ว':'ไม่มีข้อมูลในช่วงนี้');
   $('live').textContent='เชื่อมต่อแล้ว • '+new Date().toLocaleString('th-TH',{timeZone:'Asia/Bangkok'})+' • รีเฟรชทุก 5 นาที';
-  if(first)reset();else draw();checkConnections(ticket);load66(ticket);getReceipts(ticket);loadAudit(ticket);
+  if(first)reset();else draw();checkConnections(ticket);load66(ticket);getReceipts(ticket);loadAudit(ticket);load74();
  }catch{
   if(ticket===epoch){stale=true;clearChecks();$('health').hidden=true;$('monitor').hidden=true;$('priority').hidden=true;}
   if(ticket===epoch)$('live').textContent='อ่านไม่ได้ • ตรวจการเชื่อมต่อและลองลดช่วงวันที่ • ข้อมูลที่เห็นยังไม่อัปเดต';

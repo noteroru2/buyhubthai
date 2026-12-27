@@ -1,0 +1,33 @@
+import {database} from './local.mjs';
+import {serve} from './service.mjs';
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const DB=database(':memory:'),env={DB,STAGE:'preview',READ_KEY:'c'.repeat(64)};
+DB.prepare(readFileSync(new URL('./rc74.sql',import.meta.url),'utf8')).bind().run();
+const call=(method='GET',day='',key=env.READ_KEY)=>serve(new Request('https://local/v1/ai',{method,headers:{authorization:'Bearer '+key,'x-rc74-day':day}}),env,'');
+let calls=0,body;
+globalThis.fetch=async(url,options)=>{
+ if(!url.includes('api.openai.com')){assert.equal(options.headers,undefined);return new Response('',{status:503})}
+ calls++;body=JSON.parse(options.body);
+ if(calls>1)throw Error('timeout');
+ return Response.json({status:'completed',output:[{type:'message',role:'assistant',content:[{type:'output_text',text:'ผลทดสอบ'}]}],usage:{input_tokens:310,output_tokens:57}});
+};
+assert.equal((await call('GET','','bad')).status,401);
+const {day,ready,cap}=await (await call()).json();
+assert.equal(cap,50000);assert.equal(ready,false);
+assert.equal((await call('POST',day)).status,503);
+env.OPENAI_API_KEY='sk-'+'z'.repeat(32);
+env.STAGE='production';assert.equal((await call('POST',day)).status,403);env.STAGE='preview';
+assert.equal((await call('POST','2000-01-01')).status,400);
+const run=()=>call('POST',day);
+await Promise.all([run(),run(),run()]);
+const data=await (await call()).json();
+assert.equal(calls,1);assert.equal(data.report,'ผลทดสอบ');assert.equal(data.reserved,100);assert.equal(data.allowed,false);
+assert.equal(JSON.parse(body.input).length,5);assert.equal(body.store,false);assert.equal(body.max_output_tokens,1200);
+assert.ok(!JSON.stringify(body).includes(env.OPENAI_API_KEY));
+DB.prepare("UPDATE rc74_usage SET day=?,reserve=50000").bind(day.slice(0,7)+'-00').run();
+await run();assert.equal(calls,1);
+DB.prepare("UPDATE rc74_usage SET day='2000-01-02'").bind().run();
+await run();await run();assert.equal(calls,2);
+assert.equal((await (await call()).json()).state,'failed');
+DB.close();console.log('RC74 ok');
