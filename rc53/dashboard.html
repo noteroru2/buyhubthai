@@ -20,7 +20,7 @@
 <small id="live" role="status">เริ่มต้น 30 วันล่าสุดตามเวลาไทย • คีย์อยู่ในหน่วยความจำของแท็บนี้เท่านั้น</small></article><section><div id="mode"></div><h1>วิเคราะห์การคลิก LINE</h1><small id="range"></small><div class="stats" id="stats"></div></section>
 <p id="note" role="status"></p>
 <article id="proof" hidden style="margin:16px 0;border-top:4px solid #186054"><h2>ตรวจการส่งคลิก LINE • RC62</h2>
-<p id="proofState"></p><div id="receipts"></div><small>ผลทดสอบอยู่ในตารางแยก ไม่รวมในรายงานคลิกลูกค้า • การทดสอบตอน Build ไม่ยืนยันเส้นทางของ URL ที่เผยแพร่</small></article>
+<p id="proofState"></p><div id="receipts"></div><small>ผลทดสอบอยู่ในตารางแยก ไม่รวมในรายงานคลิกลูกค้า • ตรวจเฉพาะผลจาก URL Preview ของแต่ละเว็บไซต์</small></article>
 <article id="executive" hidden>
 <div class="flex"><h2>AMPHON • สรุปผู้บริหาร 5 เว็บไซต์</h2><button id="execPrint">พิมพ์ / บันทึก PDF</button></div>
 <small id="execDate"></small><div id="execMetrics"></div><div id="execPeriod"></div>
@@ -247,7 +247,7 @@ if(!s&&S.length<5)tip('ยังไม่พบคลิกจาก '+Object.va
 function reset(){for(let k of ['site','device','start','end'])$(k).value='';draw()}
 $('filters').onchange=draw;$('reset').onclick=reset;
 function replace(data,sample,msg){disconnect();rows=data;demo=sample;info=msg;reset();
-if(sample){demoHistory();showReceipts(Object.keys(sites).map(site=>({site,kind:'build',device:'mobile',placement:'hero',checked:Date.now(),sha:'ตัวอย่าง'})),true)}if(sample)showChecks(Object.keys(sites).map((site,i)=>({site,state:['ok','retry_ok','ok','unavailable','ok'][i]})),true)}
+if(sample){demoHistory();showReceipts(Object.keys(sites).map(site=>({site,kind:'hosted',device:'mobile',placement:'hero',checked:Date.now(),sha:'ตัวอย่าง'})),true)}if(sample)showChecks(Object.keys(sites).map((site,i)=>({site,state:['ok','retry_ok','ok','unavailable','ok'][i]})),true)}
 $('clear').onclick=()=>replace([],false,'');
 $('demo').onclick=()=>{let data=[];Object.keys(sites).forEach((site,i)=>{for(let j=0;j<14;j++)for(let k=0;k<3;k++)data.push({site,day:'2026-12-'+(10+j),product_group:i===1?'camera':['tablet','phone','notebook'][k],page_path:i===1?['/กล้อง/','/กล้อง-sony/','/เลนส์/'][k]:['/รับซื้อ-ipad','/มือถือ','/โน้ตบุ๊ก'][k],cta_location:['hero','sticky','footer','content'][(i+k+j)%4],device_context:(i+j+k)%3?'mobile':'desktop',clicks:1+(i*3+j*7+k*11)%17+i})});replace(data,true,'ตัวเลขทั้งหมดสมมติขึ้นเพื่อทดลองตัวกรอง')};
 $('pick').onclick=()=>$('file').click();
@@ -375,9 +375,9 @@ function showReceipts(records,sample){
  $('proofState').textContent=(sample?'ข้อมูลจำลอง':'PREVIEW')+' • ผลล่าสุดที่บันทึกได้ แยกตามเว็บไซต์และอุปกรณ์ • เวลาไทย';
  for(const site of Object.keys(sites)){
   const item=add(box,'article','');add(item,'strong',sites[site]);
-  for(const kind of ['build','hosted']){
-   const list=records.filter(r=>r.kind===kind&&r.site===site);
-   add(item,'p',(kind==='build'?'ทดสอบขณะ Build':'ทดสอบผ่าน URL Preview')+' • '+(list.map(r=>r.device+' · '+buttons[r.placement]+' · '+new Date(r.checked).toLocaleString('th-TH',{timeZone:'Asia/Bangkok'})+' · '+r.sha.slice(0,8)).join(' / ')||'ยังไม่มีใบรับผล'));
+  for(const device of ['mobile','desktop']){
+   const list=records.filter(r=>r.kind==='hosted'&&r.device===device&&r.site===site);
+   add(item,'p',(device==='mobile'?'มือถือ':'เดสก์ท็อป')+' • '+(list.map(r=>buttons[r.placement]+' · '+new Date(r.checked).toLocaleString('th-TH',{timeZone:'Asia/Bangkok'})+' · '+r.sha.slice(0,8)).join(' / ')||'ยังไม่มีใบรับผล'));
   }
  }
 }
