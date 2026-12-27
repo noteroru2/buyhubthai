@@ -149,7 +149,16 @@ async function report79(req,env){
  if(req.method!=='GET')return reply(405);
  const {results}=await env.DB.prepare("SELECT state,report,reserve,input_tokens,output_tokens FROM rc74_usage WHERE day LIKE '%/seo79' ORDER BY day DESC LIMIT 1").bind().all();
  const r=results[0];
- return reply(200,JSON.stringify(r?{...r,report:r.report?JSON.parse(r.report):null}:{state:'idle'}))
+ if(!r)return reply(200,JSON.stringify({state:'idle'}));
+ const report=r.report?JSON.parse(r.report):null;
+ if(report){
+  const missing=report.rows.find(x=>x.site==='pawnphone'&&x.state==='unavailable');
+  if(missing){
+   missing.notice='ตรวจ HTTPS ก่อนแก้ SEO • เมื่อ 27 ธ.ค. 2569 Chrome แจ้งว่าใบรับรองไม่ตรงกับโดเมน โปรดตรวจชื่อโดเมนที่โฮสต์และใบรับรองล่าสุด';
+   if(report.day==='2026-12-27')missing.reference={title:'จำนำไอโฟนอุบล | รับฝากและรับซื้อ iPhone ในอุบลราชธานี',description:'ดูบริการรับจำนำ รับฝาก และรับซื้อ iPhone ในอุบลราชธานี ตรวจสอบที่ตั้งร้านและช่องทางติดต่อเพื่อสอบถามราคาก่อนเดินทาง'};
+  }
+ }
+ return reply(200,JSON.stringify({...r,report}))
 }
 
 export async function scheduled(event,env){
