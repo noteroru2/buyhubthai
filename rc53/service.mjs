@@ -154,7 +154,27 @@ function line63(site,href){
    :u.hostname==='line.me'&&/^\/(?:R\/)?(?:ti\/p|oaMessage)\/@buyhub$/i.test(p);
  }catch{return false}
 }
-async function inspect63(site){
+// Collect fixed indicators only. No page text, URLs, identifiers or headers are returned.
+function seo73(parser,home,origin){
+ const x={titles:0,titleText:false,h1:0,descriptions:0,descriptionText:false,canonical:0,self:false,noindex:false,images:0,noAlt:0};
+ const blocks=v=>/(?:^|[\s,:])(noindex|none)(?:$|[\s,])/i.test(v||'');
+ x.noindex=blocks(home.headers.get('x-robots-tag'));
+ parser.on('head title',{element(){x.titles++},text(t){if(t.text.trim())x.titleText=true}})
+ .on('h1',{element(){x.h1++}})
+ .on('head meta[name]',{element(el){
+  const name=(el.getAttribute('name')||'').trim().toLowerCase(),content=(el.getAttribute('content')||'').trim();
+  if(name==='description'){x.descriptions++;if(content)x.descriptionText=true}
+  if((name==='robots'||name==='googlebot')&&blocks(content))x.noindex=true;
+ }}).on('head link[rel]',{element(el){
+  if(!(el.getAttribute('rel')||'').toLowerCase().split(/\s+/).includes('canonical'))return;
+  x.canonical++;
+  const href=(el.getAttribute('href')||'').trim();
+  try{if(href&&new URL(href,origin).href===origin+'/')x.self=true}catch{}
+ }}).on('img',{element(el){x.images++;if(el.getAttribute('alt')===null)x.noAlt++}});
+ return x;
+}
+
+async function inspect63(site,seo){
  const origin='https://'+productionChecks[site];
  const opts={redirect:'manual',signal:AbortSignal.timeout(7500),cache:'no-store'};
  let state='home';
@@ -162,11 +182,14 @@ async function inspect63(site){
   const home=await fetch(origin+'/',opts);
   if(home.status!==200||!/^text\/html\b/i.test(home.headers.get('content-type')||''))return {site,state};
   let count=0,correct=false,root=false,link=false;
-  const page=new HTMLRewriter().on('script[src]',{element(el){
+  const parser=new HTMLRewriter().on('script[src]',{element(el){
    if(el.getAttribute('src')!=='/rc51-line.js')return;
    count++;correct=el.getAttribute('data-site')===site;root=el.getAttribute('data-page')==='/';
-  }}).on('a[href]',{element(el){if(!link)link=line63(site,el.getAttribute('href'))}}).transform(home);
+  }}).on('a[href]',{element(el){if(!link)link=line63(site,el.getAttribute('href'))}});
+  const indicators=seo?seo73(parser,home,origin):null;
+  const page=parser.transform(home);
   await page.body.pipeTo(new WritableStream({write(){}}));
+  if(seo)seo[site]=indicators;
   if(count!==1)return {site,state:'tag'};
   if(!correct)return {site,state:'site'};
   if(!root)return {site,state:'route'};
@@ -182,15 +205,16 @@ async function inspect63(site){
 async function audit63(req,env){
  if(req.method!=='GET')return reply(405);
  if(!auth(req,'READ_KEY',env))return reply(401);
- const checks=await Promise.all(Object.keys(productionChecks).map(inspect63));
- return reply(200,JSON.stringify({checks,checked:Date.now()}));
+ const seo={};
+ const checks=await Promise.all(Object.keys(productionChecks).map(site=>inspect63(site,seo)));
+ return reply(200,JSON.stringify({checks,seo,checked:Date.now()}));
 }
 
 // Use the existing 5-minute trigger every third slot. Keep API incidents independent.
 const quarter64=900000;
 export async function record64(db,when){
  const slot=Math.floor(when/quarter64);
- const checks=await Promise.all(Object.keys(productionChecks).map(inspect63));
+ const checks=await Promise.all(Object.keys(productionChecks).map(site=>inspect63(site)));
  await db.prepare('INSERT OR IGNORE INTO rc64_home(slot,checked,checks) VALUES(?,?,?)')
    .bind(slot,Date.now(),JSON.stringify(checks)).run();
  await db.prepare('DELETE FROM rc64_home WHERE slot<=?').bind(slot-672).run();
