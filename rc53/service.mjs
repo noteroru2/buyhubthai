@@ -152,6 +152,13 @@ async function report79(req,env){
  if(!r)return reply(200,JSON.stringify({state:'idle'}));
  const report=r.report?JSON.parse(r.report):null;
  if(report){
+  if(report.day==='2026-12-27'){
+   const drafts={"korat":["buyitkkorat",14,true],"khonkaen":["buyitkhonkan",15,true],"ubon":["rubsueubon",18,true],"camera":["rubsuekongmuesong",19,true],"buyhubthai":["buyhubthai",38,true],"amphon":["amphon.co.th",95,false],"trading":["amphontd",5,false],"webuy":["webuy",8,false],"winner":["new-winnerit",6,false],"notebook":["shopbuynotebook-thai",7,false],"iphone":["shopbuyiphone-thai",4,false],"werab":["werab-v2",4,false]};
+   for(const row of report.rows)if(row.state==='draft'&&Object.hasOwn(drafts,row.site)){
+    const [repo,number,quota]=drafts[row.site];
+    row.review={repo,number,quota};
+   }
+  }
   const missing=report.rows.find(x=>x.site==='pawnphone'&&x.state==='unavailable');
   if(missing){
    missing.notice='ตรวจ HTTPS ก่อนแก้ SEO • เมื่อ 27 ธ.ค. 2569 Chrome แจ้งว่าใบรับรองไม่ตรงกับโดเมน โปรดตรวจชื่อโดเมนที่โฮสต์และใบรับรองล่าสุด';
