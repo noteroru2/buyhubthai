@@ -1,4 +1,4 @@
-<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'"><title>AMPHON • RC61 | วิเคราะห์คลิก LINE</title>
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'"><title>AMPHON • RC62 | วิเคราะห์คลิก LINE</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:#163042;font:15px/1.6 Tahoma,Arial,sans-serif}main{max-width:1180px;margin:auto;padding:24px}header,.flex,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header,.flex{flex-wrap:wrap}header{margin-bottom:20px}strong{letter-spacing:2px}strong i{color:#08795e}small,label{font-size:13px;color:#50667a}button,select,input{background:white;color:inherit;border:1px solid #cfdae1;border-radius:9px;padding:9px 13px;font:inherit;max-width:100%}button,select,summary{cursor:pointer}button:hover{border-color:#04946d}button:disabled{opacity:.5}#pick{background:#006c55;color:white}section,article,details{border:1px solid #dde6eb;border-radius:17px;background:white;padding:20px;min-width:0}section{color:#effffa;background:#102f40;border:0;padding:26px}section small{color:#b6ced8}h1,h2,p{margin:0}h1{font-size:clamp(23px,4vw,34px)}h2{font-size:17px;margin-bottom:14px}#mode{color:#91f1cc;font-weight:bold}#mode.demo{color:#ffce71}.grid{display:grid;gap:15px;grid-template-columns:repeat(2,minmax(0,1fr));margin:15px 0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:20px;border-top:1px solid #345263;padding-top:17px}.stats b{display:block;font-size:28px;line-height:1.35}#filters{margin:16px 0;justify-content:flex-start}label>*{display:block;margin-top:3px}#filters button{align-self:end}.row{margin-top:11px;font-size:14px;overflow-wrap:anywhere}.row b{white-space:nowrap}progress{display:block;width:100%;height:8px;border:0;border-radius:6px;overflow:hidden;background:#e9f0f3;margin-top:4px}progress::-webkit-progress-bar{background:#e9f0f3}progress::-webkit-progress-value{background:#099678;border-radius:6px}progress::-moz-progress-bar{background:#099678}.rank{max-height:340px;overflow:auto;padding-right:5px}.hint{background:#e3f4ef;border-color:#c5e5da}.hint p{margin:8px 0}.chart{display:flex;overflow:auto;gap:8px}.col{flex:1;min-width:54px;text-align:center;font-size:12px}.bar{background:#3474ac;border-radius:6px 6px 0 0;width:70%;margin:4px auto}.axis{height:135px;display:flex;flex-direction:column;justify-content:flex-end}details{margin-top:15px}summary{font-weight:bold}li{margin-top:6px}#note{margin-top:10px;color:#52697b;overflow-wrap:anywhere}footer{margin:18px 0}code{overflow-wrap:anywhere}@media(max-width:740px){main{padding:13px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}section,article{padding:16px}.flex{gap:7px}button,select,input{padding:7px;font-size:14px}}
 #weekly{margin-top:16px}#weekly table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;margin:12px 0}#weekly th,#weekly td{padding:10px;border-bottom:1px solid #e0e8ed}#weekly th:first-child,#weekly td:last-child{text-align:left}#weekly thead{background:#eef6fa}#weekly .up{color:#006748}#weekly .down{color:#a23e1b}
@@ -12,13 +12,15 @@
 #execScroll{overflow:auto}#executive thead{background:#edf3f6}
 @media print{ @page{size:A4 landscape;margin:12mm}body{background:white}main{padding:0}body main>*:not(#executive),#execPrint{display:none!important}#execScroll{overflow:visible}#executive{box-shadow:none;padding:8px}#executive table{font-size:11px} }
 </style>
-<main><header><strong>AMPHON <i>•</i> OPS <small> / RC61</small></strong><div class="flex"><button id="demo">ดูตัวอย่าง</button><button id="pick">＋ นำเข้าข้อมูล RC51</button><input hidden multiple type="file" id="file" accept=".json,.ndjson,.jsonl,.log,.txt"></div></header>
+<main><header><strong>AMPHON <i>•</i> OPS <small> / RC62</small></strong><div class="flex"><button id="demo">ดูตัวอย่าง</button><button id="pick">＋ นำเข้าข้อมูล RC51</button><input hidden multiple type="file" id="file" accept=".json,.ndjson,.jsonl,.log,.txt"></div></header>
 <article style="margin-bottom:16px"><h2>ฐานข้อมูลกลาง · 5 เว็บไซต์</h2>
 <div class="flex"><label>คีย์อ่านรายงาน<input type="password" id="key" autocomplete="off" maxlength="64"></label>
 <label>จากวันที่<input type="date" id="from"></label><label>ถึงวันที่<input type="date" id="to"></label>
 <button id="load">เชื่อมต่อ / อัปเดต</button><button id="stop">ออกจากระบบ</button></div>
 <small id="live" role="status">เริ่มต้น 30 วันล่าสุดตามเวลาไทย • คีย์อยู่ในหน่วยความจำของแท็บนี้เท่านั้น</small></article><section><div id="mode"></div><h1>วิเคราะห์การคลิก LINE</h1><small id="range"></small><div class="stats" id="stats"></div></section>
 <p id="note" role="status"></p>
+<article id="proof" hidden style="margin:16px 0;border-top:4px solid #186054"><h2>ตรวจการส่งคลิก LINE • RC62</h2>
+<p id="proofState"></p><div id="receipts"></div><small>ผลทดสอบอยู่ในตารางแยก ไม่รวมในรายงานคลิกลูกค้า • ตรวจเฉพาะผลจาก URL Preview ของแต่ละเว็บไซต์</small></article>
 <article id="executive" hidden>
 <div class="flex"><h2>AMPHON • สรุปผู้บริหาร 5 เว็บไซต์</h2><button id="execPrint">พิมพ์ / บันทึก PDF</button></div>
 <small id="execDate"></small><div id="execMetrics"></div><div id="execPeriod"></div>
@@ -57,7 +59,7 @@
 <li>หรือใช้ไฟล์ JSON สรุปจาก <code>node scripts/rc51-report.mjs &lt; logs.ndjson &gt; report.json</code> ซึ่งคัด Production มาแล้ว ห้ามใช้ช่วงเวลาซ้อนกันในเว็บเดียวกันหรือรวมยอดจาก GA4 เข้ามาอีก</li>
 <li>การนำเข้าสำเร็จจะแทนชุดเดิม ไฟล์อยู่ในหน่วยความจำของเบราว์เซอร์เท่านั้น ปิดหน้าเพื่อล้างข้อมูล ใช้ไฟล์ที่ตัดข้อมูลส่วนตัวออกแล้ว ขนาดรวมไม่เกิน 25 MB</li>
 <li>ตัวเลขเป็นจำนวนครั้งที่คลิก อาจขาดช่วงตามอายุ Logs การตั้งค่าความเป็นส่วนตัวและการส่งข้อมูล หน้าไม่มีคลิกจะไม่ปรากฏ การคำนวณอัตราคลิกต้องมีจำนวนการแสดงปุ่มด้วย หมวดสินค้าอิงชื่อหน้า คำแนะนำใช้กฎจากยอดที่เลือก</li></ol></details>
-<footer><small>AMPHON TRADING · RC61 &nbsp; / &nbsp; อ่านข้อมูลจากเซิร์ฟเวอร์เดียวกัน • รีเฟรชทุก 5 นาที</small></footer></main>
+<footer><small>AMPHON TRADING · RC62 &nbsp; / &nbsp; อ่านข้อมูลจากเซิร์ฟเวอร์เดียวกัน • รีเฟรชทุก 5 นาที</small></footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), sites={buyhubthai:'BuyHubThai',camera:'รับซื้อกล้องมือสอง',khonkaen:'ขอนแก่น',ubon:'อุบล',korat:'โคราช'},products={general:'ทั่วไป',tablet:'แท็บเล็ต',notebook:'โน้ตบุ๊ก',phone:'มือถือ',camera:'กล้อง',game:'เกม',gpu:'การ์ดจอ',display:'จอภาพ',printer:'เครื่องพิมพ์',audio:'เครื่องเสียง',computer:'คอมพิวเตอร์',watch:'นาฬิกา',drone:'โดรน'},buttons={header:'เมนูบน',hero:'ส่วนเปิดหน้า',sticky:'แถบติดหน้าจอ',floating:'ปุ่มลอย',sidebar:'ด้านข้าง',content:'ในเนื้อหา',bottom:'ท้ายเนื้อหา',footer:'ส่วนท้ายเว็บ'};
@@ -245,7 +247,7 @@ if(!s&&S.length<5)tip('ยังไม่พบคลิกจาก '+Object.va
 function reset(){for(let k of ['site','device','start','end'])$(k).value='';draw()}
 $('filters').onchange=draw;$('reset').onclick=reset;
 function replace(data,sample,msg){disconnect();rows=data;demo=sample;info=msg;reset();
-if(sample)demoHistory();if(sample)showChecks(Object.keys(sites).map((site,i)=>({site,state:['ok','retry_ok','ok','unavailable','ok'][i]})),true)}
+if(sample){demoHistory();showReceipts(Object.keys(sites).map(site=>({site,kind:'hosted',device:'mobile',placement:'hero',checked:Date.now(),sha:'ตัวอย่าง'})),true)}if(sample)showChecks(Object.keys(sites).map((site,i)=>({site,state:['ok','retry_ok','ok','unavailable','ok'][i]})),true)}
 $('clear').onclick=()=>replace([],false,'');
 $('demo').onclick=()=>{let data=[];Object.keys(sites).forEach((site,i)=>{for(let j=0;j<14;j++)for(let k=0;k<3;k++)data.push({site,day:'2026-12-'+(10+j),product_group:i===1?'camera':['tablet','phone','notebook'][k],page_path:i===1?['/กล้อง/','/กล้อง-sony/','/เลนส์/'][k]:['/รับซื้อ-ipad','/มือถือ','/โน้ตบุ๊ก'][k],cta_location:['hero','sticky','footer','content'][(i+k+j)%4],device_context:(i+j+k)%3?'mobile':'desktop',clicks:1+(i*3+j*7+k*11)%17+i})});replace(data,true,'ตัวเลขทั้งหมดสมมติขึ้นเพื่อทดลองตัวกรอง')};
 $('pick').onclick=()=>$('file').click();
@@ -272,7 +274,7 @@ return [result,false,mode+' • รับ '+fmt(result.length)+' รายกา
 $('file').onchange=async e=>{let files=[...e.target.files];e.target.value='';if(!files.length)return;try{if(files.reduce((a,b)=>a+b.size,0)>25000000)throw Error('ไฟล์รวมเกิน 25 MB');replace(...parse(await Promise.all(files.map(f=>f.text()))))}catch(err){$('note').textContent='นำเข้าไม่สำเร็จ • '+(err instanceof SyntaxError?'รูปแบบ JSON ไม่ถูกต้อง':err.message)+' • ยังแสดงชุดเดิม'}};
 $('download').onclick=()=>{let keys=['day','site','product_group','cta_location','device_context','page_path'],map=new Map;for(let r of current){let k=keys.map(x=>r[x]).join(',');map.set(k,(map.get(k)||0)+r.clicks)}
 let lines=['source,'+keys.join(',')+',clicks',...[...map].sort().map(([k,n])=>(demo?'DEMO':active?stage:'RC51')+','+k+','+n)];
-let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='AMPHON-RC61'+(demo?'-DEMO':active?'-'+stage:'')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='AMPHON-RC62'+(demo?'-DEMO':active?'-'+stage:'')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 
 let rolling=false,stale=false;
 let active=false,stage='',secret='',period='',epoch=0,busy=false;
@@ -352,6 +354,34 @@ function paintIncidents(data,sample){
  else if(!next.size)speech.textContent='';
 }
 
+let receiptSeq=0;
+function forgetReceipts(){
+ receiptSeq++;$('proof').hidden=true;$('receipts').replaceChildren();$('proofState').textContent='';
+}
+async function getReceipts(ticket){
+ forgetReceipts();
+ if(stage!=='preview')return;
+ const seq=receiptSeq;
+ try{
+  const res=await fetch('/v1/verify',{headers:{authorization:'Bearer '+secret},credentials:'omit',redirect:'error',signal:AbortSignal.timeout(7000)});
+  if(!res.ok)throw Error();
+  const records=await res.json();
+  if(ticket!==epoch||seq!==receiptSeq)return;
+  showReceipts(records,false);
+ }catch{if(ticket===epoch&&seq===receiptSeq){$('proof').hidden=false;$('proofState').textContent='อ่านผลการทดสอบไม่ได้'}}
+}
+function showReceipts(records,sample){
+ const box=$('receipts');box.replaceChildren();$('proof').hidden=false;
+ $('proofState').textContent=(sample?'ข้อมูลจำลอง':'PREVIEW')+' • ผลล่าสุดที่บันทึกได้ แยกตามเว็บไซต์และอุปกรณ์ • เวลาไทย';
+ for(const site of Object.keys(sites)){
+  const item=add(box,'article','');add(item,'strong',sites[site]);
+  for(const device of ['mobile','desktop']){
+   const list=records.filter(r=>r.kind==='hosted'&&r.device===device&&r.site===site);
+   add(item,'p',(device==='mobile'?'มือถือ':'เดสก์ท็อป')+' • '+(list.map(r=>buttons[r.placement]+' · '+new Date(r.checked).toLocaleString('th-TH',{timeZone:'Asia/Bangkok'})+' · '+r.sha.slice(0,8)).join(' / ')||'ยังไม่มีใบรับผล'));
+  }
+ }
+}
+
 let historySeq=0;
 function clearHistory(reset=true){
  if(reset){$('executive').hidden=true;$('execBody').replaceChildren();$('execMetrics').replaceChildren();announced=new Set();$('incidentSpeech').textContent='';$('incidentBox').hidden=true;$('incidentList').replaceChildren()}
@@ -388,7 +418,7 @@ async function loadHistory(ticket){
 
 let lastChecks={},checkSeq=0;
 function clearChecks(){
- checkSeq++;lastChecks={};clearHistory();$('recovery').hidden=true;$('checkRows').replaceChildren();
+ forgetReceipts();checkSeq++;lastChecks={};clearHistory();$('recovery').hidden=true;$('checkRows').replaceChildren();
 }
 function showChecks(checks,sample){
  const labels={ok:'เชื่อมต่อได้',retry_ok:'สำเร็จเมื่อลองซ้ำ',network:'ติดต่อไม่ได้ • ตรวจเครือข่ายและเวลาในการตอบ',unavailable:'ยังไม่พร้อม • ตรวจ Stage คีย์และฐานข้อมูล',unexpected:'ผลตอบกลับผิดปกติ • ตรวจ URL และ Deployment'};
@@ -438,7 +468,7 @@ async function refresh(first=false){
   stale=false;rows=loaded;demo=false;stage=data.stage;active=true;
   info=stage.toUpperCase()+' • '+period.replace('from=','').replace('&to=',' ถึง ')+' • '+(rows.length?'อัปเดตแล้ว':'ไม่มีข้อมูลในช่วงนี้');
   $('live').textContent='เชื่อมต่อแล้ว • '+new Date().toLocaleString('th-TH',{timeZone:'Asia/Bangkok'})+' • รีเฟรชทุก 5 นาที';
-  if(first)reset();else draw();checkConnections(ticket);loadHistory(ticket);
+  if(first)reset();else draw();checkConnections(ticket);loadHistory(ticket);getReceipts(ticket);
  }catch{
   if(ticket===epoch){stale=true;clearChecks();$('health').hidden=true;$('monitor').hidden=true;$('priority').hidden=true;}
   if(ticket===epoch)$('live').textContent='อ่านไม่ได้ • ตรวจการเชื่อมต่อและลองลดช่วงวันที่ • ข้อมูลที่เห็นยังไม่อัปเดต';
