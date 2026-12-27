@@ -66,10 +66,10 @@ export async function recordIncidents(db,slot){
 
 const fleet79={
  ...productionChecks,amphon:'amphon.co.th',trading:'amphontd.com',webuy:'webuy.in.th',winner:'winnerit.in.th',
- notebook:'xn--42cn4aobed0eb6hubj4es0m5dhvd.com',pawnphone:'xn--82c8aaex2b0cc4bb4e0fya6jc.com',
+ notebook:'xn--42cn4aobed0eb6hubj4es0m5dhvd.com',
  iphone:'xn--c3c1abc0aub6fa0bi9d0h0a0eh.com',werab:'xn--c3c3a0aa6cvaf8b9dze.com'
 };
-const labels79={korat:'รับซื้อไอทีโคราช',khonkaen:'รับซื้อไอทีขอนแก่น',ubon:'รับซื้ออุบล',camera:'รับซื้อกล้องมือสอง',buyhubthai:'BuyHubThai',amphon:'amphon.co.th',trading:'amphontd.com',webuy:'webuy.in.th',winner:'winnerit.in.th',notebook:'ร้านรับซื้อโน๊ตบุ๊ค',pawnphone:'จำนำไอโฟนอุบล',iphone:'ร้านรับซื้อไอโฟน',werab:'เรารับซื้อ'};
+const labels79={korat:'รับซื้อไอทีโคราช',khonkaen:'รับซื้อไอทีขอนแก่น',ubon:'รับซื้ออุบล',camera:'รับซื้อกล้องมือสอง',buyhubthai:'BuyHubThai',amphon:'amphon.co.th',trading:'amphontd.com',webuy:'webuy.in.th',winner:'winnerit.in.th',notebook:'ร้านรับซื้อโน๊ตบุ๊ค',iphone:'ร้านรับซื้อไอโฟน',werab:'เรารับซื้อ'};
 const clean79=(v,n)=>String(v||'').replace(/[\x00-\x1f\x7f<>]/g,' ').replace(/https?:\/\/\S+|\S+@\S+|(?:\d[ -]?){9,}/gi,' ').replace(/\s+/g,' ').trim().slice(0,n);
 async function home79(site){
  const host=fleet79[site],base={site,host,name:labels79[site]};
@@ -152,11 +152,7 @@ async function report79(req,env){
  if(!r)return reply(200,JSON.stringify({state:'idle'}));
  const report=r.report?JSON.parse(r.report):null;
  if(report){
-  const missing=report.rows.find(x=>x.site==='pawnphone'&&x.state==='unavailable');
-  if(missing){
-   missing.notice='ตรวจ HTTPS ก่อนแก้ SEO • เมื่อ 27 ธ.ค. 2569 Chrome แจ้งว่าใบรับรองไม่ตรงกับโดเมน โปรดตรวจชื่อโดเมนที่โฮสต์และใบรับรองล่าสุด';
-   if(report.day==='2026-12-27')missing.reference={title:'จำนำไอโฟนอุบล | รับฝากและรับซื้อ iPhone ในอุบลราชธานี',description:'ดูบริการรับจำนำ รับฝาก และรับซื้อ iPhone ในอุบลราชธานี ตรวจสอบที่ตั้งร้านและช่องทางติดต่อเพื่อสอบถามราคาก่อนเดินทาง'};
-  }
+  report.rows=report.rows.filter(row=>Object.hasOwn(fleet79,row.site));
  }
  return reply(200,JSON.stringify({...r,report}))
 }
@@ -648,8 +644,8 @@ function groupSites(list){
   try{
    const u=new URL(domain?'https://'+prop.slice(10):prop);
    if(!['https:','http:'].includes(u.protocol)||u.username||u.password)continue;
-   if(u.hostname==='xn--82c8abc5bq8c2alb1e0nc.com'||u.hostname.endsWith('.xn--82c8abc5bq8c2alb1e0nc.com'))continue;
-   const names={'xn--12cb0a0clbb5eueac5b7cya1nrb2eh.com':'รับซื้อไอทีขอนแก่น.com','xn--12cman8e0bjt1czaccb9b1fg31ad.com':'รับซื้อกล้องมือสอง.com','xn--42cmb2cn7ce1fa0bs7aw2n0a2f.com':'รับซื้อไอทีโคราช.com','xn--42cn4aobed0eb6hubj4es0m5dhvd.com':'ร้านรับซื้อโน๊ตบุ๊ค.com','xn--82c8aaex2b0cc4bb4e0fya6jc.com':'จํานําไอโฟนอุบล.com','xn--c3c1abc0aub6fa0bi9d0h0a0eh.com':'ร้านรับซื้อไอโฟน.com','xn--c3c3a0aa6cvaf8b9dze.com':'เรารับซื้อ.com','xn--c3c3ab7an0ca2a0dm8p.com':'รับซื้ออุบล.com'};
+   if(['xn--82c8abc5bq8c2alb1e0nc.com','xn--82c8aaex2b0cc4bb4e0fya6jc.com'].some(host=>u.hostname===host||u.hostname.endsWith('.'+host)))continue;
+   const names={'xn--12cb0a0clbb5eueac5b7cya1nrb2eh.com':'รับซื้อไอทีขอนแก่น.com','xn--12cman8e0bjt1czaccb9b1fg31ad.com':'รับซื้อกล้องมือสอง.com','xn--42cmb2cn7ce1fa0bs7aw2n0a2f.com':'รับซื้อไอทีโคราช.com','xn--42cn4aobed0eb6hubj4es0m5dhvd.com':'ร้านรับซื้อโน๊ตบุ๊ค.com','xn--c3c1abc0aub6fa0bi9d0h0a0eh.com':'ร้านรับซื้อไอโฟน.com','xn--c3c3a0aa6cvaf8b9dze.com':'เรารับซื้อ.com','xn--c3c3ab7an0ca2a0dm8p.com':'รับซื้ออุบล.com'};
    const entry={prop,domain,host:u.hostname,label:domain?(names[u.hostname]||prop.slice(10)):prop};
    (['siteOwner','siteFullUser','siteRestrictedUser'].includes(item.permissionLevel)?verified:denied).push(entry);
   }catch{}
