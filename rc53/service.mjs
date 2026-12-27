@@ -143,6 +143,20 @@ async function weekly79(event,env){
  }catch{error=error||'ตรวจข้อมูลหน้าแรกหรือผลการวิเคราะห์ไม่สำเร็จ'}
  await db.prepare('UPDATE rc74_usage SET state=?,report=?,input_tokens=?,output_tokens=? WHERE day=?').bind(state,JSON.stringify({day,rows,error}),i,o,key).run();
 }
+async function reviews81(db,drafts){
+ try{
+  const {results}=await db.prepare('SELECT day,payload,checked FROM rc81_reviews ORDER BY day DESC LIMIT 1').bind().all();
+  if(!results.length)return null;
+  const {day,payload,checked}=results[0],items=JSON.parse(payload);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Array.isArray(items)||items.length!==Object.keys(fleet79).length||new Set(items.map(x=>x.site)).size!==items.length)return null;
+  const rows=items.map(({site,number,status})=>{
+   if(!Object.hasOwn(fleet79,site)||!Object.hasOwn(drafts,site)||!['failed','pending','passed','held','unchanged','created','existing','merged'].includes(status))throw Error();
+   if(number!==null&&(!Number.isSafeInteger(number)||number<1))throw Error();
+   return {site,name:labels79[site],repo:drafts[site][0],number,status};
+  });
+  return {day,checked,rows};
+ }catch{return null}
+}
 async function report79(req,env){
  if(!['preview','production'].includes(env.STAGE))return reply(404);
  if(!auth(req,'READ_KEY',env))return reply(401);
@@ -150,8 +164,9 @@ async function report79(req,env){
  const {results}=await env.DB.prepare("SELECT state,report,reserve,input_tokens,output_tokens FROM rc74_usage WHERE day LIKE '%/seo79' ORDER BY day DESC LIMIT 1").bind().all();
  const r=results[0];
    const drafts={"korat":["buyitkkorat",14,true],"khonkaen":["buyitkhonkan",15,true],"ubon":["rubsueubon",18,true],"camera":["rubsuekongmuesong",19,true],"buyhubthai":["buyhubthai",38,true],"amphon":["amphon.co.th",95,false],"trading":["amphontd",5,false],"webuy":["webuy",8,false],"winner":["new-winnerit",6,false],"notebook":["shopbuynotebook-thai",7,false],"iphone":["shopbuyiphone-thai",4,false],"werab":["werab-v2",4,false]};
+ const queue=await reviews81(env.DB,drafts);
  const archive=Object.entries(drafts).map(([site,[repo,number,quota]])=>({site,name:labels79[site],review:{repo,number,quota}}));
- if(!r)return reply(200,JSON.stringify({state:'idle',archive}));
+ if(!r)return reply(200,JSON.stringify({state:'idle',archive,queue}));
  const report=r.report?JSON.parse(r.report):null;
  if(report){
   if(report.day==='2026-12-27'){
@@ -162,7 +177,7 @@ async function report79(req,env){
   }
   report.rows=report.rows.filter(row=>Object.hasOwn(fleet79,row.site));
  }
- return reply(200,JSON.stringify({...r,report,archive}))
+ return reply(200,JSON.stringify({...r,report,archive,queue}))
 }
 
 export async function scheduled(event,env){

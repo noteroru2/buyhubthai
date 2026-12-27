@@ -57,6 +57,12 @@ nodes.stop.onclick();assert.equal(nodes.rows77.children.length,0);assert.equal(n
 console.log('PASS RC77 Google UI and logout');
 ctx.fetch=async url=>{assert.equal(url,'/v1/seo79');return Response.json({reserve:300,report:{day:'2026-12-27',rows:[{name:'example',state:'draft',proposed:{title:'A & B',description:'"test"',reason:'review'}}]}})};
 await run("stage='preview';active=true;demo=false;stale=false;secret='sample';load79()");
-assert.equal(nodes.drafts79.children.length,1);assert.equal(nodes.save79.disabled,false);
+assert.equal(nodes.drafts79.children.length,2);assert.equal(nodes.save79.disabled,false);
 assert.match(run('weeklyData79.rows[0].html'),/A &amp; B/);nodes.stop.onclick();assert.equal(run('weeklyData79'),null);
 console.log('PASS RC79 escaped HTML and logout');
+ctx.fetch=async()=>Response.json({state:'idle',queue:{day:'2026-12-27',checked:'2026-12-27 09:00',rows:[{name:'example',repo:'buyhubthai',number:38,status:'failed'}]}});
+await run("stage='preview';active=true;demo=false;stale=false;secret='sample';load79()");
+assert.equal(nodes.drafts79.children[0].className,'board81');
+assert.equal(nodes.drafts79.children[0].children[2].children[0].children[2].href,'https://github.com/noteroru2/buyhubthai/pull/38');
+nodes.stop.onclick();assert.equal(nodes.drafts79.children.length,0);
+console.log('PASS RC81 queue links and logout');
