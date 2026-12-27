@@ -8,6 +8,7 @@ const call=(method='GET',day='',key=env.READ_KEY)=>serve(new Request('https://lo
 let calls=0,body;
 globalThis.fetch=async(url,options)=>{
  if(!url.includes('api.openai.com')){assert.equal(options.headers,undefined);return new Response('',{status:503})}
+ assert.equal(options.redirect,'manual');
  calls++;body=JSON.parse(options.body);
  if(calls>1)throw Error('timeout');
  return Response.json({status:'completed',output:[{type:'message',role:'assistant',content:[{type:'output_text',text:'ผลทดสอบ'}]}],usage:{input_tokens:310,output_tokens:57}});
