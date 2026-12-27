@@ -789,6 +789,22 @@ async function gsc77(req,env){
  return reply(200,JSON.stringify(await search77(env)));
 }
 
+export function growth86(host,rows){
+ const pages=new Map();
+ const clean=v=>typeof v==='string'&&v.length>=3&&v.length<=90&&/^[\p{L}\p{M}\d .+()_-]+$/u.test(v)&&!/(?:\d[ .-]*){7}|https?|www\.|password|token|รหัสผ่าน|เบอร์โทร|เลขบัญชี/i.test(v);
+ for(const r of rows){
+  try{
+   const [term,page]=r.keys,u=new URL(page),{clicks,impressions,position}=r;
+   if(!clean(term)||u.origin!=='https://'+host||u.username||u.password||u.search||u.hash||u.pathname==='/'||!/^\/[\p{L}\p{M}\d/_-]+$/u.test(decodeURI(u.pathname))||/\/\/|\d{7}|\/(admin|api|account|login|checkout|search|user|private|cart)(\/|$)/i.test(u.pathname))continue;
+   if(!Number.isSafeInteger(impressions)||impressions<30||!Number.isSafeInteger(clicks)||clicks<0||clicks>impressions||!Number.isFinite(position)||position<4||position>20)continue;
+   const ctr=clicks/impressions,score=(impressions-clicks)/(1+Math.abs(position-10)/10);
+   if(ctr>=0.05)continue;
+   const topic=/ราคา|เท่าไร|เท่าไหร่|ประเมิน/.test(term)?'อธิบายปัจจัยประเมินราคาโดยไม่ระบุตัวเลข':/วิธี|ขั้นตอน|ที่ไหน|อย่างไร/.test(term)?'อธิบายขั้นตอนและสิ่งที่ต้องเตรียม':'ตอบคำถามเกี่ยวกับรุ่น สภาพ และอุปกรณ์ที่เกี่ยวข้อง';
+   if(!pages.has(page)||pages.get(page).score<score)pages.set(page,{term,page,clicks,impressions,position,score,topic});
+  }catch{}
+ }
+ return [...pages.values()].sort((a,b)=>b.score-a.score).slice(0,4);
+}
 const consoleHtml77=String.raw`<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; script-src 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://accounts.google.com/gsi/ https://www.googleapis.com; frame-src https://accounts.google.com/gsi/; form-action 'none'">
 <title>AMPHON • Search Console ทุกเว็บไซต์</title>
@@ -797,7 +813,11 @@ const consoleHtml77=String.raw`<!doctype html><html lang="th"><meta charset="utf
 #dates82,#results82{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:10px}#dates82 label,#results82 small{display:block}#results82 article{border-left:4px solid teal;margin:0;padding:14px}#dates82 input{display:block;padding:6px;margin:4px 0}</style><main><header><small>AMPHON AI OPS / SEARCH CONSOLE</small><h1>ผลค้นหา Google ทุกเว็บไซต์</h1>
 <p>อ่านข้อมูลด้วยบัญชี Google ของคุณ ใช้เฉพาะสิทธิ์อ่าน ไม่ต้องกรอก READ_KEY ข้อมูลคงอยู่ในแท็บนี้จนกว่าจะล้างหรือปิดหน้า</p>
 <button id="login">เชื่อมต่อ Google Search Console</button><button id="clear">ล้างข้อมูล</button><a href="/">Dashboard</a>
-</header><section><h2>RC85.1 • ประสิทธิภาพหน้าแรก 12 เว็บไซต์</h2><p>เชื่อมต่อ Google เพื่อเทียบ 28 วันล่าสุดกับ 28 วันก่อนหน้า เฉพาะหน้าแรก HTTPS ข้อมูลสิ้นสุดก่อนวันนี้ 3 วันตามเวลาแปซิฟิก การเปลี่ยนแปลงอาจมีหลายสาเหตุ</p><details><summary>ระบุวันเผยแพร่จริงเพื่อวัดผลก่อนและหลัง</summary><p>ใส่วันที่เว็บขึ้นจริงตามเวลาแปซิฟิกก่อนเชื่อมต่อ ระบบจะเว้นวันเผยแพร่และรอข้อมูลหลังเผยแพร่ครบ 28 วัน ช่องว่างใช้ดูแนวโน้มเท่านั้น</p><div id="dates82"></div></details><div id="results82"></div></section><section><p id="status" role="status">เลือกบัญชีที่ดูแลเว็บไซต์เพื่อเริ่มตรวจ</p><p id="warn"></p><small>ข้อมูลเว็บ 28 วัน สิ้นสุด 3 วันก่อนตามเวลาแปซิฟิก • รวมพร็อพเพอร์ตี้ซ้ำใต้โดเมนที่ยืนยันแล้ว • รายการคำค้นและหน้าเว็บคัดจาก 500 แถวแรกตามคลิก</small></section><section hidden id="queue78" style="overflow-wrap:anywhere"><small>RC78.1 / แผนงาน SEO</small><h2>หน้าที่ควรตรวจเป็นลำดับแรก</h2><p id="summary78"></p><p>คัดจากหน้าแสดงผลอย่างน้อย 30 ครั้ง และ CTR ต่ำกว่า 2% รวมตามเส้นทางโดยไม่แสดงพารามิเตอร์ ตัวเลขเป็นผลรวมในตัวอย่าง อาจต่างจากยอดรวมของเว็บไซต์</p><div id="jobs78"></div><button disabled id="save78">ดาวน์โหลดแผนงานทั้งหมด JSON</button><small>วิเคราะห์ในเบราว์เซอร์ • ยังไม่มีการแก้หน้าเว็บหรือส่งข้อมูลให้ AI</small></section><div id="cards"></div></main>
+</header><section><h2>RC86.1 · คำค้นและหน้าที่ควรปรับ</h2>
+<p id="state86" role="status">เชื่อมต่อเพื่อดูข้อมูล 12 เว็บ</p>
+<p>เลือกหน้าภายในที่แสดงผลตั้งแต่ 30 ครั้ง อันดับ 4–20 และ CTR ต่ำกว่า 5% จากตัวอย่าง 5,000 คู่คำค้นและหน้าต่อเว็บ • สูงสุด 4 หน้าต่อเว็บ</p>
+<small>ตรวจเนื้อหาและลิงก์บนเว็บจริงก่อนทำร่างใน GitHub • เว้นหน้าแรกที่กำลังวัดผล</small>
+<div id="list86" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));overflow-wrap:anywhere"></div></section><section><h2>RC86.1 • ประสิทธิภาพหน้าแรก 12 เว็บไซต์</h2><p>เชื่อมต่อ Google เพื่อเทียบ 28 วันล่าสุดกับ 28 วันก่อนหน้า เฉพาะหน้าแรก HTTPS ข้อมูลสิ้นสุดก่อนวันนี้ 3 วันตามเวลาแปซิฟิก การเปลี่ยนแปลงอาจมีหลายสาเหตุ</p><details><summary>ระบุวันเผยแพร่จริงเพื่อวัดผลก่อนและหลัง</summary><p>ใส่วันที่เว็บขึ้นจริงตามเวลาแปซิฟิกก่อนเชื่อมต่อ ระบบจะเว้นวันเผยแพร่และรอข้อมูลหลังเผยแพร่ครบ 28 วัน ช่องว่างใช้ดูแนวโน้มเท่านั้น</p><div id="dates82"></div></details><div id="results82"></div></section><section><p id="status" role="status">เลือกบัญชีที่ดูแลเว็บไซต์เพื่อเริ่มตรวจ</p><p id="warn"></p><small>ข้อมูลเว็บ 28 วัน สิ้นสุด 3 วันก่อนตามเวลาแปซิฟิก • รวมพร็อพเพอร์ตี้ซ้ำใต้โดเมนที่ยืนยันแล้ว • รายการคำค้นและหน้าเว็บคัดจาก 500 แถวแรกตามคลิก</small></section><section hidden id="queue78" style="overflow-wrap:anywhere"><small>RC78.1 / แผนงาน SEO</small><h2>หน้าที่ควรตรวจเป็นลำดับแรก</h2><p id="summary78"></p><p>คัดจากหน้าแสดงผลอย่างน้อย 30 ครั้ง และ CTR ต่ำกว่า 2% รวมตามเส้นทางโดยไม่แสดงพารามิเตอร์ ตัวเลขเป็นผลรวมในตัวอย่าง อาจต่างจากยอดรวมของเว็บไซต์</p><div id="jobs78"></div><button disabled id="save78">ดาวน์โหลดแผนงานทั้งหมด JSON</button><small>วิเคราะห์ในเบราว์เซอร์ • ยังไม่มีการแก้หน้าเว็บหรือส่งข้อมูลให้ AI</small></section><div id="cards"></div></main>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script>
 const by=id=>document.getElementById(id);
@@ -850,6 +870,7 @@ by('save78').onclick=()=>{
 
 let current=0;
 function reset(){
+ by('list86').replaceChildren();by('state86').textContent='รอเชื่อมต่อ';
  by('results82').replaceChildren();tasks78=[];by('jobs78').replaceChildren();by('queue78').hidden=true;by('save78').disabled=true;current++;by('cards').replaceChildren();by('warn').textContent='';by('status').textContent='ล้างข้อมูลแล้ว';by('login').disabled=false;
 }
 function clear82(){reset();for(const site of Object.keys(hosts82))by('live82-'+site).value=''}
@@ -933,6 +954,36 @@ async function compare82(primary,get,valid,end,dates){
  await Promise.all([next(),next()]);
 }
 setup82();
+const rank86=${growth86.toString()};
+async function collect86(primary,get,valid,dates){
+ const jobs=properties82(primary);
+ let read=0,ready=0;
+ const status=by('state86');
+ async function next(){
+  while(valid()&&jobs.length){
+   const {site,host,match}=jobs.shift();
+   const card=add(by('list86'),'article','');
+   add(card,'strong',labels82[site]+' · '+site);
+   if(!match){add(card,'p','ไม่มีสิทธิ์อ่าน');continue}
+   try{
+    const res=await get(endpoint+'/'+encodeURIComponent(match.prop)+'/searchAnalytics/query',{...dates,type:'web',dataState:'final',dimensions:['query','page'],rowLimit:5000});
+    if(!valid())return;
+    const items=rank86(host,res.rows||[]);
+    read++;
+    if(!items.length)add(card,'p','ยังไม่มีคู่คำค้นและหน้าที่เข้าเกณฑ์');
+    else ready++;
+    for(const x of items){
+     const a=add(card,'a',readable78(new URL(x.page).pathname));
+     a.href=x.page;a.target='_blank';a.rel='noopener noreferrer';
+     add(card,'p',x.term+' • '+stats({...x,ctr:x.clicks/x.impressions}));
+     add(card,'small',x.topic);
+    }
+   }catch{if(valid())add(card,'p','อ่านคู่คำค้นไม่ได้ โปรดตรวจสิทธิ์')}
+  }
+ }
+ await Promise.all([next(),next(),next()]);
+ if(valid())status.textContent=dates.startDate+' – '+dates.endDate+' • อ่านได้ '+read+'/12 • มีหน้าที่เข้าเกณฑ์ '+ready+' เว็บ';
+}
 async function loadAll(token,seq){
  const valid=()=>seq===current;
  const get=async(url,body)=>{
@@ -965,7 +1016,7 @@ async function loadAll(token,seq){
   }
  }
  await Promise.all([next(),next(),next()]);
- if(valid()){progress();render78();await compare82(primary,get,valid,dates.endDate,timeline);if(valid())by('login').disabled=false}
+ if(valid()){progress();render78();await Promise.all([compare82(primary,get,valid,dates.endDate,timeline),collect86(primary,get,valid,dates)]);if(valid())by('login').disabled=false}
 }
 by('login').onclick=()=>{
  reset();const seq=current;
