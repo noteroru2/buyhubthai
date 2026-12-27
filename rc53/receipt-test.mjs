@@ -13,7 +13,7 @@ const sign=async project=>{
  const sig=await crypto.subtle.sign('RSASSA-PKCS1-v1_5',key.privateKey,new TextEncoder().encode(body));
  return body+'.'+Buffer.from(sig).toString('base64url');
 };
-globalThis.fetch=async url=>{assert.equal(url,'https://oidc.vercel.com/'+team+'/.well-known/jwks');return Response.json({keys:[{...pub,kid:'test'}]})};
+globalThis.fetch=async (url,options)=>{assert.equal(options.redirect,'manual');assert.equal(url,'https://oidc.vercel.com/'+team+'/.well-known/jwks');return Response.json({keys:[{...pub,kid:'test'}]})};
 const post=(b,k,e=env)=>{const body=JSON.stringify(b);return serve(new Request('https://test/v1/verify',{method:'POST',headers:{'content-type':'application/json','content-length':String(body.length),authorization:'Bearer '+k},body}),e,'')};
 const get=k=>serve(new Request('https://test/v1/verify',{headers:{authorization:'Bearer '+k}}),env,'');
 const b={site:'korat',kind:'build',device:'mobile',sha:'a'.repeat(40),placement:'hero'};

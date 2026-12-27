@@ -114,7 +114,7 @@ async function previewIdentity(req,site){
   if(h.alg!=='RS256'||typeof h.kid!=='string'||h.crit||!Number.isFinite(c.exp)||now>=c.exp||!Number.isFinite(c.iat)||c.iat>now+30||c.nbf>now+30)return false;
   if(!['https://oidc.vercel.com','https://oidc.vercel.com/'+team].includes(c.iss)||
      c.aud!=='https://vercel.com/'+team||c.sub!=='owner:'+team+':project:'+projects62[site]+':environment:preview')return false;
-  const jwks=await fetch(c.iss+'/.well-known/jwks',{redirect:'error',signal:AbortSignal.timeout(3500)});
+  const jwks=await fetch(c.iss+'/.well-known/jwks',{redirect:'manual',signal:AbortSignal.timeout(3500)});
   if(!jwks.ok)return false;
   const jwk=(await jwks.json()).keys.find(k=>k.kid===h.kid&&k.kty==='RSA');
   if(!jwk)return false;
