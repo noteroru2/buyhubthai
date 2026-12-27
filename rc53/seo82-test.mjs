@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {serve} from './service.mjs';
+import {gate,inspect,reverse} from './seo82.mjs';
+import {sites,patch} from './seo80.mjs';
+const page=await serve(new Request('https://local/search-console'),{STAGE:'preview',DB:{}},'');
+const js=(await page.text()).split('<script>')[1].split('</script>')[0];
+const nodes={};
+function elem(){return {children:[],append(x){this.children.push(x)},replaceChildren(){this.children=[]}}}
+const ctx=vm.createContext({URL,document:{getElementById:id=>nodes[id]??=elem(),createElement:elem},window:{addEventListener(){}}});
+const run=s=>vm.runInContext(s,ctx);run(js);
+assert.equal(nodes.dates82.children.length,12);
+assert.equal(run("windows82('2026-12-24','2026-11-26').before.startDate"),'2026-10-29');
+assert.equal(run("windows82('2026-12-24','2026-11-26').after.startDate"),'2026-11-27');
+assert.equal(run("windows82('2026-12-24','2026-11-27').waiting"),true);
+assert.equal(run("windows82('2026-12-24','').before.endDate"),'2026-11-26');
+assert.equal(run('delta82(null,null)'),null);
+ctx.primary=Object.values(sites).map(({host})=>({host,domain:true,prop:'sc-domain:'+host}));
+let calls=0;
+ctx.get=async(url,b)=>{
+ assert.equal(b.dataState,'final');assert.equal(b.aggregationType,'byPage');
+ const host=decodeURIComponent(url).split('sc-domain:')[1].split('/')[0];
+ const re=new RegExp(b.dimensionFilterGroups[0].filters[0].expression);
+ assert.ok(re.test('https://'+host+'/')&&re.test('https://www.'+host+'/')&&!re.test('https://'+host+'/a'));
+ calls++;return {rows:[{impressions:100,clicks:b.endDate==='2026-12-24'?6:3,position:8}]}
+};
+await run("compare82(primary,get,()=>true,'2026-12-24',{})");
+assert.equal(calls,24);assert.equal(nodes.results82.children.length,12);
+for(const box of nodes.results82.children)assert.match(box.children[3].textContent,/CTR \+3.00/);
+const site='korat',row={site,host:sites[site].host,state:'draft',old:{title:'Original title here',description:'Old description'},proposed:{title:'Updated title here',description:'This is an updated homepage description for review'}};
+const before='<Layout title="Original title here" description="Old description">',after=patch(row,before,sites);
+const head='a'.repeat(40),base='b'.repeat(40),checked=Date.now();
+const html='<title>'+row.proposed.title+'</title><meta name="description" content="'+row.proposed.description+'"><link rel="canonical" href="https://'+row.host+'/"><h1>Test</h1>';
+const receipt={sha:head,url:'https://example.vercel.app/',deploymentVerified:true,status:200,checked,xRobotsTag:'noindex',errorPage:false};
+const preview=inspect(html,receipt);
+const ok={...sites[site],site,before,after,row,number:1,scope:true,open:true,draft:false,mergeable:true,checked,base,head,currentHead:head,currentBase:base,preview,checks:['success']};
+assert.equal(gate(ok).decision,'request approval');
+for(const diff of [{checks:[]},{checks:['failure']},{scope:false},{draft:true},{after:after+' '},{preview:null},{checked:checked-910000},{currentHead:base},{preview:inspect(html+'<title>another</title>',receipt)},{preview:{...preview,noindex:false}},{preview:{...preview,canonical:'https://wrong.com/'}}])assert.equal(gate({...ok,...diff}).decision,'hold');
+assert.equal(reverse(ok,after),before);assert.throws(()=>reverse(ok,after+'new'));
+console.log('PASS 12 homepage comparisons, 24 mock queries, release gates and guarded restore');
