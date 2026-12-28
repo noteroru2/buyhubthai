@@ -11,7 +11,7 @@ globalThis.fetch=async (r,o)=>{
   assert.equal(o.redirect,'error');assert.equal(o.method,undefined);calls.push(r);
   return Response.json({stage:'production'})
  }
- assert(!r.headers.has('X-RC99-Read'));
+ assert(!r.headers.has('Authorization'));
  return new Response(html,{headers:{'content-type':'text/html','content-security-policy':"connect-src 'self'"}})
 };
 const run=(headers={},url=origin)=>worker.fetch(new Request(url,{headers}));
@@ -23,7 +23,7 @@ assert.equal(out.match(/class="todo99"/g).length,5);
 assert(out.includes('AI Command Center · 12'));
 new Function(out.split('<script>').at(-1).split('</script>')[0]);
 assert.equal((await run({},'https://example.org/')).status,404);
-const h={'X-RC99-Read':token,'sec-fetch-site':'same-origin',cookie:'private'};
+const h={Authorization:'RC99 '+token,'sec-fetch-site':'same-origin',cookie:'private'};
 assert.equal((await run({...h,'sec-fetch-site':'cross-site'})).status,403);
 assert.equal(calls.length,0);
 assert.equal(Object.keys(await (await run(h)).json()).length,8);assert.equal(calls.length,8);
