@@ -1496,12 +1496,58 @@ async function growth96(req,env){
  });
  return reply(200,JSON.stringify({start,end,prior,rows}));
 }
+// Separate book capability. Neither bearer nor the raw book key enters D1.
+const fields97=['id','rev','site','source','lead','state','bought','sold','cost','price','extra'];
+function valid97(d,today){
+ const date=x=>typeof x==='string'&&/^20\d\d-\d\d-\d\d$/.test(x)&&x<=today&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().startsWith(x);
+ const amount=x=>Number.isSafeInteger(x)&&x>=0&&x<=99999999999;
+ if(!d||typeof d!=='object'||Object.keys(d).length!==fields97.length||!fields97.every(k=>Object.hasOwn(d,k)))return false;
+ if(typeof d.id!=='string'||!/^[a-f0-9]{32}$/.test(d.id)||!Number.isSafeInteger(d.rev)||d.rev<1||d.rev>100000||
+    typeof d.site!=='string'||!Object.hasOwn(guides93,d.site)||!['guide','site','unknown'].includes(d.source)||!date(d.lead)||!amount(d.extra))return false;
+ if(['open','lost','void'].includes(d.state))return d.cost===null&&d.bought===null&&d.sold===null&&d.price===null&&d.extra===0;
+ if(!date(d.bought)||d.bought<d.lead||!amount(d.cost))return false;
+ if(d.state==='stock')return d.sold===null&&d.price===null;
+ return d.state==='sold'&&date(d.sold)&&d.sold>=d.bought&&amount(d.price);
+}
+async function ledger97(req,env){
+ if(!['GET','POST'].includes(req.method))return reply(405);
+ if(!auth(req,'READ_KEY',env))return reply(401);
+ const raw=req.headers.get('x-book-key')||'';
+ if(!/^[a-f0-9]{64}$/.test(raw)||Object.entries(env).some(([k,v])=>(k==='READ_KEY'||k.startsWith('WRITE_'))&&v===raw))return reply(403);
+ const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('rc97/'+env.STAGE+'/'+raw));
+ const book=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');
+ const db=env.DB;
+ if(req.method==='GET'){
+  const {results}=await db.prepare(`SELECT id,rev,site,source,lead,state,bought,sold,cost,price,extra FROM rc97_deals a
+   WHERE book=? AND rev=(SELECT MAX(b.rev) FROM rc97_deals b WHERE b.book=a.book AND b.id=a.id)
+   AND state<>'void' ORDER BY lead DESC,id LIMIT 5001`).bind(book).all();
+  if(results.length>5000)return reply(413);
+  return reply(200,JSON.stringify({rows:results,stage:env.STAGE,today:day74(),sites:Object.keys(guides93).map(site=>({site,name:labels79[site],topic:guides93[site].topic}))}));
+ }
+ if(req.headers.get('content-type')!=='application/json')return reply(415);
+ const size=Number(req.headers.get('content-length'));
+ if(!Number.isInteger(size)||size<1||size>1024)return reply(413);
+ let d;try{d=await req.json()}catch{return reply(400)}
+ if(!valid97(d,day74())||(d.rev===1&&d.state==='void'))return reply(400);
+ // One atomic statement prevents overwriting another editor's revision.
+ const r=await db.prepare(`INSERT OR IGNORE INTO rc97_deals(book,id,rev,site,source,lead,state,bought,sold,cost,price,extra)
+  SELECT ?,?,?,?,?,?,?,?,?,?,?,? WHERE ?=COALESCE((SELECT MAX(rev) FROM rc97_deals WHERE book=? AND id=?),0)+1
+  AND NOT EXISTS(SELECT 1 FROM rc97_deals WHERE book=? AND id=? AND state='void')
+  AND (?<>1 OR (SELECT COUNT(*) FROM rc97_deals a WHERE a.book=? AND a.rev=1 AND NOT EXISTS
+   (SELECT 1 FROM rc97_deals b WHERE b.book=a.book AND b.id=a.id AND b.state='void'))<5000)`)
+  .bind(book,...fields97.map(k=>d[k]),d.rev,book,d.id,book,d.id,d.rev,book).run();
+ if((r.meta?.changes??r.changes)===1)return reply(204);
+ const prev=(await db.prepare('SELECT * FROM rc97_deals WHERE book=? AND id=? ORDER BY rev DESC LIMIT 1').bind(book,d.id).all()).results[0];
+ if(!prev&&d.rev===1)return reply(413);
+ return reply(prev&&fields97.every(k=>prev[k]===d[k])?204:409);
+}
 async function handle(req,env,html){
   const url=new URL(req.url);
   if (!['preview','production'].includes(env.STAGE)||!env.DB) return reply(503);
   if(url.pathname==='/search-console'&&req.method==='GET')return reply(200,consoleHtml77,'text/html; charset=utf-8');
   if (url.pathname==='/' && req.method==='GET') return reply(200,html,'text/html; charset=utf-8');
   if(url.pathname.startsWith('/v1/guide95/'))return guide95(req,env,url.pathname.slice('/v1/guide95/'.length));
+  if(url.pathname==='/v1/ledger97')return ledger97(req,env);
   if(url.pathname==='/v1/growth96')return growth96(req,env);
   if(url.pathname==='/v1/leads95')return leads95(req,env);
   if(url.pathname==='/v1/manager93')return report93(req,env);
