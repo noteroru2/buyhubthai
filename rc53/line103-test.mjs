@@ -1,0 +1,37 @@
+import worker from './line103.mjs';
+import {createHmac,randomBytes} from 'node:crypto';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {DatabaseSync} from 'node:sqlite';
+const db=new DatabaseSync(':memory:'); db.exec(fs.readFileSync(new URL('./line103.sql',import.meta.url),'utf8'));
+const DB={prepare:sql=>({bind:(...args)=>({run:()=>db.prepare(sql).run(...args),all:()=>({results:db.prepare(sql).all(...args)})})}),batch:ops=>ops.map(x=>x.run())};
+const token=randomBytes(32).toString('hex');
+const env={DB,AUTH:{fetch:async(u,o)=>Response.json({stage:o.headers.authorization==='Bearer '+token?'production':'preview'})}};
+const req=(path,o)=>new Request('https://test.invalid/'+path,o),send=async(channel,events,secret=env['LINE_'+channel.toUpperCase()])=>{
+ const body=JSON.stringify({events}),sig=createHmac('sha256',secret).update(body).digest('base64');
+ return worker.fetch(req('line/'+channel,{method:'POST',body,headers:{'x-line-signature':sig}}),env)
+};
+const report=async()=> (await worker.fetch(req('report',{headers:{Authorization:'Bearer '+token}}),env)).json();
+assert.equal((await send('buyhub',[],'disabled')).status,503);
+for(const k of ['BUYHUB','WEBUY','CAMERA'])env['LINE_'+k]=randomBytes(24).toString('hex');
+assert.equal((await send('buyhub',[])).status,200);
+assert.equal((await send('buyhub',[],'invalid')).status,403);
+assert.equal((await worker.fetch(req('report'),env)).status,403);
+const channels=['buyhub','buyhub','buyhub','camera','buyhub',...Array(7).fill('webuy')];
+const base={type:'message',source:{type:'user',userId:'do-not-store'},timestamp:Date.now()};
+for(const [i,c] of channels.entries()){
+ const message={type:'text',text:'private AM'+String(i+1).padStart(2,'0')+'-0123456789ABCDEF',id:'msg'+i};
+ const e={...base,message};
+ assert.equal((await send(c,[e,e])).status,200);
+ await send(c==='buyhub'?'webuy':'buyhub',[e]);
+ await send(c,[{...e,message:{...message,id:'repost'+i}}, {...e,source:{type:'group'},message:{...message,id:'group'+i}}])
+}
+assert.equal((await report()).rows.length,12);
+assert.equal(db.prepare('select count(*) n from line103').get().n,24);
+assert(!/private|do-not-store|0123456789ABCDEF|msg0/.test(JSON.stringify(db.prepare('select * from line103').all())));
+for(const messageId of ['msg0','repost0','future'])await send('buyhub',[{...base,type:'unsend',unsend:{messageId}}]);
+await send('buyhub',[{...base,message:{type:'text',id:'future',text:'AM01-0123456789ABCDEF'}}]);
+assert.equal((await report()).rows.length,11);
+db.exec('update line103 set sent=0');await worker.scheduled({},env);
+assert.equal(db.prepare('select count(*) n from line103').get().n,0);
+console.log('LINE103 tests passed');
