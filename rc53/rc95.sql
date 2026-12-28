@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS rc95_daily (
+ day TEXT NOT NULL, site TEXT NOT NULL,
+ screen TEXT NOT NULL CHECK(screen IN ('small','large')),
+ views INTEGER NOT NULL DEFAULT 0, clicks INTEGER NOT NULL DEFAULT 0,
+ PRIMARY KEY(day,site,screen)
+) WITHOUT ROWID;
