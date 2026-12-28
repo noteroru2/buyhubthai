@@ -583,6 +583,7 @@ function line63(site,href){
   const u=new URL(href);
   if(u.protocol!=='https:'||u.username||u.password||u.port)return false;
   const p=decodeURIComponent(u.pathname).replace(/\/$/,'');
+  if(!valid('site',site))return Object.hasOwn(guides93,site)&&u.hostname==='line.me'&&['/ti/p/~@webuy','/R/ti/p/@webuy','/ti/p/@webuy'].includes(p);
   return site==='camera'?u.hostname==='lin.ee'&&['/Nh7ZANi','/jItlaqF'].includes(p)
    :u.hostname==='line.me'&&/^\/(?:R\/)?(?:ti\/p|oaMessage)\/@buyhub$/i.test(p);
  }catch{return false}
@@ -1055,7 +1056,7 @@ const consoleHtml77=String.raw`<!doctype html><html lang="th"><meta charset="utf
 <p>28 วันล่าสุด • คำค้นอันดับ 4–20 ที่แสดงอย่างน้อย 30 ครั้ง • หน้าแสดงผลตั้งแต่ 100 ครั้งและ CTR ต่ำกว่า 2%</p>
 <p>คำซ้อนคือคำที่พบในหลาย URL ของเว็บเดียวกัน แต่ละหน้ามีอย่างน้อย 10 ครั้ง และหน้ารองมีอย่างน้อย 20% ของหน้าที่แสดงมากที่สุด ต้องตรวจเจตนาก่อนสรุปว่าแข่งขันกัน</p>
 <small>ตัวอย่างสูงสุด 5,000 แถวต่อชุด แสดง 5 รายการแรกต่อกลุ่ม สูงสุด 4 หน้าต่อคำ • ร่างจัดทำจากเนื้อหาเดิม รอข้อมูลหลังเผยแพร่ครบ 28 วันก่อนปรับจริง</small>
-<style>#list90{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:12px}#list90 article{border-top:4px solid #157060;overflow-wrap:anywhere}#list90 details{padding:10px;background:#eff7f5;color:#193745;margin:12px 0}#list90 a,#list90 strong{display:block;margin-top:12px}#list90 summary{cursor:pointer}#list90 p{margin:6px 0}</style><div id="list90"></div></section><section><h2>RC94 · ติดตามบทความที่ขยายเนื้อหา 12 เว็บ</h2>
+<style>#list90{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:12px}#list90 article{border-top:4px solid #157060;overflow-wrap:anywhere}#list90 details{padding:10px;background:#eff7f5;color:#193745;margin:12px 0}#list90 a,#list90 strong{display:block;margin-top:12px}#list90 summary{cursor:pointer}#list90 p{margin:6px 0}</style><div id="list90"></div></section><section><h2>RC95 · ติดตามบทความที่ขยายเนื้อหา 12 เว็บ</h2>
 <p>สถิติทั่วไปใช้ช่วงล่าสุด ส่วนผล RC92 ให้เลือกวันที่ยืนยันเนื้อหาใหม่บนเว็บจริงตามวันใน Search Console ระบบจะข้ามวันเผยแพร่และรอข้อมูลครบ 28 วัน</p><p id="state89" role="status">เชื่อมต่อ Google เพื่อดูผลเฉพาะ URL บทความ</p>
 <small>เทียบ 28 วันล่าสุดกับ 28 วันก่อนหน้า • ข้อมูลอาจรวมช่วงก่อนเผยแพร่ การไม่มีแถวข้อมูลยังสรุปการจัดทำดัชนีไม่ได้</small>
 <style>#list89{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:10px}#list89 a{display:block;font-weight:bold}#list89 article{overflow-wrap:anywhere;margin:0;border-top:4px solid #14695d}</style><div id="list89"></div></section><section><h2>RC89 · ติดตามอันดับ 12 เว็บ</h2>
@@ -1427,11 +1428,56 @@ by('login').onclick=()=>{
 };
 </script></html>`;
 
+// Anonymous browser counters are unverified. Never combine them with rc53_click.
+async function guide95(req,env,site){
+ if(req.method!=='POST')return reply(405);
+ const origin=req.headers.get('origin');
+ if(!Object.hasOwn(guides93,site)||origin!=='https://'+fleet79[site]||
+    req.headers.has('authorization')||req.headers.has('cookie')||
+    req.headers.get('sec-gpc')==='1'||req.headers.get('dnt')==='1')return reply(403);
+ if(req.headers.get('content-type')?.split(';')[0]!=='text/plain')return reply(415);
+ if(req.headers.get('content-length')!=='10')return reply(400);
+ const body=await req.text();
+ if(!/^(view|line):(small|large)$/.test(body))return reply(400);
+ const [kind,screen]=body.split(':');
+ await env.DB.prepare(`INSERT INTO rc95_daily(day,site,screen,views,clicks) VALUES(?,?,?,?,?)
+ ON CONFLICT(day,site,screen) DO UPDATE SET views=views+excluded.views,clicks=clicks+excluded.clicks`)
+ .bind(day74(),site,screen,Number(kind==='view'),Number(kind==='line')).run();
+ const response=reply(204);
+ response.headers.set('access-control-allow-origin',origin);
+ return response;
+}
+async function leads95(req,env){
+ if(req.method!=='GET')return reply(405);
+ if(!auth(req,'READ_KEY',env))return reply(401);
+ const today=day74(),start=day74(7),prior=day74(14);
+ const {results}=await env.DB.prepare('SELECT * FROM rc95_daily WHERE day BETWEEN ? AND ?').bind(prior,today).all();
+ const rows=Object.keys(guides93).map(site=>{
+  const all=results.filter(r=>r.site===site);
+  function sum(from,to){
+   const period=all.filter(r=>r.day>=from&&r.day<to);
+   const views=period.reduce((n,r)=>n+r.views,0),clicks=period.reduce((n,r)=>n+r.clicks,0);
+   const days=new Set(period.filter(r=>r.views>0).map(r=>r.day)).size;
+   const small=period.reduce((n,r)=>n+(r.screen==='small'?r.clicks:0),0);
+   const rate=views&&clicks<=views?Math.round(10000*clicks/views)/100:null;
+   return {views,clicks,days,small,rate};
+  }
+  const previous=sum(prior,start),recent=sum(start,today),live=sum(today,today+'Z');
+  const action=!all.length?'waiting':all.some(r=>r.clicks>r.views)?'verify':
+   recent.days<7||recent.views<100?'sample':recent.clicks===0?'test':
+   previous.days===7&&previous.views>=100&&previous.clicks>=10&&recent.rate<=previous.rate*0.75?'review':'observe';
+  return {site,name:labels79[site],route:guides93[site].route,previous,recent,live,action};
+ });
+ rows.sort((a,b)=>b.recent.clicks-a.recent.clicks);
+ return reply(200,JSON.stringify({stage:env.STAGE,today,start,end:day74(1),rows}));
+}
 async function handle(req,env,html){
   const url=new URL(req.url);
   if (!['preview','production'].includes(env.STAGE)||!env.DB) return reply(503);
   if(url.pathname==='/search-console'&&req.method==='GET')return reply(200,consoleHtml77,'text/html; charset=utf-8');
   if (url.pathname==='/' && req.method==='GET') return reply(200,html,'text/html; charset=utf-8');
+  if(url.pathname.startsWith('/v1/guide95/'))return guide95(req,env,url.pathname.slice('/v1/guide95/'.length));
+  if(url.pathname==='/v1/leads95')return leads95(req,env);
   if(url.pathname==='/v1/manager93')return report93(req,env);
   if(url.pathname==='/v1/gsc')return gsc77(req,env);
   if(url.pathname==='/v1/rollout84')return check84(req,env);

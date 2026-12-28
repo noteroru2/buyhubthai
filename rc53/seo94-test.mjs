@@ -21,7 +21,7 @@ let count=0,bad=false;
 globalThis.HTMLRewriter=class{
  h={};on(k,v){this.h[k]=v;return this}
  transform(r){const d=rows.find(x=>x.host===new URL(r.headers.get('site')).host);
- const link={getAttribute:()=>d.site==='ubon'?'https://line.me.example.org/ti/p/@buyhub':'https://line.me/ti/p/@buyhub'};
+ const link={getAttribute:()=>d.site==='ubon'?'https://line.me.example.org/ti/p/@buyhub':d.site==='amphon'?'https://line.me/ti/p/~@webuy':d.site==='camera'?'https://lin.ee/jItlaqF':['korat','khonkaen','buyhubthai'].includes(d.site)?'https://line.me/ti/p/@buyhub':'https://line.me/R/ti/p/@webuy'};
  this.h['a[href]'].element(link);
  if(d.site!=='amphon')this.h['article a[href]'].element(link);
  this.h.h1.element();this.h['link[rel="canonical"]'].element({getAttribute:()=>r.headers.get('site')});

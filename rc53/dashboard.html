@@ -102,7 +102,7 @@
 .review81{border:1px solid #c8ded7;border-radius:10px;padding:12px;display:grid;grid-template-columns:1fr auto;gap:6px;background:#f6fbf9}
 .review81 strong{grid-column:1/-1}.review81 a{color:#075d54}.review81 small{color:#495b60}.review81.failed{background:#fff6ee;border-color:#ebc4a3}.review81.failed small{color:#963e13}
 </style>
-<main><header><strong>AMPHON <i>•</i> OPS <small> / RC94</small></strong><div class="flex"><a href="/search-console" style="background:white;color:#155e54;padding:8px 12px;border-radius:8px">วิเคราะห์ SEO และคำค้นซ้อน 12 เว็บ</a><button id="demo">ดูตัวอย่าง</button><button id="pick">＋ นำเข้าข้อมูล RC51</button><input hidden multiple type="file" id="file" accept=".json,.ndjson,.jsonl,.log,.txt"></div></header>
+<main><header><strong>AMPHON <i>•</i> OPS <small> / RC95</small></strong><div class="flex"><a href="/search-console" style="background:white;color:#155e54;padding:8px 12px;border-radius:8px">วิเคราะห์ SEO และคำค้นซ้อน 12 เว็บ</a><button id="demo">ดูตัวอย่าง</button><button id="pick">＋ นำเข้าข้อมูล RC51</button><input hidden multiple type="file" id="file" accept=".json,.ndjson,.jsonl,.log,.txt"></div></header>
 <article style="margin-bottom:16px"><h2>ฐานข้อมูลกลาง · 5 เว็บไซต์</h2>
 <div class="flex"><label>คีย์อ่านรายงาน (READ_KEY)<input type="password" id="key" autocomplete="off" maxlength="128" placeholder="0–9 และ a–f รวม 64 ตัว"></label>
 <label>จากวันที่<input type="date" id="from"></label><label>ถึงวันที่<input type="date" id="to"></label>
@@ -135,11 +135,12 @@
 <h2>Search Console · แนวโน้มหน้าแรก 12 เว็บ</h2>
 <p id="status85"></p><div id="rows85" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:12px"></div>
 <small>เทียบ 28 วันล่าสุดกับ 28 วันก่อนหน้า • CTR เปลี่ยนเป็นจุดเปอร์เซ็นต์ • สัญญาณสำหรับร่างแก้ไข ไม่ยืนยันสาเหตุหรืออันดับในอนาคต</small></article>
+<article id="leads95" hidden style="margin:16px 0"></article>
 <article id="manager93" hidden style="margin:16px 0"></article>
 <article id="research91" hidden style="margin:16px 0"></article>
 <article id="articles88" hidden style="border-top:4px solid #106755;margin:16px 0"></article>
 <article id="release84" hidden style="border-top:4px solid #106755;margin:16px 0">
-<div class="flex"><h2>RC94 · SEO บนเว็บจริง</h2><button id="run84">ตรวจ 12 เว็บไซต์</button></div>
+<div class="flex"><h2>RC95 · SEO บนเว็บจริง</h2><button id="run84">ตรวจ 12 เว็บไซต์</button></div>
 <p id="summary84" role="status"></p><div id="grid84" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px"></div>
 <small>ตรวจเฉพาะหน้าแรก • หากพบปัญหาให้ตรวจซ้ำก่อนย้อนกลับ • <a href="/search-console">ดูคลิกและการแสดงผลใน Search Console</a></small></article>
 <article id="weekly79" hidden style="border-top:4px solid #106755;margin:16px 0">
@@ -228,7 +229,7 @@
 <li>หรือใช้ไฟล์ JSON สรุปจาก <code>node scripts/rc51-report.mjs &lt; logs.ndjson &gt; report.json</code> ซึ่งคัด Production มาแล้ว ห้ามใช้ช่วงเวลาซ้อนกันในเว็บเดียวกันหรือรวมยอดจาก GA4 เข้ามาอีก</li>
 <li>การนำเข้าสำเร็จจะแทนชุดเดิม ไฟล์อยู่ในหน่วยความจำของเบราว์เซอร์เท่านั้น ปิดหน้าเพื่อล้างข้อมูล ใช้ไฟล์ที่ตัดข้อมูลส่วนตัวออกแล้ว ขนาดรวมไม่เกิน 25 MB</li>
 <li>ตัวเลขเป็นจำนวนครั้งที่คลิก อาจขาดช่วงตามอายุ Logs การตั้งค่าความเป็นส่วนตัวและการส่งข้อมูล หน้าไม่มีคลิกจะไม่ปรากฏ การคำนวณอัตราคลิกต้องมีจำนวนการแสดงปุ่มด้วย หมวดสินค้าอิงชื่อหน้า คำแนะนำใช้กฎจากยอดที่เลือก</li></ol></details>
-<footer><small>AMPHON TRADING · RC94 &nbsp; / &nbsp; อ่านข้อมูลจากเซิร์ฟเวอร์เดียวกัน • รีเฟรชทุก 5 นาที</small></footer></main>
+<footer><small>AMPHON TRADING · RC95 &nbsp; / &nbsp; อ่านข้อมูลจากเซิร์ฟเวอร์เดียวกัน • รีเฟรชทุก 5 นาที</small></footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), sites={buyhubthai:'BuyHubThai',camera:'รับซื้อกล้องมือสอง',khonkaen:'ขอนแก่น',ubon:'อุบล',korat:'โคราช'},products={general:'ทั่วไป',tablet:'แท็บเล็ต',notebook:'โน้ตบุ๊ก',phone:'มือถือ',camera:'กล้อง',game:'เกม',gpu:'การ์ดจอ',display:'จอภาพ',printer:'เครื่องพิมพ์',audio:'เครื่องเสียง',computer:'คอมพิวเตอร์',watch:'นาฬิกา',drone:'โดรน'},buttons={header:'เมนูบน',hero:'ส่วนเปิดหน้า',sticky:'แถบติดหน้าจอ',floating:'ปุ่มลอย',sidebar:'ด้านข้าง',content:'ในเนื้อหา',bottom:'ท้ายเนื้อหา',footer:'ส่วนท้ายเว็บ'};
@@ -926,7 +927,7 @@ $('save75').onclick=()=>{
  const out={source:brief73.source,checked:brief73.checked,scope:'homepage',tasks:plan75,ai:ai?{day:dayAI,report:ai}:null};
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));
- a.download='AMPHON-RC94-'+brief73.source+'-'+brief73.checked.slice(0,10)+'.json';
+ a.download='AMPHON-RC95-'+brief73.source+'-'+brief73.checked.slice(0,10)+'.json';
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 };
 
@@ -1046,6 +1047,33 @@ async function load88(ticket){
   }
  }catch{if(ticket===seq79)root.textContent='โหลดร่างบทความไม่ได้ กรุณารีเฟรช'}
 }
+async function load95(ticket){
+ const root=$('leads95');
+ root.hidden=false;root.textContent='กำลังโหลดสถิติบทความ…';
+ try{
+  const r=await fetch('/v1/leads95',{headers:{authorization:'Bearer '+secret},cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)});
+  if(!r.ok)throw Error();
+  const data=await r.json();if(ticket!==seq79)return;
+  root.replaceChildren();
+  add(root,'h2','RC95 · จากบทความถึงปุ่ม LINE');
+  const active=data.rows.filter(x=>x.recent.views||x.live.views).length;
+  add(root,'p',(data.stage==='preview'?'Preview • ':'')+data.start+' ถึง '+data.end+' • พบการเปิดหน้าช่วงนี้หรือวันนี้ '+active+'/12 เว็บ');
+  add(root,'small','เรียงตามคลิก 7 วันเต็ม • นับคลิกแรกต่อการเปิดหน้า • ข้อมูลจากเบราว์เซอร์อาจไม่ครบหรือมีบอต ไม่ยืนยันการทักหรือการขาย');
+  const labels={waiting:'ยังไม่พบข้อมูล 15 วัน',verify:'ตรวจคลิกที่มากกว่ายอดเปิดหน้า',sample:'รอครบ 7 วันที่มีข้อมูลและ 100 ครั้งเปิดหน้า',test:'ทดสอบปุ่ม LINE และข้อความเชิญชวน',review:'ตรวจอัตราคลิกที่ลดลงอย่างน้อย 25%',observe:'ติดตามผล'};
+  const grid=add(root,'div','');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:12px;margin:14px 0';
+  for(const x of data.rows){
+   const card=add(grid,'article','');
+   add(card,'strong',x.name);
+   add(card,'p',labels[x.action]);
+   if(x.action==='waiting')continue;
+   const describe=p=>p.views||p.clicks?p.clicks+' คลิก / '+p.views+' เปิดหน้า'+(p.rate===null?'':' ('+p.rate+'%)'):'ไม่มีข้อมูล';
+   add(card,'p','7 วันล่าสุด • '+describe(x.recent));
+   add(card,'p','7 วันก่อนหน้า • '+describe(x.previous));
+   if(x.recent.clicks)add(card,'p','คลิกจอเล็ก '+x.recent.small+' • จอใหญ่ '+(x.recent.clicks-x.recent.small));
+   add(card,'small','วันนี้ • '+describe(x.live));
+  }
+ }catch{if(ticket===seq79)root.textContent='อ่านสถิติ RC95 ไม่สำเร็จ'}
+}
 async function load93(ticket){
  const root=$('manager93');
  root.hidden=false;root.textContent='กำลังโหลดแผน SEO…';
@@ -1054,7 +1082,7 @@ async function load93(ticket){
   if(!r.ok)throw Error();
   const data=await r.json();if(ticket!==seq79)return;
   root.replaceChildren();
-  add(root,'h2','RC94 · แผน SEO จาก OpenAI');
+  add(root,'h2','RC95 · แผน SEO จาก OpenAI');
   if(!data.rows.length){add(root,'p',data.state==='pending'?'กำลังรอผล AI':'รอการวิเคราะห์รอบแรก');return}
   const gates={browser:'ตรวจเว็บจริง','homepage-review':'ทบทวนหน้าแรก','rank-review':'ตรวจอันดับ',hold:'ติดตามผล'};
   const labels={pending:'ยังไม่พบส่วนขยาย',live:'พบเนื้อหาใหม่',seo:'ตรวจ SEO',unavailable:'เปิดหน้าไม่ได้'};
@@ -1077,7 +1105,7 @@ async function load93(ticket){
     const tasks={verify:'ตรวจการเผยแพร่ก่อนแก้ไข',contact:'ตรวจปลายทาง LINE ด้วยตนเอง',place:'ตรวจตำแหน่งปุ่มหลังตาราง',measure:'ทดสอบการเก็บคลิก',review:'ตรวจสาเหตุที่คลิกลดลง',monitor:'ติดตามต่อ'};
     add(card,'h3','บทความ · '+tasks[plan.action]);
     add(card,'small',plan.route);
-    add(card,'p',plan.clicks?'คลิก LINE 7 วันก่อนหน้า → 7 วันล่าสุดก่อนวันรายงาน • '+plan.clicks.join(' → '):plan.connected?'ไม่มีสถิติคลิกในรอบนี้':'ยังไม่ได้เชื่อมสถิติคลิก LINE');
+    add(card,'p',plan.clicks?'ระบบเดิม • คลิก LINE 7 วันก่อนหน้า → 7 วันล่าสุดก่อนวันรายงาน • '+plan.clicks.join(' → '):plan.connected?'ไม่มีสถิติคลิกในรอบนี้':'ไม่มีข้อมูลระบบเดิม • ดูสถิติ RC95 แยกด้านบน');
     if(!data.stale&&plan.draft){
      add(card,'p','ร่างหลังตาราง • '+plan.draft);
      if(plan.cta)add(card,'strong','ร่างปุ่ม • '+plan.cta);
@@ -1096,7 +1124,7 @@ async function load91(ticket){
   if(!r.ok)throw Error();
   const {day,rows}=await r.json();if(ticket!==seq79)return;
   root.replaceChildren();
-  add(root,'h2','RC94 · วิเคราะห์คู่แข่งและช่องว่างเนื้อหา');
+  add(root,'h2','RC95 · วิเคราะห์คู่แข่งและช่องว่างเนื้อหา');
   if(!rows.length){add(root,'p','ยังไม่มีรายงาน');return}
   add(root,'p',day+' • '+rows.length+' เว็บไซต์ • เทียบหน้าตัวอย่าง ไม่ยืนยันอันดับหรือยอดเข้าชมของคู่แข่ง');
   const select=add(root,'select','');select.setAttribute('aria-label','กรองเว็บไซต์');
@@ -1118,6 +1146,7 @@ async function load91(ticket){
  }catch{if(ticket===seq79)root.textContent='อ่านรายงานคู่แข่งไม่ได้'}
 }
 function clear79(){
+ $('leads95').hidden=true;$('leads95').replaceChildren();
  $('manager93').hidden=true;$('manager93').replaceChildren();
  $('research91').hidden=true;$('research91').replaceChildren();
  if($('articles88')){$('articles88').hidden=true;$('articles88').replaceChildren()}
@@ -1172,7 +1201,7 @@ function arm84(ticket){
 }
 async function load79(){
  clear79();if(!['production','preview'].includes(stage)||!active||demo||stale||!secret)return;
- const ticket=seq79;
+ const ticket=seq79;void load95(ticket);
  $('weekly79').hidden=false;$('status79').textContent='กำลังอ่านร่างล่าสุด…';
  try{
   const r=await fetch('/v1/seo79',{headers:{authorization:'Bearer '+secret},cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)});
@@ -1285,7 +1314,7 @@ $('save79').onclick=()=>{
  if(!weeklyData79)return;
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([JSON.stringify(weeklyData79,null,2)],{type:'application/json'}));
- a.download='AMPHON-RC94-'+weeklyData79.day+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+ a.download='AMPHON-RC95-'+weeklyData79.day+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 };
 
 function clear74(){checked83=0;latest83=null;clear79();clear77();
