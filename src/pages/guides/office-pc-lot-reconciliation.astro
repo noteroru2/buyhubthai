@@ -22,6 +22,17 @@ nav,article,footer{max-width:780px;margin:auto;padding:24px clamp(18px,5vw,48px)
 a{color:#00635d;text-underline-offset:4px}nav a{font-weight:700}article{background:white;border-top:5px solid #08736c;border-radius:8px}
 h1,h2{line-height:1.45;text-wrap:balance}h1{font-size:clamp(28px,5vw,40px);margin:12px 0 24px}h2{font-size:1.25em;margin:1.7em 0 .35em;color:#105751}
 p{margin:.6em 0 1em}small{color:#536370}article p:first-of-type{padding-bottom:20px;border-bottom:1px solid #dae6e3}
+
+.guide-check{margin-block:2rem;overflow-wrap:anywhere}
+.guide-check table{width:100%;border-collapse:collapse;font:inherit;font-size:.94em;table-layout:fixed}
+.guide-check th,.guide-check td{text-align:left;padding:clamp(6px,1.7vw,14px);border:1px solid #bacdca;vertical-align:top}
+.guide-check th:first-child{width:33%}
+.guide-check thead th{background:#134940;color:white}
+.guide-check tbody th{background:#edf6f2;color:#143c35}
+.guide-check h3{margin:1.3em 0 .4em;font-size:1.08em}
+.guide-check ul{list-style:disc;padding-inline-start:1.4em}
+.guide-check details{margin:1em 0;background:#f0f6f5;padding:14px;border-radius:10px;color:#123633}
+.guide-check summary{cursor:pointer;font-weight:650}
 </style>
 </head>
 <body>
@@ -39,6 +50,19 @@ p{margin:.6em 0 1em}small{color:#536370}article p:first-of-type{padding-bottom:2
 <p>คำว่า “ยังไม่ได้ตรวจ” ควรแยกจาก “ถอดแล้ว” ให้ชัด หากมีจอแยกให้ตั้งรหัสจออีกชุด เช่น MON-01 เพื่อไม่ให้นับซ้ำ</p>
 <h2>ตรวจยอดก่อนส่ง</h2>
 <p>นับจำนวนรหัสไม่ซ้ำ เทียบกับเครื่องจริงและจำนวนชุดรูป แล้วให้ผู้รับผิดชอบยืนยันสถานะการนำข้อมูลออกก่อนส่งมอบ ดู <a href="/บทความ/ขาย-อุปกรณ์สำนักงาน-it-ต้องเตรียมรายการยังไง">คู่มือเตรียมรายการอุปกรณ์สำนักงาน</a> และ <a href="/รับซื้อคอมบริษัท">การประเมินคอมบริษัทเป็นล็อต</a> เพื่อจัดข้อมูลให้ครบตามประเภทสินค้า</p>
+<section class="guide-check" aria-labelledby="guide-check-title">
+<h2 id="guide-check-title">เพิ่มช่องตรวจรับก่อนส่งมอบคอมบริษัท</h2>
+<table><thead><tr><th scope="col">รายการ</th><th scope="col">รายละเอียดที่ควรบันทึก</th></tr></thead>
+<tbody>
+<tr><th scope="row">PC07 — รอตรวจ</th><td>ผู้ดูแลข้อมูลยังไม่ยืนยันการสำรอง แยกเครื่องออกจากกลุ่มที่พร้อมขนย้าย</td></tr>
+<tr><th scope="row">PC08 — พร้อมส่ง</th><td>ฝ่ายไอทียืนยันว่าจัดการข้อมูลตามนโยบายแล้ว ให้บันทึกผู้ตรวจและวันยืนยันในทะเบียนภายใน</td></tr>
+<tr><th scope="row">PC09 — ส่งบางส่วน</th><td>องค์กรเก็บไดรฟ์ไว้ ระบุว่าไม่รวมไดรฟ์ทั้งในตารางและใบส่งมอบ</td></tr>
+</tbody></table>
+<h3>เช็กก่อนส่งข้อมูล</h3>
+<ul><li>จับคู่รหัสบนรูปกับรหัสในใบส่งของ</li><li>ส่งออกเฉพาะคอลัมน์ที่ผู้รับต้องใช้</li></ul>
+<details><summary>จำเป็นต้องส่งชื่อผู้ตรวจให้ผู้ประเมินหรือไม่</summary><p>เก็บชื่อผู้ตรวจไว้ในทะเบียนภายในได้ ในชุดข้อมูลขอประเมินใช้รหัสเครื่อง รายการที่รวมขาย และสถานะพร้อมส่งตามนโยบายบริษัท</p></details>
+<p>อ่านต่อ • <a href="/ขั้นตอนการขาย">ขั้นตอนการขายกับ BuyHub</a></p>
+</section>
 </div>
 </article></main>
 <footer><a href="/">← กลับหน้าแรก buyhubthai.com</a></footer>
