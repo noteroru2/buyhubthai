@@ -1,6 +1,8 @@
 // RC103. Receive only signed direct LINE messages. No outbound messages.
 const sites=["korat","khonkaen","ubon","camera","buyhubthai","amphon","trading","webuy","winner","notebook","iphone","werab"];
 const channels=["buyhub","buyhub","buyhub","camera","buyhub","webuy","webuy","webuy","webuy","webuy","webuy","webuy"];
+// LINE @481hcgsb and @webuy are the basic and premium IDs of the same channel.
+const owner=c=>c==='camera'?'webuy':c;
 const enc=new TextEncoder(),ttl=90*86400000;
 const digest=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(s))),v=>v.toString(16).padStart(2,'0')).join('');
 const headers={'cache-control':'no-store','x-content-type-options':'nosniff','content-type':'application/json'};
@@ -17,7 +19,7 @@ async function read(req,env){
  if(!auth.ok||(await auth.json()).stage!=='production')return reply(403);
  const r=await env.DB.prepare('SELECT ref,site,MIN(sent) AS sent FROM line103 WHERE ref IS NOT NULL AND sent>=? GROUP BY ref,site ORDER BY sent DESC LIMIT 5001').bind(Date.now()-ttl).all();
  if(r.results.length>5000)return reply(413);
- return reply(200,{rows:r.results,days:90,configured:[...new Set(channels)].filter(c=>!!env['LINE_'+c.toUpperCase()])})
+ return reply(200,{rows:r.results,days:90,configured:[...new Set(channels)].filter(c=>!!env['LINE_'+owner(c).toUpperCase()])})
 }
 async function receive(req,env,channel){
  const secret=env['LINE_'+channel.toUpperCase()];
@@ -31,6 +33,7 @@ async function receive(req,env,channel){
  try{data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw))}catch{return reply(400)}
  if(!Array.isArray(data?.events)||data.events.length>100)return reply(400);
  const now=Date.now(),ops=[];
+ if(!data.events.length)await env.DB.prepare('INSERT INTO line103_check(channel,checked) VALUES(?,?) ON CONFLICT(channel) DO UPDATE SET checked=excluded.checked').bind(channel,now).run();
  for(const e of data.events){
   if(e?.source?.type!=='user'||!Number.isSafeInteger(e.timestamp)||e.timestamp<now-ttl||e.timestamp>now+300000)continue;
   if(e.type==='unsend'&&typeof e.unsend?.messageId==='string'){
@@ -43,7 +46,7 @@ async function receive(req,env,channel){
   const refs=[...new Set(m.text.toUpperCase().match(/\bAM(?:0[1-9]|1[0-2])-[0-9A-F]{16}\b/g)||[])];
   if(refs.length!==1)continue;
   const idx=Number(refs[0].slice(2,4))-1;
-  if(channels[idx]!==channel)continue;
+  if(owner(channels[idx])!==channel)continue;
   const key=await digest(channel+'/'+m.id),ref=await digest('rc103/'+refs[0]);
   ops.push(env.DB.prepare('INSERT OR IGNORE INTO line103(message,ref,site,sent) VALUES(?,?,?,?)').bind(key,ref,sites[idx],e.timestamp))
  }
@@ -58,7 +61,7 @@ export default {
    if(req.method==='GET'&&u.pathname==='/report')return await read(req,env);
    const m=/^\/line\/(buyhub|webuy|camera)$/.exec(u.pathname);
    if(!m||req.method!=='POST')return reply(404);
-   return await receive(req,env,m[1])
+   return await receive(req,env,owner(m[1]))
   }catch{return reply(503)}
  },
  async scheduled(event,env){await env.DB.prepare('DELETE FROM line103 WHERE sent<?').bind(Date.now()-ttl).run()}
