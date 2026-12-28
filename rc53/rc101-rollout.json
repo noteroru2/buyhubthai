@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-28",
+  "releases": [
+    {
+      "site": "korat",
+      "pr": "https://github.com/noteroru2/buyitkkorat/pull/19",
+      "previous": "847cf17d6dc59fb3d5b6c65cf3d0f572b18272a6",
+      "preview": "41a35e253293a41afff1755304217fc6584e4382",
+      "merge": "d920d400e721b523909fdc00b80139388762da02",
+      "production": "https://vercel.com/amphons-projects-bb1ec3bf/buyitkorat/3AgKJQPoJgJ4uNQtQasfMssBqy5M",
+      "guide": "https://xn--42cmb2cn7ce1fa0bs7aw2n0a2f.com/guides/korat-verify-before-shipping"
+    },
+    {
+      "site": "khonkaen",
+      "pr": "https://github.com/noteroru2/buyitkhonkan/pull/20",
+      "previous": "b2cb5b7e286fe072ff250b9e2b374da95b9c3f94",
+      "preview": "2e9c46a60631d99245b9be72d4e45d16441a77c9",
+      "merge": "3c335e5ff409ce3cd36905883b24373e3b093ff6",
+      "production": "https://vercel.com/amphons-projects-bb1ec3bf/buyitkhonkan/B7zoMP6ifQQqiQ5AvRyW6Q3V9YSx",
+      "guide": "https://xn--12cb0a0clbb5eueac5b7cya1nrb2eh.com/guides/khonkaen-phone-meeting-point/"
+    },
+    {
+      "site": "ubon",
+      "pr": "https://github.com/noteroru2/rubsueubon/pull/23",
+      "previous": "1569be653e8e4e41bac3e75f9b4f2fe616eacde9",
+      "preview": "f3e7e69e3de6079dce7a8d0b8899abab746de485",
+      "merge": "1a2c88d243ddb46be32dd79bf20ccad49e3508a9",
+      "production": "https://vercel.com/amphons-projects-bb1ec3bf/rubsueubon/7GrUCqRYQe6XUMQ83GsTr5omzEUk",
+      "guide": "https://xn--c3c3ab7an0ca2a0dm8p.com/guides/android-dark-screen-evidence/"
+    },
+    {
+      "site": "camera",
+      "pr": "https://github.com/noteroru2/rubsuekongmuesong/pull/24",
+      "previous": "e0cce213a656107236b4964dcd6ab05a8d473b36",
+      "preview": "d6e798841f240a657a8942fe2dfd0d5496e31663",
+      "merge": "12eafb38143a0e0cee786ff2c934e56f607ce489",
+      "production": "https://vercel.com/amphons-projects-bb1ec3bf/rubsuekongmuesong/3EjzpLSo7nRt3SQFwa2tHkiiAR5R",
+      "guide": "https://xn--12cman8e0bjt1czaccb9b1fg31ad.com/guides/bridge-camera-zoom-test/"
+    },
+    {
+      "site": "buyhubthai",
+      "pr": "https://github.com/noteroru2/buyhubthai/pull/58",
+      "previous": "6a566bbfc7214f743fcea8c6b71fd1bd97822a12",
+      "preview": "a0a17668227a8a1f97dfb09e58bedc787f6cefac",
+      "merge": "978f298d59dd21aeedd27af1436a423062e56987",
+      "production": "https://vercel.com/amphons-projects-bb1ec3bf/buyhubthai/CrvnoghbDTs3KAmzBk2L9ojRRcJT",
+      "guide": "https://buyhubthai.com/guides/office-pc-lot-reconciliation"
+    }
+  ]
+}
