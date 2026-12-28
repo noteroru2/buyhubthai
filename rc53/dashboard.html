@@ -102,7 +102,7 @@
 .review81{border:1px solid #c8ded7;border-radius:10px;padding:12px;display:grid;grid-template-columns:1fr auto;gap:6px;background:#f6fbf9}
 .review81 strong{grid-column:1/-1}.review81 a{color:#075d54}.review81 small{color:#495b60}.review81.failed{background:#fff6ee;border-color:#ebc4a3}.review81.failed small{color:#963e13}
 </style>
-<main><header><strong>AMPHON <i>•</i> OPS <small> / RC93.1</small></strong><div class="flex"><a href="/search-console" style="background:white;color:#155e54;padding:8px 12px;border-radius:8px">วิเคราะห์ SEO และคำค้นซ้อน 12 เว็บ</a><button id="demo">ดูตัวอย่าง</button><button id="pick">＋ นำเข้าข้อมูล RC51</button><input hidden multiple type="file" id="file" accept=".json,.ndjson,.jsonl,.log,.txt"></div></header>
+<main><header><strong>AMPHON <i>•</i> OPS <small> / RC94</small></strong><div class="flex"><a href="/search-console" style="background:white;color:#155e54;padding:8px 12px;border-radius:8px">วิเคราะห์ SEO และคำค้นซ้อน 12 เว็บ</a><button id="demo">ดูตัวอย่าง</button><button id="pick">＋ นำเข้าข้อมูล RC51</button><input hidden multiple type="file" id="file" accept=".json,.ndjson,.jsonl,.log,.txt"></div></header>
 <article style="margin-bottom:16px"><h2>ฐานข้อมูลกลาง · 5 เว็บไซต์</h2>
 <div class="flex"><label>คีย์อ่านรายงาน (READ_KEY)<input type="password" id="key" autocomplete="off" maxlength="128" placeholder="0–9 และ a–f รวม 64 ตัว"></label>
 <label>จากวันที่<input type="date" id="from"></label><label>ถึงวันที่<input type="date" id="to"></label>
@@ -139,7 +139,7 @@
 <article id="research91" hidden style="margin:16px 0"></article>
 <article id="articles88" hidden style="border-top:4px solid #106755;margin:16px 0"></article>
 <article id="release84" hidden style="border-top:4px solid #106755;margin:16px 0">
-<div class="flex"><h2>RC93.1 · SEO บนเว็บจริง</h2><button id="run84">ตรวจ 12 เว็บไซต์</button></div>
+<div class="flex"><h2>RC94 · SEO บนเว็บจริง</h2><button id="run84">ตรวจ 12 เว็บไซต์</button></div>
 <p id="summary84" role="status"></p><div id="grid84" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px"></div>
 <small>ตรวจเฉพาะหน้าแรก • หากพบปัญหาให้ตรวจซ้ำก่อนย้อนกลับ • <a href="/search-console">ดูคลิกและการแสดงผลใน Search Console</a></small></article>
 <article id="weekly79" hidden style="border-top:4px solid #106755;margin:16px 0">
@@ -228,7 +228,7 @@
 <li>หรือใช้ไฟล์ JSON สรุปจาก <code>node scripts/rc51-report.mjs &lt; logs.ndjson &gt; report.json</code> ซึ่งคัด Production มาแล้ว ห้ามใช้ช่วงเวลาซ้อนกันในเว็บเดียวกันหรือรวมยอดจาก GA4 เข้ามาอีก</li>
 <li>การนำเข้าสำเร็จจะแทนชุดเดิม ไฟล์อยู่ในหน่วยความจำของเบราว์เซอร์เท่านั้น ปิดหน้าเพื่อล้างข้อมูล ใช้ไฟล์ที่ตัดข้อมูลส่วนตัวออกแล้ว ขนาดรวมไม่เกิน 25 MB</li>
 <li>ตัวเลขเป็นจำนวนครั้งที่คลิก อาจขาดช่วงตามอายุ Logs การตั้งค่าความเป็นส่วนตัวและการส่งข้อมูล หน้าไม่มีคลิกจะไม่ปรากฏ การคำนวณอัตราคลิกต้องมีจำนวนการแสดงปุ่มด้วย หมวดสินค้าอิงชื่อหน้า คำแนะนำใช้กฎจากยอดที่เลือก</li></ol></details>
-<footer><small>AMPHON TRADING · RC93.1 &nbsp; / &nbsp; อ่านข้อมูลจากเซิร์ฟเวอร์เดียวกัน • รีเฟรชทุก 5 นาที</small></footer></main>
+<footer><small>AMPHON TRADING · RC94 &nbsp; / &nbsp; อ่านข้อมูลจากเซิร์ฟเวอร์เดียวกัน • รีเฟรชทุก 5 นาที</small></footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), sites={buyhubthai:'BuyHubThai',camera:'รับซื้อกล้องมือสอง',khonkaen:'ขอนแก่น',ubon:'อุบล',korat:'โคราช'},products={general:'ทั่วไป',tablet:'แท็บเล็ต',notebook:'โน้ตบุ๊ก',phone:'มือถือ',camera:'กล้อง',game:'เกม',gpu:'การ์ดจอ',display:'จอภาพ',printer:'เครื่องพิมพ์',audio:'เครื่องเสียง',computer:'คอมพิวเตอร์',watch:'นาฬิกา',drone:'โดรน'},buttons={header:'เมนูบน',hero:'ส่วนเปิดหน้า',sticky:'แถบติดหน้าจอ',floating:'ปุ่มลอย',sidebar:'ด้านข้าง',content:'ในเนื้อหา',bottom:'ท้ายเนื้อหา',footer:'ส่วนท้ายเว็บ'};
@@ -926,7 +926,7 @@ $('save75').onclick=()=>{
  const out={source:brief73.source,checked:brief73.checked,scope:'homepage',tasks:plan75,ai:ai?{day:dayAI,report:ai}:null};
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));
- a.download='AMPHON-RC93.1-'+brief73.source+'-'+brief73.checked.slice(0,10)+'.json';
+ a.download='AMPHON-RC94-'+brief73.source+'-'+brief73.checked.slice(0,10)+'.json';
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 };
 
@@ -1054,13 +1054,13 @@ async function load93(ticket){
   if(!r.ok)throw Error();
   const data=await r.json();if(ticket!==seq79)return;
   root.replaceChildren();
-  add(root,'h2','RC93.1 · แผน SEO จาก OpenAI');
+  add(root,'h2','RC94 · แผน SEO จาก OpenAI');
   if(!data.rows.length){add(root,'p',data.state==='pending'?'กำลังรอผล AI':'รอการวิเคราะห์รอบแรก');return}
   const gates={browser:'ตรวจเว็บจริง','homepage-review':'ทบทวนหน้าแรก','rank-review':'ตรวจอันดับ',hold:'ติดตามผล'};
   const labels={pending:'ยังไม่พบส่วนขยาย',live:'พบเนื้อหาใหม่',seo:'ตรวจ SEO',unavailable:'เปิดหน้าไม่ได้'};
   const reasons={waiting:'รอ 28 วัน',stale:'ข้อมูลเก่า',pending:'ยังไม่ทราบวันเผยแพร่',low:'ข้อมูลน้อย',missing:'ไม่มีข้อมูล',monitor:'ติดตามต่อ',draft:'ตรวจ CTR',rank:'ตรวจอันดับ'};
   add(root,'p',data.day+' • พบเนื้อหาใหม่ '+data.rows.filter(x=>x.article==='live').length+'/12 • สำรอง '+data.reserve/100+' บาทในงบรวม 500 บาทต่อเดือน');
-  add(root,'small','GSC หน้าแรกถึง '+(data.end||'ยังไม่ทราบ')+' • ข้อมูลคู่แข่ง '+(data.research||'ยังไม่มี')+' • ข้อเสนอ AI ต้องตรวจทานก่อนเผยแพร่');
+  add(root,'small','GSC หน้าแรกถึง '+(data.end||'ยังไม่ทราบ')+' • ข้อมูลคู่แข่ง '+(data.research||'ยังไม่มี')+' • ร่างข้อความต้องตรวจทานก่อนเผยแพร่ • คลิกที่บันทึกได้เฉพาะบทความ ไม่ใช่ยอดขายหรืออัตรา Conversion');
   if(data.stale||data.state!=='done')add(root,'p',data.stale?'รายงานเก่า โปรดตรวจข้อมูลใหม่':data.error||'ผล AI ไม่ครบ');
   const select=add(root,'select','');select.setAttribute('aria-label','เลือกประเภทงาน SEO');
   add(select,'option','ทุกเว็บไซต์').value='';
@@ -1072,6 +1072,17 @@ async function load93(ticket){
    add(card,'p','บทความ • '+labels[x.article]+' / หน้าแรก • '+reasons[x.state]);
    add(card,'p',x.reason||'ยังไม่มีผล AI ที่ตรวจสอบได้');
    if(x.next)add(card,'small',x.next);
+   const plan=x.optimization;
+   if(plan){
+    const tasks={verify:'ตรวจการเผยแพร่ก่อนแก้ไข',contact:'ตรวจปลายทาง LINE ด้วยตนเอง',place:'ตรวจตำแหน่งปุ่มหลังตาราง',measure:'ทดสอบการเก็บคลิก',review:'ตรวจสาเหตุที่คลิกลดลง',monitor:'ติดตามต่อ'};
+    add(card,'h3','บทความ · '+tasks[plan.action]);
+    add(card,'small',plan.route);
+    add(card,'p',plan.clicks?'คลิก LINE 7 วันก่อนหน้า → 7 วันล่าสุดก่อนวันรายงาน • '+plan.clicks.join(' → '):plan.connected?'ไม่มีสถิติคลิกในรอบนี้':'ยังไม่ได้เชื่อมสถิติคลิก LINE');
+    if(!data.stale&&plan.draft){
+     add(card,'p','ร่างหลังตาราง • '+plan.draft);
+     if(plan.cta)add(card,'strong','ร่างปุ่ม • '+plan.cta);
+    }
+   }
    return card;
   });
   select.onchange=()=>cards.forEach((card,i)=>card.hidden=!!select.value&&data.rows[i].gate!==select.value);
@@ -1085,7 +1096,7 @@ async function load91(ticket){
   if(!r.ok)throw Error();
   const {day,rows}=await r.json();if(ticket!==seq79)return;
   root.replaceChildren();
-  add(root,'h2','RC93.1 · วิเคราะห์คู่แข่งและช่องว่างเนื้อหา');
+  add(root,'h2','RC94 · วิเคราะห์คู่แข่งและช่องว่างเนื้อหา');
   if(!rows.length){add(root,'p','ยังไม่มีรายงาน');return}
   add(root,'p',day+' • '+rows.length+' เว็บไซต์ • เทียบหน้าตัวอย่าง ไม่ยืนยันอันดับหรือยอดเข้าชมของคู่แข่ง');
   const select=add(root,'select','');select.setAttribute('aria-label','กรองเว็บไซต์');
@@ -1274,7 +1285,7 @@ $('save79').onclick=()=>{
  if(!weeklyData79)return;
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([JSON.stringify(weeklyData79,null,2)],{type:'application/json'}));
- a.download='AMPHON-RC93.1-'+weeklyData79.day+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+ a.download='AMPHON-RC94-'+weeklyData79.day+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 };
 
 function clear74(){checked83=0;latest83=null;clear79();clear77();
