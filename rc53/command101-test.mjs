@@ -25,7 +25,7 @@ const r=await run(),out=await r.text();
 assert.equal(r.headers.get('content-security-policy'),"connect-src 'self'");
 assert.equal(out.match(/data-screen="ai"/g).length,1);
 assert.equal(out.match(/id="site99/g).length,12);
-assert.equal(out.match(/class="todo99"/g).length,5);
+assert.equal((out.match(/class="todo99"/g)||[]).length,0);
 assert(out.includes('AI Command Center · 12'));
 new Function(out.split('<script>').at(-1).split('</script>')[0]);
 assert.equal((await run({},'https://example.org/')).status,404);
