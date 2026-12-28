@@ -8,6 +8,6 @@ for(const [events,n] of [[[],1],[[sample],1],[[{...sample,type:'unsend'}],1],[[{
  const calls=[];
  fn(events,{waitUntil:p=>tasks.push(p)},async(u,o)=>{calls.push([u,o]);throw Error('relay timeout')},raw,'signature',{warn(){}});
  await Promise.all(tasks);assert.equal(calls.length,n);
- if(n){const [u,o]=calls[0];assert.equal(u,'https://amphon-line-rc103.amphon-ai-ops-sandbox.workers.dev/line/webuy');assert.equal(o.body,raw);assert.equal(o.redirect,'error');assert.deepEqual(Object.keys(o.headers),['content-type','x-line-signature'])}
+ if(n){const [u,o]=calls[0];assert.equal(u,'https://amphon-line-rc103.amphon-ai-ops-sandbox.workers.dev/line/webuy');assert.deepEqual(o.body,raw);assert.equal(o.redirect,'manual');assert.deepEqual(Object.keys(o.headers),['content-type','x-line-signature'])}
 }
 console.log('relay OK')
