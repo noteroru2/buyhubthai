@@ -1056,7 +1056,7 @@ const consoleHtml77=String.raw`<!doctype html><html lang="th"><meta charset="utf
 <p>28 วันล่าสุด • คำค้นอันดับ 4–20 ที่แสดงอย่างน้อย 30 ครั้ง • หน้าแสดงผลตั้งแต่ 100 ครั้งและ CTR ต่ำกว่า 2%</p>
 <p>คำซ้อนคือคำที่พบในหลาย URL ของเว็บเดียวกัน แต่ละหน้ามีอย่างน้อย 10 ครั้ง และหน้ารองมีอย่างน้อย 20% ของหน้าที่แสดงมากที่สุด ต้องตรวจเจตนาก่อนสรุปว่าแข่งขันกัน</p>
 <small>ตัวอย่างสูงสุด 5,000 แถวต่อชุด แสดง 5 รายการแรกต่อกลุ่ม สูงสุด 4 หน้าต่อคำ • ร่างจัดทำจากเนื้อหาเดิม รอข้อมูลหลังเผยแพร่ครบ 28 วันก่อนปรับจริง</small>
-<style>#list90{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:12px}#list90 article{border-top:4px solid #157060;overflow-wrap:anywhere}#list90 details{padding:10px;background:#eff7f5;color:#193745;margin:12px 0}#list90 a,#list90 strong{display:block;margin-top:12px}#list90 summary{cursor:pointer}#list90 p{margin:6px 0}</style><div id="list90"></div></section><section><h2>RC95 · ติดตามบทความที่ขยายเนื้อหา 12 เว็บ</h2>
+<style>#list90{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:12px}#list90 article{border-top:4px solid #157060;overflow-wrap:anywhere}#list90 details{padding:10px;background:#eff7f5;color:#193745;margin:12px 0}#list90 a,#list90 strong{display:block;margin-top:12px}#list90 summary{cursor:pointer}#list90 p{margin:6px 0}</style><div id="list90"></div></section><section><h2>RC96 · ติดตามบทความที่ขยายเนื้อหา 12 เว็บ</h2>
 <p>สถิติทั่วไปใช้ช่วงล่าสุด ส่วนผล RC92 ให้เลือกวันที่ยืนยันเนื้อหาใหม่บนเว็บจริงตามวันใน Search Console ระบบจะข้ามวันเผยแพร่และรอข้อมูลครบ 28 วัน</p><p id="state89" role="status">เชื่อมต่อ Google เพื่อดูผลเฉพาะ URL บทความ</p>
 <small>เทียบ 28 วันล่าสุดกับ 28 วันก่อนหน้า • ข้อมูลอาจรวมช่วงก่อนเผยแพร่ การไม่มีแถวข้อมูลยังสรุปการจัดทำดัชนีไม่ได้</small>
 <style>#list89{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:10px}#list89 a{display:block;font-weight:bold}#list89 article{overflow-wrap:anywhere;margin:0;border-top:4px solid #14695d}</style><div id="list89"></div></section><section><h2>RC89 · ติดตามอันดับ 12 เว็บ</h2>
@@ -1232,7 +1232,7 @@ function compare92(card,site,end,valid,fetchPage){
  };
 }
 async function track89(primary,get,valid,end){
- const jobs=properties82(primary),periods=windows82(end,'');
+ const jobs=properties82(primary),periods=windows82(end,''),metrics96=[];
  let read=0,visible=0;
  const status=by('state89');
  status.textContent='กำลังอ่านข้อมูลบทความ…';
@@ -1257,6 +1257,8 @@ async function track89(primary,get,valid,end){
     if(!now){add(card,'p','ยังไม่มีข้อมูลในช่วงนี้');continue}
     visible++;add(card,'p',stats(now));
     const old=await fetchPage(periods.before);if(!valid())return;
+    const pick=x=>x?{impressions:x.impressions,clicks:x.clicks,position:x.position}:null;
+    metrics96.push({site,page,now:pick(now),old:pick(old)});
     if(old){
      const d=delta82(old,now);
      add(card,'small','ช่วงก่อน • '+stats(old));
@@ -1266,6 +1268,9 @@ async function track89(primary,get,valid,end){
   }
  }
  await Promise.all([next(),next(),next()]);
+ if(valid()&&location.hash==='#growth96'&&window.opener){
+  window.opener.postMessage({kind:'growth96',end,rows:metrics96},location.origin);
+ }
  if(valid())status.textContent=periods.after.startDate+' – '+end+' • อ่านได้ '+read+'/12 • มีข้อมูล '+visible+' เว็บ';
 }
 async function track87(primary,get,valid,end){
@@ -1471,12 +1476,33 @@ async function leads95(req,env){
  rows.sort((a,b)=>b.recent.clicks-a.recent.clicks);
  return reply(200,JSON.stringify({stage:env.STAGE,today,start,end:day74(1),rows}));
 }
+// Match date labels to the existing final GSC windows. Thailand and Pacific days have different cutoffs.
+async function growth96(req,env){
+ if(req.method!=='GET')return reply(405);
+ if(!auth(req,'READ_KEY',env))return reply(401);
+ const pt=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now());
+ const ago=n=>new Date(Date.parse(pt+'T00:00:00Z')-n*86400000).toISOString().slice(0,10);
+ const end=ago(3),start=ago(30),prior=ago(58);
+ const {results}=await env.DB.prepare('SELECT day,site,SUM(views) AS views,SUM(clicks) AS clicks FROM rc95_daily WHERE day BETWEEN ? AND ? GROUP BY day,site').bind(prior,end).all();
+ const rows=Object.keys(guides93).map(site=>{
+  function period(from,to){
+   const days=results.filter(x=>x.site===site&&x.day>=from&&x.day<=to);
+   const views=days.reduce((s,x)=>s+x.views,0),clicks=days.reduce((s,x)=>s+x.clicks,0);
+   const invalid=days.some(x=>x.clicks>x.views||x.views<0||x.clicks<0);
+   const coverage=days.filter(x=>x.views>0).length;
+   return {views,clicks,coverage,invalid,rate:!invalid&&views?100*clicks/views:null,ready:!invalid&&coverage===28&&views>=100};
+  }
+  return {site,name:labels79[site],page:'https://'+fleet79[site]+guides93[site].route,now:period(start,end),old:period(prior,ago(31))};
+ });
+ return reply(200,JSON.stringify({start,end,prior,rows}));
+}
 async function handle(req,env,html){
   const url=new URL(req.url);
   if (!['preview','production'].includes(env.STAGE)||!env.DB) return reply(503);
   if(url.pathname==='/search-console'&&req.method==='GET')return reply(200,consoleHtml77,'text/html; charset=utf-8');
   if (url.pathname==='/' && req.method==='GET') return reply(200,html,'text/html; charset=utf-8');
   if(url.pathname.startsWith('/v1/guide95/'))return guide95(req,env,url.pathname.slice('/v1/guide95/'.length));
+  if(url.pathname==='/v1/growth96')return growth96(req,env);
   if(url.pathname==='/v1/leads95')return leads95(req,env);
   if(url.pathname==='/v1/manager93')return report93(req,env);
   if(url.pathname==='/v1/gsc')return gsc77(req,env);
