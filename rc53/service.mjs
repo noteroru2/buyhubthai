@@ -1509,7 +1509,46 @@ function valid97(d,today){
  if(d.state==='stock')return d.sold===null&&d.price===null;
  return d.state==='sold'&&date(d.sold)&&d.sold>=d.bought&&amount(d.price);
 }
-async function ledger97(req,env){
+// Expense and source reviews are versioned separately from the actual customer ledger.
+async function review98(req,db,book){
+ const month=new URL(req.url).searchParams.get('month');
+ if(!/^20\d\d-(0[1-9]|1[0-2])$/.test(month||'')||month>day74().slice(0,7))return reply(400);
+ if(req.method==='GET'){
+  const {results}=await db.prepare(`SELECT site,rev,spend,marks FROM rc98_review a WHERE book=? AND month=? AND
+    rev=(SELECT MAX(b.rev) FROM rc98_review b WHERE b.book=a.book AND b.month=a.month AND b.site=a.site)`).bind(book,month).all();
+  return reply(200,JSON.stringify(results.map(x=>({...x,marks:JSON.parse(x.marks)}))));
+ }
+ if(req.headers.get('content-type')!=='application/json')return reply(415);
+ const size=Number(req.headers.get('content-length'));
+ if(!Number.isSafeInteger(size)||size<1||size>300000)return reply(413);
+ let d;try{d=await req.json()}catch{return reply(400)}
+ if(!d||Object.keys(d).sort().join()!=='marks,rev,site,spend'||typeof d.site!=='string'||!Object.hasOwn(guides93,d.site)
+   ||!Number.isSafeInteger(d.rev)||d.rev<1||d.rev>100000||!Number.isSafeInteger(d.spend)||d.spend<0||d.spend>99999999999
+   ||!Array.isArray(d.marks)||d.marks.length>5000||d.marks.some(m=>!Array.isArray(m)||m.length!==3||!['seo','other','unknown'].includes(m[2])))return reply(400);
+ const {results}=await db.prepare(`SELECT id,rev FROM rc97_deals a WHERE book=? AND site=? AND state='sold' AND substr(sold,1,7)=?
+  AND rev=(SELECT MAX(b.rev) FROM rc97_deals b WHERE b.book=a.book AND b.id=a.id) ORDER BY id`).bind(book,d.site,month).all();
+ if(results.length!==d.marks.length||results.some((r,i)=>r.id!==d.marks[i][0]||r.rev!==d.marks[i][1]))return reply(409);
+ const marks=JSON.stringify(d.marks);
+ const result=await db.prepare(`INSERT OR IGNORE INTO rc98_review(book,month,site,rev,spend,marks)
+ SELECT ?,?,?,?,?,? WHERE ?=1+COALESCE((SELECT MAX(rev) FROM rc98_review WHERE book=? AND month=? AND site=?),0)`)
+ .bind(book,month,d.site,d.rev,d.spend,marks,d.rev,book,month,d.site).run();
+ if((result.meta?.changes??result.changes)===1)return reply(204);
+ const row=(await db.prepare('SELECT rev,spend,marks FROM rc98_review WHERE book=? AND month=? AND site=? ORDER BY rev DESC LIMIT 1').bind(book,month,d.site).all()).results[0];
+ return reply(row&&row.rev===d.rev&&row.spend===d.spend&&row.marks===marks?204:409);
+}
+async function evidence98(req,env){
+ if(!auth(req,'READ_KEY',env))return reply(401);
+ if(req.method!=='GET')return reply(405);
+ const today=day74();
+ const row=(await env.DB.prepare(`SELECT
+ (SELECT MAX(day) FROM rc85_gsc) gsc,
+ (SELECT MAX(day) FROM rc91_reports) research,
+ (SELECT MAX(substr(day,1,10)) FROM rc74_usage WHERE day LIKE '%/manager93' AND state='done') manager,
+ (SELECT COUNT(DISTINCT site) FROM rc95_daily WHERE day BETWEEN ? AND ? AND views>0) sites,
+ (SELECT COALESCE(SUM(reserve),0) FROM rc74_usage WHERE substr(day,1,7)=?) reserve`).bind(day74(27),today,today.slice(0,7)).all()).results[0];
+ return reply(200,JSON.stringify({...row,today,stage:env.STAGE}));
+}
+async function ledger97(req,env,review=false){
  if(!['GET','POST'].includes(req.method))return reply(405);
  if(!auth(req,'READ_KEY',env))return reply(401);
  const raw=req.headers.get('x-book-key')||'';
@@ -1517,6 +1556,7 @@ async function ledger97(req,env){
  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('rc97/'+env.STAGE+'/'+raw));
  const book=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');
  const db=env.DB;
+ if(review)return review98(req,db,book);
  if(req.method==='GET'){
   const {results}=await db.prepare(`SELECT id,rev,site,source,lead,state,bought,sold,cost,price,extra FROM rc97_deals a
    WHERE book=? AND rev=(SELECT MAX(b.rev) FROM rc97_deals b WHERE b.book=a.book AND b.id=a.id)
@@ -1547,6 +1587,8 @@ async function handle(req,env,html){
   if(url.pathname==='/search-console'&&req.method==='GET')return reply(200,consoleHtml77,'text/html; charset=utf-8');
   if (url.pathname==='/' && req.method==='GET') return reply(200,html,'text/html; charset=utf-8');
   if(url.pathname.startsWith('/v1/guide95/'))return guide95(req,env,url.pathname.slice('/v1/guide95/'.length));
+  if(url.pathname==='/v1/evidence98')return evidence98(req,env);
+  if(url.pathname==='/v1/review98')return ledger97(req,env,true);
   if(url.pathname==='/v1/ledger97')return ledger97(req,env);
   if(url.pathname==='/v1/growth96')return growth96(req,env);
   if(url.pathname==='/v1/leads95')return leads95(req,env);
