@@ -14,9 +14,14 @@ async function signed(secret,bytes,sig){
 }
 async function read(req,env){
  const token=req.headers.get('authorization')||'';
+ if(token.startsWith('RC106 ')){
+  if(!/^RC106 [a-f0-9]{64}$/.test(token)||!env.RC106_LINE_SHA256||
+     await digest(token.slice(6)+'\n')!==env.RC106_LINE_SHA256)return reply(403);
+ }else{
  if(!/^Bearer [0-9a-f]{64}$/.test(token)||!env.AUTH)return reply(403);
  const auth=await env.AUTH.fetch('https://amphon-rc53-production.amphon-ai-ops-sandbox.workers.dev/v1/evidence98',{headers:{authorization:token},redirect:'manual'});
  if(!auth.ok||(await auth.json()).stage!=='production')return reply(403);
+ }
  const r=await env.DB.prepare('SELECT ref,site,MIN(sent) AS sent FROM line103 WHERE ref IS NOT NULL AND sent>=? GROUP BY ref,site ORDER BY sent DESC LIMIT 5001').bind(Date.now()-ttl).all();
  if(r.results.length>5000)return reply(413);
  return reply(200,{rows:r.results,days:90,configured:[...new Set(channels)].filter(c=>!!env['LINE_'+owner(c).toUpperCase()])})
