@@ -13,11 +13,15 @@ const req=(path,o)=>new Request('https://test.invalid/'+path,o),send=async(chann
 };
 const report=async()=> (await worker.fetch(req('report',{headers:{Authorization:'Bearer '+token}}),env)).json();
 assert.equal((await send('buyhub',[],'disabled')).status,503);
-for(const k of ['BUYHUB','WEBUY','CAMERA'])env['LINE_'+k]=randomBytes(24).toString('hex');
+for(const k of ['BUYHUB','WEBUY'])env['LINE_'+k]=randomBytes(24).toString('hex');
 assert.equal((await send('buyhub',[])).status,200);
 assert.equal((await send('buyhub',[],'invalid')).status,403);
 assert.equal((await worker.fetch(req('report'),env)).status,403);
-const channels=['buyhub','buyhub','buyhub','camera','buyhub',...Array(7).fill('webuy')];
+assert.equal((await send('webuy',[])).status,200);
+assert.equal(db.prepare("select count(*) n from line103_check where channel='webuy'").get().n,1);
+assert.equal((await send('camera',[],'wrong')).status,403);
+assert.equal((await send('camera',[],env.LINE_WEBUY)).status,200);
+const channels=['buyhub','buyhub','buyhub','webuy','buyhub',...Array(7).fill('webuy')];
 const base={type:'message',source:{type:'user',userId:'do-not-store'},timestamp:Date.now()};
 for(const [i,c] of channels.entries()){
  const message={type:'text',text:'private AM'+String(i+1).padStart(2,'0')+'-0123456789ABCDEF',id:'msg'+i};
