@@ -23,7 +23,8 @@
       "src/pages/guides/korat-verify-before-shipping.astro": "08b31bfbece698ddf1d50846808a8aac5dcaada7119c2139ae0ac2c3c4c2ec53",
       "package.json": "dce73294733a4e43bb613fe842a694df1667a7c067adb9a81deccf7c7da3e508",
       "scripts/rc92-preview.mjs": "4369487aba68602cfb0ca5ae84bc54883d1037214e31f18caaf135055273ad1a"
-    }
+    },
+    "retry": "a7ba313521cd22a32d587afd72d32a8a2c08369a"
   },
   {
     "site": "khonkaen",
@@ -49,7 +50,8 @@
       "src/pages/guides/khonkaen-phone-meeting-point.astro": "a8498888443505813780384a4ae4adb7e3fb44cc22a683afd07abaf2ee083f18",
       "package.json": "d65779ae176bbb0c868f890d54d99d61f51a74d7a293dc77bd696c1d99bc9c06",
       "scripts/rc92-preview.mjs": "9ed2dc182bb04fb2201e34b77edf0d2f5d65652db4a8ab4c1273497d9efbecc2"
-    }
+    },
+    "retry": "3423051612b1dcec74b5664ffc0210fcb8be6c0c"
   },
   {
     "site": "ubon",
