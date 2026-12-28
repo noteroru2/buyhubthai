@@ -22,7 +22,12 @@ assert(!/ถาดกระดาษ|ติดกระดาษ|ปากกา
 const proof = main(read('/ผลงานรับซื้อจริง'));
 assert(!/98%|94%|3D Touch|สลิป/.test(proof), 'Unverified transaction details on gallery');
 // No changes to the established indexing recovery policy or URL surface in this rebuild.
-assert.equal(sitemap.length, 150, 'Unexpected sitemap URL count: review migration explicitly');
+const guide = '/guides/office-pc-lot-reconciliation';
+assert.deepEqual(sitemap.filter(url => url.startsWith(host + '/guides/')), [host + guide]);
+assert.equal(sitemap.filter(url => url !== host + guide).length, 150);
+assert.ok(read('/').includes('href="' + guide + '"'));
+assert.ok(read(guide).includes('rel="canonical" href="' + host + guide + '"'));
+assert.equal(sitemap.length, 151, 'Unexpected sitemap URL count: review migration explicitly');
 for(const url of sitemap) {
   const p = decodeURI(new URL(url).pathname);
   const html = read(p);
