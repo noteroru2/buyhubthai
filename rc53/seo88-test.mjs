@@ -27,7 +27,7 @@ class El{append(){} replaceChildren(){}}
 const ctx=vm.createContext({URL,document:{getElementById:()=>new El(),createElement:()=>new El()},window:{addEventListener(){}}});
 vm.runInContext(html.split('<script>')[1].split('</script>')[0],ctx);
 const periods=[];
-ctx.get=async(url,p)=>{periods.push(p.startDate);return {rows:[]}};
+ctx.get=async(url,p)=>{if(p.dimensions.includes('query'))periods.push(p.startDate);return {rows:[]}};
 await vm.runInContext("collect86(Object.values(hosts82).map(host=>({host,domain:true,prop:'sc-domain:'+host})),get,()=>true,windows82('2026-12-24','').after)",ctx);
 assert.equal(periods.length,24);
 assert.equal(periods.filter(x=>x==='2026-10-30').length,12);

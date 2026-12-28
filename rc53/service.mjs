@@ -871,6 +871,40 @@ async function drafts88(req,env){
   return reply(200,JSON.stringify({rows}));
  }catch{return reply(503)}
 }
+export function optimize90(host,pairs,pages){
+ const groups=new Map(),targets=new Map(),ranked=[],overlaps=[];
+ function key(r,page){
+  try{
+   if(!Number.isSafeInteger(r.impressions)||r.impressions<1||!Number.isSafeInteger(r.clicks)||r.clicks<0||r.clicks>r.impressions||!Number.isFinite(r.position)||r.position<1)return;
+   const u=new URL(page),path=decodeURIComponent(u.pathname).normalize('NFC');
+   if(u.origin!=='https://'+host||u.username||u.password||u.search||u.hash||!/^\/[\p{L}\p{M}\d/_-]*$/u.test(path)||/\/\/|\d{7}|\/(admin|api|account|login|user|cart|private|checkout|search)(\/|$)/i.test(path))return;
+   return path.replace(/\/$/,'')||'/';
+  }catch{}
+ }
+ const metrics=({clicks,impressions,position},page)=>({page,clicks,impressions,position,ctr:clicks/impressions});
+ for(const r of pages){
+  const page=r?.keys?.[0],id=key(r,page);
+  if(id&&r.impressions>=100&&r.clicks/r.impressions<.02)targets.set(id,metrics(r,page));
+ }
+ for(const r of pairs){
+  if(!Array.isArray(r?.keys))continue;
+  const [q,page]=r.keys,id=key(r,page);
+  if(!id||typeof q!=='string')continue;
+  const term=q.trim().toLowerCase().normalize('NFC').replace(/\s+/g,' ');
+  if(!/^[\p{L}\p{M}\d .+()_-]{2,90}$/u.test(term)||!/\p{L}/u.test(term)||/(?:\p{N}\D*){7}|https?|www\.|password|token|รหัสผ่าน|เบอร์โทร|เลขบัญชี/iu.test(term))continue;
+  if(!groups.has(term))groups.set(term,new Map());
+  const m=groups.get(term);
+  if((m.get(id)?.impressions||0)<r.impressions)m.set(id,{term,...metrics(r,page)});
+ }
+ const order=(a,b)=>b.impressions-a.impressions||a.position-b.position;
+ for(const [term,m] of groups){
+  const list=[...m.values()].sort(order),strong=list.filter(x=>x.impressions>=10);
+  const conflict=strong.length>1&&strong[1].impressions>=strong[0].impressions*.2;
+  if(conflict)overlaps.push({term,rows:strong,impressions:strong[0].impressions});
+  for(const x of list)if(x.position>=4&&x.position<=20&&x.impressions>=30)ranked.push({...x,conflict});
+ }
+ return {ranked:ranked.sort(order),low:[...targets.values()].sort(order),overlaps:overlaps.sort(order)};
+}
 const consoleHtml77=String.raw`<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; script-src 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://accounts.google.com/gsi/ https://www.googleapis.com; frame-src https://accounts.google.com/gsi/; form-action 'none'">
 <title>AMPHON • Search Console ทุกเว็บไซต์</title>
@@ -879,15 +913,22 @@ const consoleHtml77=String.raw`<!doctype html><html lang="th"><meta charset="utf
 #dates82,#results82{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:10px}#dates82 label,#results82 small{display:block}#results82 article{border-left:4px solid teal;margin:0;padding:14px}#dates82 input{display:block;padding:6px;margin:4px 0}</style><main><header><small>AMPHON AI OPS / SEARCH CONSOLE</small><h1>ผลค้นหา Google ทุกเว็บไซต์</h1>
 <p>อ่านข้อมูลด้วยบัญชี Google ของคุณ ใช้เฉพาะสิทธิ์อ่าน ไม่ต้องกรอก READ_KEY ข้อมูลคงอยู่ในแท็บนี้จนกว่าจะล้างหรือปิดหน้า</p>
 <button id="login">เชื่อมต่อ Google Search Console</button><button id="clear">ล้างข้อมูล</button><a href="/">Dashboard</a>
-</header><section><h2>RC88.1 · ติดตามอันดับ 12 เว็บ</h2>
+</header><section><h2>RC90.1 · โอกาสปรับ SEO รายเว็บไซต์</h2>
+<p>28 วันล่าสุด • คำค้นอันดับ 4–20 ที่แสดงอย่างน้อย 30 ครั้ง • หน้าแสดงผลตั้งแต่ 100 ครั้งและ CTR ต่ำกว่า 2%</p>
+<p>คำซ้อนคือคำที่พบในหลาย URL ของเว็บเดียวกัน แต่ละหน้ามีอย่างน้อย 10 ครั้ง และหน้ารองมีอย่างน้อย 20% ของหน้าที่แสดงมากที่สุด ต้องตรวจเจตนาก่อนสรุปว่าแข่งขันกัน</p>
+<small>ตัวอย่างสูงสุด 5,000 แถวต่อชุด แสดง 5 รายการแรกต่อกลุ่ม สูงสุด 4 หน้าต่อคำ • ร่างจัดทำจากเนื้อหาเดิม รอข้อมูลหลังเผยแพร่ครบ 28 วันก่อนปรับจริง</small>
+<style>#list90{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:12px}#list90 article{border-top:4px solid #157060;overflow-wrap:anywhere}#list90 details{padding:10px;background:#eff7f5;color:#193745;margin:12px 0}#list90 a,#list90 strong{display:block;margin-top:12px}#list90 summary{cursor:pointer}#list90 p{margin:6px 0}</style><div id="list90"></div></section><section><h2>RC89.1 · ผลบทความใหม่ 12 เว็บ</h2>
+<p id="state89" role="status">เชื่อมต่อ Google เพื่อดูผลเฉพาะ URL บทความ</p>
+<small>เทียบ 28 วันล่าสุดกับ 28 วันก่อนหน้า • ข้อมูลอาจรวมช่วงก่อนเผยแพร่ การไม่มีแถวข้อมูลยังสรุปการจัดทำดัชนีไม่ได้</small>
+<style>#list89{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:10px}#list89 a{display:block;font-weight:bold}#list89 article{overflow-wrap:anywhere;margin:0;border-top:4px solid #14695d}</style><div id="list89"></div></section><section><h2>RC89 · ติดตามอันดับ 12 เว็บ</h2>
 <p id="state87" role="status">เชื่อมต่อ Google เพื่อเปรียบเทียบอันดับ</p>
 <p>ติดตาม 8 หน้าเนื้อหาและอีก 4 หน้าแรก • เปรียบเทียบคำค้นเดียวกันบนหน้าเดิมในสองช่วง 28 วัน อันดับเฉลี่ยยิ่งน้อยยิ่งดี</p>
 <small>แสดงไม่เกิน 5 คำตามการแสดงผล จากตัวอย่างสูงสุด 1,000 คำต่อช่วง • ขีดหมายถึงไม่มีข้อมูล • ช่วงที่รวมวันก่อนเผยแพร่ยังใช้วัดผลการแก้ไขไม่ได้</small>
-<style>#list87{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:10px;overflow-wrap:anywhere}#list87 article{border-top:4px solid teal;margin:0}#list87 a{display:block}#list87 p{margin:10px 0 0}</style><div id="list87"></div></section><section><h2>RC88.1 · คำค้นและหน้าที่ควรปรับ</h2>
+<style>#list87{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:10px;overflow-wrap:anywhere}#list87 article{border-top:4px solid teal;margin:0}#list87 a{display:block}#list87 p{margin:10px 0 0}</style><div id="list87"></div></section><section><h2>RC89 · คำค้นและหน้าที่ควรปรับ</h2>
 <p id="state86" role="status">เชื่อมต่อเพื่อดูข้อมูล 12 เว็บ</p>
 <p>เลือกหน้าภายในที่แสดงผลตั้งแต่ 30 ครั้ง อันดับ 4–20 และ CTR ต่ำกว่า 5% จากตัวอย่าง 5,000 คู่คำค้นและหน้าต่อเว็บ • สูงสุด 4 หน้าต่อเว็บ</p>
 <small>ตรวจเนื้อหาและลิงก์บนเว็บจริงก่อนทำร่างใน GitHub • เว้นหน้าแรกที่กำลังวัดผล</small>
-<div id="list86" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));overflow-wrap:anywhere"></div></section><section><h2>RC88.1 • ประสิทธิภาพหน้าแรก 12 เว็บไซต์</h2><p>เชื่อมต่อ Google เพื่อเทียบ 28 วันล่าสุดกับ 28 วันก่อนหน้า เฉพาะหน้าแรก HTTPS ข้อมูลสิ้นสุดก่อนวันนี้ 3 วันตามเวลาแปซิฟิก การเปลี่ยนแปลงอาจมีหลายสาเหตุ</p><details><summary>ระบุวันเผยแพร่จริงเพื่อวัดผลก่อนและหลัง</summary><p>ใส่วันที่เว็บขึ้นจริงตามเวลาแปซิฟิกก่อนเชื่อมต่อ ระบบจะเว้นวันเผยแพร่และรอข้อมูลหลังเผยแพร่ครบ 28 วัน ช่องว่างใช้ดูแนวโน้มเท่านั้น</p><div id="dates82"></div></details><div id="results82"></div></section><section><p id="status" role="status">เลือกบัญชีที่ดูแลเว็บไซต์เพื่อเริ่มตรวจ</p><p id="warn"></p><small>ข้อมูลเว็บ 28 วัน สิ้นสุด 3 วันก่อนตามเวลาแปซิฟิก • รวมพร็อพเพอร์ตี้ซ้ำใต้โดเมนที่ยืนยันแล้ว • รายการคำค้นและหน้าเว็บคัดจาก 500 แถวแรกตามคลิก</small></section><section hidden id="queue78" style="overflow-wrap:anywhere"><small>RC78.1 / แผนงาน SEO</small><h2>หน้าที่ควรตรวจเป็นลำดับแรก</h2><p id="summary78"></p><p>คัดจากหน้าแสดงผลอย่างน้อย 30 ครั้ง และ CTR ต่ำกว่า 2% รวมตามเส้นทางโดยไม่แสดงพารามิเตอร์ ตัวเลขเป็นผลรวมในตัวอย่าง อาจต่างจากยอดรวมของเว็บไซต์</p><div id="jobs78"></div><button disabled id="save78">ดาวน์โหลดแผนงานทั้งหมด JSON</button><small>วิเคราะห์ในเบราว์เซอร์ • ยังไม่มีการแก้หน้าเว็บหรือส่งข้อมูลให้ AI</small></section><div id="cards"></div></main>
+<div id="list86" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));overflow-wrap:anywhere"></div></section><section><h2>RC89 • ประสิทธิภาพหน้าแรก 12 เว็บไซต์</h2><p>เชื่อมต่อ Google เพื่อเทียบ 28 วันล่าสุดกับ 28 วันก่อนหน้า เฉพาะหน้าแรก HTTPS ข้อมูลสิ้นสุดก่อนวันนี้ 3 วันตามเวลาแปซิฟิก การเปลี่ยนแปลงอาจมีหลายสาเหตุ</p><details><summary>ระบุวันเผยแพร่จริงเพื่อวัดผลก่อนและหลัง</summary><p>ใส่วันที่เว็บขึ้นจริงตามเวลาแปซิฟิกก่อนเชื่อมต่อ ระบบจะเว้นวันเผยแพร่และรอข้อมูลหลังเผยแพร่ครบ 28 วัน ช่องว่างใช้ดูแนวโน้มเท่านั้น</p><div id="dates82"></div></details><div id="results82"></div></section><section><p id="status" role="status">เลือกบัญชีที่ดูแลเว็บไซต์เพื่อเริ่มตรวจ</p><p id="warn"></p><small>ข้อมูลเว็บ 28 วัน สิ้นสุด 3 วันก่อนตามเวลาแปซิฟิก • รวมพร็อพเพอร์ตี้ซ้ำใต้โดเมนที่ยืนยันแล้ว • รายการคำค้นและหน้าเว็บคัดจาก 500 แถวแรกตามคลิก</small></section><section hidden id="queue78" style="overflow-wrap:anywhere"><small>RC78.1 / แผนงาน SEO</small><h2>หน้าที่ควรตรวจเป็นลำดับแรก</h2><p id="summary78"></p><p>คัดจากหน้าแสดงผลอย่างน้อย 30 ครั้ง และ CTR ต่ำกว่า 2% รวมตามเส้นทางโดยไม่แสดงพารามิเตอร์ ตัวเลขเป็นผลรวมในตัวอย่าง อาจต่างจากยอดรวมของเว็บไซต์</p><div id="jobs78"></div><button disabled id="save78">ดาวน์โหลดแผนงานทั้งหมด JSON</button><small>วิเคราะห์ในเบราว์เซอร์ • ยังไม่มีการแก้หน้าเว็บหรือส่งข้อมูลให้ AI</small></section><div id="cards"></div></main>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script>
 const by=id=>document.getElementById(id);
@@ -940,6 +981,7 @@ by('save78').onclick=()=>{
 
 let current=0;
 function reset(){
+ by('list90').replaceChildren();by('list89').replaceChildren();by('state89').textContent='รอเชื่อมต่อ';
  by('list87').replaceChildren();by('state87').textContent='รอเชื่อมต่อ';
  by('list86').replaceChildren();by('state86').textContent='รอเชื่อมต่อ';
  by('results82').replaceChildren();tasks78=[];by('jobs78').replaceChildren();by('queue78').hidden=true;by('save78').disabled=true;current++;by('cards').replaceChildren();by('warn').textContent='';by('status').textContent='ล้างข้อมูลแล้ว';by('login').disabled=false;
@@ -1027,6 +1069,43 @@ async function compare82(primary,get,valid,end,dates){
 setup82();
 const compareTerms87=${compare87.toString()};
 const targets87={"korat": "/เกี่ยวกับเรา", "khonkaen": "/รับซื้อมือถือ-ขอนแก่น/", "ubon": "/บริการ/รับซื้อมือถือ-อุบล/", "camera": "/article/กล้องบริดจ์/", "amphon": "/บริการ/รับซื้อ-mac-mini", "trading": "/fixmobile-ubon/", "webuy": "/locations/bangkok/", "iphone": "/ตีราคาไอโฟน/"};
+const pages89={"korat": "/guides/korat-verify-before-shipping", "khonkaen": "/guides/khonkaen-phone-meeting-point/", "ubon": "/guides/android-dark-screen-evidence/", "camera": "/guides/bridge-camera-zoom-test/", "buyhubthai": "/guides/office-pc-lot-reconciliation", "amphon": "/guides/mac-mini-storage-check", "trading": "/guides/mobile-usb-symptom-log/", "webuy": "/guides/bangkok-notebook-pickup-plan/", "winner": "/guides/ipad-keyboard-bundle/", "notebook": "/guides/notebook-model-label/", "iphone": "/guides/iphone-intermittent-display/", "werab": "/guides/mixed-devices-one-offer/"};
+async function track89(primary,get,valid,end){
+ const jobs=properties82(primary),periods=windows82(end,'');
+ let read=0,visible=0;
+ const status=by('state89');
+ status.textContent='กำลังอ่านข้อมูลบทความ…';
+ async function next(){
+  while(valid()&&jobs.length){
+   const {site,host,match}=jobs.shift(),page='https://'+host+pages89[site];
+   const card=add(by('list89'),'article','');
+   const a=add(card,'a',labels82[site]);a.href=page;a.rel='noopener noreferrer';a.target='_blank';
+   add(card,'small',pages89[site]);
+   if(!match){add(card,'p','ไม่มีสิทธิ์อ่าน');continue}
+   const fetchPage=async dates=>{
+    const data=await get(endpoint+'/'+encodeURIComponent(match.prop)+'/searchAnalytics/query',{...dates,type:'web',dataState:'final',aggregationType:'byPage',rowLimit:1,dimensions:['page'],dimensionFilterGroups:[{filters:[{dimension:'page',operator:'equals',expression:page}]}]});
+    const x=data.rows?.[0];
+    if(!x)return null;
+    if(x.keys?.[0]!==page||!delta82(x,x))throw Error();
+    return {...x,ctr:x.clicks/x.impressions};
+   };
+   try{
+    const now=await fetchPage(periods.after);if(!valid())return;
+    read++;
+    if(!now){add(card,'p','ยังไม่มีข้อมูลในช่วงนี้');continue}
+    visible++;add(card,'p',stats(now));
+    const old=await fetchPage(periods.before);if(!valid())return;
+    if(old){
+     const d=delta82(old,now);
+     add(card,'small','ช่วงก่อน • '+stats(old));
+     add(card,'p','คลิกเปลี่ยน '+d.clicks+' • อันดับ '+(d.rank>0?'ดีขึ้น':d.rank<0?'ลดลง':'คงที่')+' '+Math.abs(d.rank).toFixed(2)+(d.low?' • ตัวอย่างน้อย':''));
+    }else add(card,'small','ยังไม่มีข้อมูลช่วงก่อน');
+   }catch{if(valid())add(card,'p','อ่านข้อมูลไม่ครบ')}
+  }
+ }
+ await Promise.all([next(),next(),next()]);
+ if(valid())status.textContent=periods.after.startDate+' – '+end+' • อ่านได้ '+read+'/12 • มีข้อมูล '+visible+' เว็บ';
+}
 async function track87(primary,get,valid,end){
  const jobs=properties82(primary),dates=windows82(end,''),status=by('state87');
  let seen=0,matched=0;
@@ -1061,6 +1140,37 @@ async function track87(primary,get,valid,end){
  if(valid())status.textContent=dates.before.startDate+' – '+dates.before.endDate+' เทียบกับ '+dates.after.startDate+' – '+dates.after.endDate+' • อ่านได้ '+seen+'/12 • มีคำค้นตรงกัน '+matched+' เว็บ';
 }
 const discoverClient88=${discover88.toString()};
+const run90=${optimize90.toString()};
+const editorial90={"korat": ["ขายมือถือโคราช เช็กผู้รับก่อนส่งพัสดุ 3 จุด", "ก่อนส่งมือถือจากโคราช เช็กชื่อผู้รับ ช่องทางติดต่อ และรายการของในกล่อง พร้อมวิธีบันทึกหลักฐานก่อนปิดกล่อง", "ถ้าชื่อผู้รับบนใบส่งของต่างจากชื่อที่ตกลงกัน ให้พักการส่งไว้ก่อน ติดต่อร้านผ่านช่องทางที่ตรวจสอบได้ แล้วขอให้ยืนยันชื่อและที่อยู่ในข้อความเดียวกัน", "/ส่งสินค้าไอทีมาประเมิน", "วิธีตรวจผู้รับก่อนส่งมือถือ"], "khonkaen": ["นัดขายมือถือขอนแก่น ส่งพิกัดและจุดสังเกตอย่างไร", "เตรียมข้อความนัดขายมือถือในขอนแก่น ระบุทางเข้า ชั้น จุดสังเกต และวิธีแจ้งเมื่อถึงจุดนัด เพื่อลดการเดินหากัน", "ตัวอย่างข้อความนัดหมาย “วันเสาร์ช่วงบ่าย เจอกันชั้นหนึ่ง ฝั่งประตูที่ติดป้ายทางออกลานจอดรถ เมื่อถึงแล้วส่งข้อความในแชตนี้” แนบหมุดเดียวกันและให้ทั้งสองฝ่ายทวนก่อนออกเดินทาง", "/รับซื้อมือถือ-ขอนแก่น/", "ตัวอย่างข้อความนัดขายมือถือ"], "ubon": ["Android จอดำแต่มีเสียง ก่อนขายต้องแจ้งอาการอะไร", "แยกอาการจอดำตลอดกับจอดับเป็นช่วง พร้อมตัวอย่างแจ้งสภาพเครื่อง Android เมื่อยังรับสายได้แต่ตรวจหน้าจอไม่ได้", "แยกสิ่งที่สังเกตได้ออกจากสิ่งที่ยังไม่ได้ทดสอบ เช่น “มีเสียงเรียกเข้า แต่จอไม่แสดงภาพ จึงยังไม่ทราบว่าระบบสัมผัสทำงานหรือไม่” ข้อมูลแบบนี้ช่วยลดการตีความว่าเครื่องใช้งานได้ครบ", "/บทความ/sell-broken-phone/", "เช็กลิสต์แจ้งอาการจอดำ"], "camera": ["กล้องบริดจ์มือสอง วิธีถ่ายภาพเทียบซูมก่อนขาย", "ถ่ายภาพมุมกว้างและระยะซูมจากจุดเดียวกัน เลือกวัตถุที่เทียบความชัดได้ พร้อมบอกอาการเลนส์ให้ผู้ประเมินเห็นภาพ", "ลองใช้ตัวหนังสือบนกล่องเป็นจุดอ้างอิง วางกล่องไว้กับที่แล้วถ่ายสองระยะ หากภาพปลายซูมเบลอ ให้ลองวางกล้องบนพื้นมั่นคงแล้วถ่ายซ้ำก่อนสรุปอาการ", "/article/กล้องบริดจ์/", "วิธีเทียบภาพก่อนและหลังซูม"], "buyhubthai": ["ขายคอมบริษัทยกล็อต วิธีตั้งชื่อรูปให้ตรงกับตาราง", "จัดรูปเครื่องสำนักงานหลายเครื่องด้วยรหัสเดียวกับรายการในตาราง พร้อมตัวอย่างชื่อไฟล์และวิธีเช็กก่อนส่งประเมิน", "แยกรูปที่ยังจับคู่ไม่ได้ไว้ในโฟลเดอร์รอตรวจ เช่น หากมีรูปเครื่องรหัส PC07 แต่ไม่มีแถว PC07 ในตาราง ให้ตรวจป้ายบนตัวเครื่องก่อนเพิ่มรายการ เพื่อป้องกันการนับเครื่องเดียวซ้ำ", "/บทความ/ขาย-อุปกรณ์สำนักงาน-it-ต้องเตรียมรายการยังไง", "ตัวอย่างตั้งชื่อรูปคอมในล็อต"], "amphon": ["Mac mini มือสอง วิธีแยก SSD ในเครื่องกับไดรฟ์ภายนอก", "เช็กความจุ Mac mini ก่อนขาย แยก SSD ในเครื่อง พื้นที่ว่าง และไดรฟ์ที่ไม่ได้รวมในชุด พร้อมตัวอย่างแจ้งสเปก", "หากภาพที่ถ่ายไว้แสดงเพียงพื้นที่ว่าง ให้ระบุว่ายังไม่ได้ยืนยันความจุรวม แล้วตรวจชื่อไดรฟ์อีกครั้งก่อนส่งสเปก ตัวเลขพื้นที่ว่างเปลี่ยนได้เมื่อเพิ่มหรือลบไฟล์", "/blog/mac-mini-m4-มือสอง", "แยกความจุ SSD ก่อนแจ้งสเปก"], "trading": ["มือถือชาร์จได้แต่คอมไม่เห็นเครื่อง เช็กอะไรก่อนซ่อม", "จดผลทดสอบสาย พอร์ต และข้อความบนหน้าจอมือถือ เพื่อแจ้งอาการชาร์จได้แต่ถ่ายโอนไฟล์ไม่ได้ให้ช่างเข้าใจ", "ถ้ามีสายที่เคยใช้โอนไฟล์ได้ ลองเปลี่ยนเฉพาะสายโดยใช้คอมและพอร์ตเดิม จดว่ามีข้อความให้เลือกโหมด USB หรือไม่ หากเป็นคอมที่ไม่รู้จัก อย่าอนุญาตให้เข้าถึงข้อมูล", "/fixmobile-ubon/", "วิธีบันทึกอาการต่อคอมไม่ขึ้น"], "webuy": ["นัดขายโน้ตบุ๊กในกรุงเทพฯ เลือกจุดทดสอบเครื่องอย่างไร", "เลือกจุดนัดที่มีโต๊ะ แสงพอ และจุดเสียบปลั๊กที่ได้รับอนุญาต พร้อมรายการที่ควรตกลงก่อนยกโน้ตบุ๊กไปตรวจ", "หากสถานที่นัดไม่มีปลั๊ก ให้แจ้งล่วงหน้าว่าจะทดสอบได้เฉพาะตอนใช้แบตเตอรี่ แล้วตกลงว่าจะตรวจอะแดปเตอร์ที่ใดก่อนสรุปผล", "/services/sell-notebook-bangkok/", "เลือกจุดทดสอบโน้ตบุ๊กก่อนนัด"], "winner": ["ขาย iPad พร้อมคีย์บอร์ด ระบุรุ่นและสภาพแยกอย่างไร", "เตรียมชื่อรุ่น iPad และคีย์บอร์ด แยกข้อมูลการเชื่อมต่อ ปุ่มที่ใช้งานไม่ได้ และอุปกรณ์ที่รวมขายให้ชัดเจน", "เปิดหน้าเอกสารเปล่าแล้วลองพิมพ์ทั้งภาษาไทยและอังกฤษ หากบางปุ่มกดไม่ติด ให้จดตำแหน่งปุ่มและภาษาที่ทดสอบไว้ โดยไม่ต้องส่งภาพเอกสารส่วนตัว", "/รับซื้อipad/", "วิธีแจ้งสภาพคีย์บอร์ดพร้อม iPad"], "notebook": ["โน้ตบุ๊กเปิดไม่ติด ดูรหัสรุ่นที่ใต้เครื่องอย่างไร", "ไม่มีที่ชาร์จหรือเปิดเครื่องไม่ได้ ลองหาเลขรุ่นบนฉลากใต้โน้ตบุ๊ก แยกรหัสรุ่นออกจากเลขประจำเครื่องก่อนส่งรูป", "ถ้าฉลากจางจนอ่านได้เพียงบางตัว ให้ส่งเฉพาะส่วนที่อ่านออกและทำเครื่องหมายจุดที่ไม่แน่ใจ เทียบกับกล่องเดิมถ้ามี อย่าเดาตัวอักษรที่หายไปเพราะอาจกลายเป็นคนละรุ่น", "/รับซื้อโน๊ตบุ๊ค/ไม่มีที่ชาร์จ/", "อ่านฉลากรุ่นเมื่อเปิดเครื่องไม่ได้"], "iphone": ["จอ iPhone เป็นเส้นบางครั้ง ถ่ายคลิปอย่างไรให้เห็นอาการ", "เตรียมคลิปจอไอโฟนเป็นเส้นเป็นช่วง ใช้พื้นหลังเรียบ ระบุเวลาที่เกิด และปิดข้อมูลส่วนตัวก่อนส่งตีราคา", "ถ้าเส้นปรากฏเพียงตอนปลุกหน้าจอ ลองตั้งกล้องอีกเครื่องให้เห็นขอบจอทั้งหมดก่อนกดปลุก ปิดตัวอย่างการแจ้งเตือนและหยุดถ่ายก่อนกรอกรหัสผ่าน", "/รับซื้อไอโฟน/จอเป็นเส้น/", "วิธีถ่ายคลิปจอเป็นเส้น"], "werab": ["ขายไอทีเหมาชุดหรือแยกชิ้น เทียบยอดสุทธิอย่างไร", "เทียบข้อเสนอซื้อไอทีหลายชิ้นโดยตรวจรายการที่รวมขาย ค่าเดินทาง และอุปกรณ์ที่ใช้ร่วมกันก่อนตัดสินใจ", "หากข้อเสนอหนึ่งรวมจอแต่อีกข้อเสนอรับเฉพาะตัวเครื่อง ให้แยกรายการจอไว้ต่างหาก แล้วขอยอดสำหรับชุดเดียวกันก่อนเปรียบเทียบ เพื่อให้เห็นส่วนต่างที่มาจากเงื่อนไขจริง", "/เช็กราคาก่อนขาย/", "วิธีเทียบข้อเสนอขายเหมาชุด"]};
+function render90(site,host,data){
+ const box=add(by('list90'),'article','');
+ add(box,'h3',labels82[site]);
+ const link=(p,url,label)=>{const a=add(p,'a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer'};
+ const metric=(p,x)=>{link(p,x.page,readable78(new URL(x.page).pathname)||'/');add(p,'p',stats(x))};
+ if(!data)add(box,'p','อ่านคู่คำค้นไม่ได้ • พักการปรับ');
+ else{
+  const {ranked,low,overlaps}=data;
+  add(box,'p','คู่คำค้นอันดับ 4–20 จำนวน '+ranked.length+' • หน้า CTR ต่ำ '+(data.missing?'อ่านไม่ได้':low.length)+' • คำซ้อน '+overlaps.length);
+  for(const x of ranked.slice(0,5)){
+   add(box,'strong',x.term);metric(box,x);
+   add(box,'small',x.conflict?'พัก • ตรวจเจตนาของหน้าที่ซ้อนกัน':x.ctr<.05?'ตรวจคำตอบในหน้าและข้อความผลค้นหา':'ติดตามต่อ');
+  }
+  if(low.length){const b=add(box,'details','');add(b,'summary','หน้าแสดงผลสูง CTR ต่ำ');for(const x of low.slice(0,5))metric(b,x)}
+  if(overlaps.length){
+   const b=add(box,'details','');add(b,'summary','ตรวจหน้าที่พบคำเดียวกัน');
+   for(const x of overlaps.slice(0,5)){add(b,'strong',x.term);for(const y of x.rows.slice(0,4))metric(b,y)}
+   add(b,'p','เทียบเจตนาก่อนเลือกหน้าหลัก หากตอบต่างคำถามให้แยกชื่อและลิงก์ให้ชัด');
+  }
+ }
+ const [title,desc,body,source,anchor]=editorial90[site],b=add(box,'details','');
+ add(b,'summary','ร่างปรับบทความ • ยังไม่เผยแพร่');
+ link(b,'https://'+host+pages89[site],'เปิดบทความเดิม');
+ for(const [name,value] of [['Title',title],['Description',desc],['ย่อหน้าที่เสนอ',body]]){
+  add(b,'strong',name);add(b,'p',value);
+ }
+ link(b,'https://'+host+source,'หน้าที่เสนอให้เพิ่มลิงก์เข้า');
+ add(b,'p','ข้อความลิงก์ไปบทความ • '+anchor);
+}
 const rank86=${growth86.toString()};
 async function collect86(primary,get,valid,dates){
  const jobs=properties82(primary);
@@ -1071,10 +1181,14 @@ async function collect86(primary,get,valid,dates){
    const {site,host,match}=jobs.shift();
    const card=add(by('list86'),'article','');
    add(card,'strong',labels82[site]+' · '+site);
-   if(!match){add(card,'p','ไม่มีสิทธิ์อ่าน');continue}
+   if(!match){render90(site,host,null);add(card,'p','ไม่มีสิทธิ์อ่าน');continue}
    try{
     const res=await get(endpoint+'/'+encodeURIComponent(match.prop)+'/searchAnalytics/query',{...dates,type:'web',dataState:'final',dimensions:['query','page'],rowLimit:5000});
     if(!valid())return;
+    let totals=[],missing=false;
+    try{totals=(await get(endpoint+'/'+encodeURIComponent(match.prop)+'/searchAnalytics/query',{...dates,type:'web',dataState:'final',dimensions:['page'],aggregationType:'byPage',rowLimit:5000})).rows||[]}catch{missing=true}
+    if(!valid())return;
+    render90(site,host,{...run90(host,res.rows||[],totals),missing});
     const items=rank86(host,res.rows||[]);
     read++;
     if(!items.length)add(card,'p','ยังไม่มีคู่คำค้นและหน้าที่เข้าเกณฑ์');
@@ -1097,7 +1211,7 @@ async function collect86(primary,get,valid,dates){
       add(card,'small',x.gap);
      }
     }catch{if(valid())add(card,'p','อ่านข้อมูลช่วงก่อนไม่สำเร็จ')}
-   }catch{if(valid())add(card,'p','อ่านคู่คำค้นไม่ได้ โปรดตรวจสิทธิ์')}
+   }catch{if(valid()){render90(site,host,null);add(card,'p','อ่านคู่คำค้นไม่ได้ โปรดตรวจสิทธิ์')}}
   }
  }
  await Promise.all([next(),next(),next()]);
@@ -1135,7 +1249,7 @@ async function loadAll(token,seq){
   }
  }
  await Promise.all([next(),next(),next()]);
- if(valid()){progress();render78();await Promise.all([compare82(primary,get,valid,dates.endDate,timeline),collect86(primary,get,valid,dates)]);if(valid())await track87(primary,get,valid,dates.endDate);if(valid())by('login').disabled=false}
+ if(valid()){progress();render78();await Promise.all([compare82(primary,get,valid,dates.endDate,timeline),collect86(primary,get,valid,dates)]);if(valid())await track87(primary,get,valid,dates.endDate);if(valid())await track89(primary,get,valid,dates.endDate);if(valid())by('login').disabled=false}
 }
 by('login').onclick=()=>{
  reset();const seq=current;

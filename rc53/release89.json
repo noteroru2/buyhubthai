@@ -1,0 +1,269 @@
+[
+  {
+    "site": "korat",
+    "repo": "buyitkkorat",
+    "route": "/guides/korat-verify-before-shipping",
+    "base": "5c0881b79581deb2d1e4abb00c17b1ccb3c4e51b",
+    "head": "fd92184f4c4e0b05834b83143e543da8339239fd",
+    "pr": 16,
+    "commit": "9ad1e4863f29d9bac7b2e34e815ef8bbbc436428",
+    "previousWorker": null,
+    "hashes": {
+      "src/pages/index.astro": "503eda1dbca60adfd923abfeb8f4782b2e7a74ac060eb714a7b83d9733b9303d",
+      "src/pages/guides/korat-verify-before-shipping.astro": "86584f1fdd129785c352c3b26ffe4d8d8f9613f001fa9df65c1d3ac0d6a2eb7f"
+    },
+    "host": "xn--42cmb2cn7ce1fa0bs7aw2n0a2f.com",
+    "links": [
+      "/เกี่ยวกับเรา",
+      "/ส่งสินค้าไอทีมาประเมิน"
+    ],
+    "title": "ขายมือถือจากโคราช เช็กร้านก่อนส่งเครื่องอย่างไร",
+    "description": "ก่อนส่งมือถือจากโคราช ลองเช็กชื่อผู้รับ เงื่อนไขตรวจเครื่อง และวิธีคืนสินค้า พร้อมตัวอย่างข้อความขอยืนยันข้อมูลกับร้าน"
+  },
+  {
+    "site": "khonkaen",
+    "repo": "buyitkhonkan",
+    "route": "/guides/khonkaen-phone-meeting-point/",
+    "base": "52a5d5a30e5656e85fbde9d696339ca8364df9a0",
+    "head": "4dd087b156451f1a5be322d35d80122329c3c875",
+    "pr": 17,
+    "commit": "f26f9704a007f14426546eb42d755738599fabb5",
+    "previousWorker": null,
+    "hashes": {
+      "src/pages/index.astro": "e6a8abd519ba7ed8f1187db2fcb7c315cbe9f55946eb21baf0ebf3cf6362cb4c",
+      "src/pages/guides/khonkaen-phone-meeting-point.astro": "c90358463ac3eb33e86dec8a2b060863f3ad978308a982fa20508be63d1be34e"
+    },
+    "host": "xn--12cb0a0clbb5eueac5b7cya1nrb2eh.com",
+    "links": [
+      "/รับซื้อมือถือ-ขอนแก่น/",
+      "/รับซื้อไอที-เมืองขอนแก่น/"
+    ],
+    "title": "ขายมือถือในขอนแก่น นัดรับอย่างไรให้เจอกันถูกจุด",
+    "description": "เปลี่ยนคำถามว่ามีร้านใกล้ฉันไหมเป็นข้อมูลนัดหมายที่ใช้ได้จริง ทั้งย่าน จุดสังเกต ช่วงเวลา และรายละเอียดมือถือที่ต้องเตรียม"
+  },
+  {
+    "site": "ubon",
+    "repo": "rubsueubon",
+    "route": "/guides/android-dark-screen-evidence/",
+    "base": "5edcc0dfcf4a9e8594375dd3c381c91773fcb620",
+    "head": "f6493376bff5031e7bcdc1275382b0bf8a590910",
+    "pr": 20,
+    "commit": "20365b5dacefa0bfeef22c860f21c2ce651f7b11",
+    "previousWorker": null,
+    "hashes": {
+      "src/pages/index.astro": "1a553fcb989a2e49c04d630e6c8a874fb71535f86e6a3b7412119a942e2fd091",
+      "src/pages/guides/android-dark-screen-evidence.astro": "a5f5e24d3e43ffa6f4ccc744e7e3a8084b9aabd8fe3b3128d8a73cd3b14d6426"
+    },
+    "host": "xn--c3c3ab7an0ca2a0dm8p.com",
+    "links": [
+      "/บริการ/รับซื้อมือถือ-อุบล/",
+      "/บทความ/sell-broken-phone/"
+    ],
+    "title": "มือถือ Android จอดำแต่ยังมีเสียง แจ้งอาการก่อนขายอย่างไร",
+    "description": "วิธีเล่าอาการมือถือจอดำโดยไม่เดาว่าอะไหล่ชิ้นไหนเสีย พร้อมตัวอย่างหลักฐานที่ช่วยให้ร้านในอุบลประเมินเครื่องได้ตรงขึ้น"
+  },
+  {
+    "site": "camera",
+    "repo": "rubsuekongmuesong",
+    "route": "/guides/bridge-camera-zoom-test/",
+    "base": "b780ae13a44bd3eaef1f67d2aafe6a331637b53a",
+    "head": "ed85adc3da6d766c27a4ab9c8fa7e14a301b3045",
+    "pr": 21,
+    "commit": "9cab869977e98eca2c7c64a1b7eb6ee3a47d3702",
+    "previousWorker": null,
+    "hashes": {
+      "src/pages/index.astro": "7bafb4dc7d9dedf9bdee43b926a248f1b29ae6fe93eaf6d2ab3699f33ea26efc",
+      "src/pages/guides/bridge-camera-zoom-test.astro": "96dc89704d0220e9e04f3edc13017094298db1fe896ce95ef76e409783fa0773"
+    },
+    "host": "xn--12cman8e0bjt1czaccb9b1fg31ad.com",
+    "links": [
+      "/article/กล้องบริดจ์/",
+      "/article/กล้อง-dslr-คืออะไร/"
+    ],
+    "title": "ขายกล้องบริดจ์ ถ่ายภาพทดสอบซูมอย่างไรให้เทียบกันได้",
+    "description": "ถ่ายภาพตัวอย่างสามระยะเพื่ออธิบายสภาพเลนส์ซูมกล้องบริดจ์ก่อนขาย พร้อมวิธีแยกสิ่งที่เห็นในภาพออกจากข้อสรุปเรื่องสภาพกล้อง"
+  },
+  {
+    "site": "buyhubthai",
+    "repo": "buyhubthai",
+    "route": "/guides/office-pc-lot-reconciliation",
+    "base": "0eb4d6dba9b2d75d72613945fd9b9e2d0a5472e7",
+    "head": "e896ea896dab769768fc70120cb76b53d8105d91",
+    "pr": 50,
+    "commit": "65d7bab5bfb07db8a77fc7ec2436956c14761e6b",
+    "previousWorker": null,
+    "hashes": {
+      "src/pages/index.astro": "1ce439f2956a64fd7d989e49a30ecbe5cefc783f45c2cdaa992bfea19469dae8",
+      "src/pages/guides/office-pc-lot-reconciliation.astro": "b17a2ec06af8896b7f45a79266875d107027cad7db5ceb9d4e27c37708be0120",
+      "scripts/check-rebuild.mjs": "518c246f932d700ecad382165f298bf366c217d379f130852b66dbb3111bc64e"
+    },
+    "host": "buyhubthai.com",
+    "links": [
+      "/บทความ/ขาย-อุปกรณ์สำนักงาน-it-ต้องเตรียมรายการยังไง",
+      "/รับซื้อคอมบริษัท"
+    ],
+    "title": "ขายคอมบริษัทหลายเครื่อง จับคู่รูปกับรายการอย่างไรไม่ให้สลับ",
+    "description": "ตัวอย่างตั้งรหัสเครื่องและชื่อไฟล์ภาพสำหรับคอมสำนักงานรุ่นซ้ำกัน ช่วยแยกเครื่องที่ถอด SSD แล้วออกจากเครื่องที่ยังมีอุปกรณ์ครบ"
+  },
+  {
+    "site": "amphon",
+    "repo": "amphon.co.th",
+    "route": "/guides/mac-mini-storage-check",
+    "base": "9fe0120044cc85e5b391bfc0734ec57106207b18",
+    "head": "b94ca9a0d173637ae20038fc4505cfe80072d053",
+    "pr": 101,
+    "commit": "02483ca29070a8330f02230284c582df9b26f734",
+    "previousWorker": "ec133ca7",
+    "hashes": {
+      "src/pages/index.astro": "b72795fc5f26806e61913bf7f53c0dbc7b64fdb0f96d7741e8bed6b1facc84c6",
+      "src/pages/guides/mac-mini-storage-check.astro": "4dd56e53ac27b5ea8d7585fcf6296792fd014ba38e7f471f16a139a09c8a64c1",
+      "scripts/collect-cloudflare-release-evidence.mjs": "2b2d123a1231f9597ee4b7de8c969c0034ad97f89eccabf35ac7f934c945f52c"
+    },
+    "host": "amphon.co.th",
+    "links": [
+      "/บริการ/รับซื้อ-mac-mini",
+      "/blog/mac-mini-m4-มือสอง"
+    ],
+    "title": "ขาย Mac mini มือสอง ดูความจุ SSD ตรงไหนเมื่อมีไดรฟ์ภายนอก",
+    "description": "แยกความจุในเครื่อง พื้นที่ว่าง และไดรฟ์ภายนอกก่อนส่งสเปก Mac mini พร้อมตัวอย่างข้อความที่ลดความสับสนเรื่องอุปกรณ์ที่รวมขาย"
+  },
+  {
+    "site": "trading",
+    "repo": "amphontd",
+    "route": "/guides/mobile-usb-symptom-log/",
+    "base": "327dc5c90ea1987049f10834255a3f41bbdfa68b",
+    "head": "6553882f7790ccf4555a3ec82c6c7c1b97077fb0",
+    "pr": 7,
+    "commit": "7266eb2413814276628ee31222ca06b36dfa72f7",
+    "previousWorker": "4cf0f4c5",
+    "hashes": {
+      "src/pages/index.astro": "f89cd5a927740c508952796af64659f439d84b53cac1b710970cfd48b806764d",
+      "src/pages/guides/mobile-usb-symptom-log.astro": "dbbb1de314ef8b8f408b6e0365b3bf9b48ed3f6834df783be82f75bd7a851358"
+    },
+    "host": "amphontd.com",
+    "links": [
+      "/fixmobile-ubon/",
+      "/fix-com-ubon/"
+    ],
+    "title": "มือถือชาร์จได้แต่ต่อคอมไม่ขึ้น จดอาการก่อนส่งซ่อมในอุบล",
+    "description": "วิธีบันทึกอาการเมื่อมือถือรับไฟแต่โอนไฟล์ไม่ได้ แยกอาการตามสาย พอร์ต และเครื่องคอมพิวเตอร์เพื่อให้ช่างเข้าใจปัญหาตั้งแต่ครั้งแรก"
+  },
+  {
+    "site": "webuy",
+    "repo": "webuy",
+    "route": "/guides/bangkok-notebook-pickup-plan/",
+    "base": "74064fecbabdbea3b14266b8d69e0952af496b4a",
+    "head": "0792301b67cb0d805f8f17c3e060a84087022240",
+    "pr": 10,
+    "commit": "c1e9ca53ef17ef661423d063e84ddf067537abb6",
+    "previousWorker": "1fcb4d74",
+    "hashes": {
+      "src/pages/index.astro": "e38292ad571ea347c723e1058a8864d1fac1ad151b9967b66914755af62b16fa",
+      "src/pages/guides/bangkok-notebook-pickup-plan.astro": "3c721c568629d9594f60a82af54770c2ba05e3af13f2fc4ff5988bcfbd1bf794"
+    },
+    "host": "webuy.in.th",
+    "links": [
+      "/services/sell-notebook-bangkok/",
+      "/locations/bangkok/"
+    ],
+    "title": "นัดขายโน้ตบุ๊กในกรุงเทพฯ เลือกจุดตรวจเครื่องอย่างไร",
+    "description": "ก่อนนัดขายโน้ตบุ๊กในกรุงเทพฯ ตรวจว่าจุดนัดเหมาะกับการเปิดเครื่อง เช็กจอ และทดสอบอะแดปเตอร์หรือไม่ พร้อมแผนสำรองเมื่อไม่มีปลั๊ก"
+  },
+  {
+    "site": "winner",
+    "repo": "new-winnerit",
+    "route": "/guides/ipad-keyboard-bundle/",
+    "base": "e0d64d1970e0248e4cdd51dcff24dd2187dd5237",
+    "head": "5f49fc07eb6aaef51438e22a0a7b994f947c2ab5",
+    "pr": 8,
+    "commit": "6cda1100125ac498585cabf9e26b24818f096bee",
+    "previousWorker": "5319948c",
+    "hashes": {
+      "src/pages/index.astro": "b7cd0b756df84a953baf53e6dc97492fc5a574e4ca4b845aaa04f2804dcc84f0",
+      "src/pages/guides/ipad-keyboard-bundle.astro": "d9e5f7c9256bb88e086beff53be2e9b0d982ff3e848bc9e1963b59ff65088cfc"
+    },
+    "host": "winnerit.in.th",
+    "links": [
+      "/รับซื้อipad/",
+      "/รับซื้อโน๊ตบุ๊ค/"
+    ],
+    "title": "ขาย iPad พร้อมคีย์บอร์ด ต้องระบุรุ่นของทั้งคู่ไหม",
+    "description": "เตรียมข้อมูล iPad และคีย์บอร์ดให้แยกกันชัดเจน แม้ขนาดจอใกล้กัน พร้อมรายการทดสอบปุ่มและแทร็กแพดก่อนส่งรูปประเมิน"
+  },
+  {
+    "site": "notebook",
+    "repo": "shopbuynotebook-thai",
+    "route": "/guides/notebook-model-label/",
+    "base": "0b62931fbf77ba56579860b1bfc1a9e20c492847",
+    "head": "2e4d8049d2a75b3a5fe145d3b1cec3b861d4fdb8",
+    "pr": 8,
+    "commit": "05b8605138995a5b6b695ae2f8c75ad4317323e2",
+    "previousWorker": "2c6c0ee8",
+    "hashes": {
+      "src/pages/index.astro": "5cd1d4b5b8424a9e539549ae6354f31846f776a0993fab5f4fe8012b0d29c78d",
+      "src/pages/guides/notebook-model-label.astro": "88edb4f3d6463d32aa3b68b7b8921a8363bc052cc24baee8c6c6abe6913bef27",
+      "scripts/seo/rebuild-v2-r12-gate.mjs": "aa4bb907f585d72d26d79c3a537842ffc99aa045ca80b822bda021034ad045fb",
+      "scripts/seo/rebuild-v2-r13-gate.mjs": "e7ae7cee365d2163d02d68ff4c82daf27770e9abb581b591556ab39c66daba8d",
+      "src/data/rebuild-v2-index-budget.json": "7d05f6389a05bcb7f71b6444f14422e0eb18b71c27e7475cccb15c315ab879b8"
+    },
+    "host": "xn--42cn4aobed0eb6hubj4es0m5dhvd.com",
+    "links": [
+      "/รับซื้อโน๊ตบุ๊ค/ไม่มีที่ชาร์จ/",
+      "/ประเมินราคา/"
+    ],
+    "title": "โน้ตบุ๊กไม่มีที่ชาร์จ เปิดไม่ติด ดูรหัสรุ่นจากตรงไหน",
+    "description": "อ่านฉลากใต้เครื่องให้เจอรหัสรุ่นโดยไม่ต้องเปิดโน้ตบุ๊ก แยกชื่อรุ่นออกจากหมายเลขประจำเครื่อง และระบุสเปกที่ยังไม่ยืนยัน",
+    "articleCommit": "d6fdf9311f3b6ed92ad830dacb2a7c79cd795ca1",
+    "sitemapPR": 9
+  },
+  {
+    "site": "iphone",
+    "repo": "shopbuyiphone-thai",
+    "route": "/guides/iphone-intermittent-display/",
+    "base": "af4c57207c97753a72f3955f2f9250e04daa8414",
+    "head": "ff0d1e18460d18ebf0f383be43d588c9bda8c7ee",
+    "pr": 8,
+    "commit": "88cdab2c1241507c88e9a7b7e69d94ca0dcb65d7",
+    "previousWorker": "5cf429d7",
+    "hashes": {
+      "src/pages/index.astro": "53f84d2e3da690d9361fe0339b3e3fc91d309da8f46e27259df4767c7f675fdf",
+      "src/pages/guides/iphone-intermittent-display.astro": "ea95824325d8c0fa70c1597b43bdbb7d0acd883e15e09b455220bed10738f52b"
+    },
+    "host": "xn--c3c1abc0aub6fa0bi9d0h0a0eh.com",
+    "links": [
+      "/ตีราคาไอโฟน/",
+      "/รับซื้อไอโฟน/จอเป็นเส้น/"
+    ],
+    "title": "จอ iPhone เป็นเส้นบางครั้ง ถ่ายหลักฐานอย่างไรก่อนตีราคา",
+    "description": "บันทึกเส้นบนจอ iPhone ที่ปรากฏไม่ตลอดเวลา เลือกมุมถ่ายที่เห็นทั้งจอและขอบเครื่อง พร้อมตัวอย่างข้อความแจ้งตำหนิอย่างตรงไปตรงมา"
+  },
+  {
+    "site": "werab",
+    "repo": "werab-v2",
+    "route": "/guides/mixed-devices-one-offer/",
+    "base": "a9c5837be2d9a0c020245b724e1dce8c2240ef21",
+    "head": "a59688b3554c3f72e68bc6cf34888486861225a5",
+    "pr": 5,
+    "commit": "b73d16b9aa9429e4ea7a092419b8fd3625fe3dc9",
+    "previousWorker": "c3896258",
+    "hashes": {
+      "src/pages/index.astro": "3fe8204221f89318a5b09df42e8d28d539e364fcf98fa2655abaf92f74455021",
+      "src/pages/guides/mixed-devices-one-offer.astro": "34b2b116ceffab198842240bc75338761acec6a0870621033f4e8ca10701e506",
+      "src/config/seo/manifest.ts": "7cc17e0d840ddd831973e781ad35ca02aae5b0236dd1b349d58f813db9ec9985",
+      "reports/seo/p4-expected-sitemap.csv": "e4b29c3ac0773024a1d6292809e36786d5921e8b90028b8e087293b3d59fdca2",
+      "scripts/recovery-p2-audit.mjs": "d03f2ee67ddb687dc11981d647ed938605ee8225de4e612b2ba722f2402e545e",
+      "scripts/recovery-p3-audit.mjs": "6da27706d65006719ac6f15a4adf94954e07ebc07d1a3eac7ae44fe60546efa5",
+      "scripts/recovery-p4-audit.mjs": "91eeec850840cf8659ed218264fb78e74c51c2de47ec0651dc29771d59863d12",
+      "scripts/recovery-p4-1-audit.mjs": "01f6fcebad85615ea98eaf18613ba4d9934e4fde6d6b62d6a5e0da957b5ae1af",
+      "scripts/cutover-audit.mjs": "c447b4f82f37bfffa889f85f201eb7d4e618bb4dd61dfb7f9970c9f01b1259d5",
+      "scripts/content-copy-audit.mjs": "989462fceec9677334577ef600207292e47bebdfd00bb4d7bd3a2fb23db3e9d3"
+    },
+    "host": "xn--c3c3a0aa6cvaf8b9dze.com",
+    "links": [
+      "/เช็กราคาก่อนขาย/",
+      "/สภาพสินค้า/ไม่มีอุปกรณ์/"
+    ],
+    "title": "ขายไอทีหลายชิ้นรวมกัน เทียบข้อเสนอเหมาชุดกับแยกชิ้นอย่างไร",
+    "description": "วิธีอ่านข้อเสนอรับซื้ออุปกรณ์หลายชิ้นให้เทียบกันได้ ตรวจว่ารวมอะไรไว้บ้าง และแยกมูลค่าอุปกรณ์ที่ใช้ร่วมกันออกจากยอดรวม"
+  }
+]
