@@ -1,0 +1,54 @@
+import {serve} from './service.mjs';
+import {database} from './local.mjs';
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const DB=database(':memory:'),read=f=>readFileSync(new URL(f,import.meta.url),'utf8');
+DB.prepare(read('./rc97.sql')).bind().run();
+const key='a'.repeat(64),env={STAGE:'preview',READ_KEY:key,DB};
+const sites=JSON.parse(read('release92.json'));
+import vm from 'node:vm';
+const book='b'.repeat(64);
+async function send(d=null,k=book,token=key){
+ const body=d?JSON.stringify(d):undefined;
+ return serve(new Request('https://test/v1/ledger97',{method:d?'POST':'GET',headers:{authorization:'Bearer '+token,'x-book-key':k,'content-type':'application/json','content-length':String(body?.length||0)},body}),env,'');
+}
+const readBook=async(k=book)=>(await send(null,k)).json();
+assert.equal((await send(null,book,'no')).status,401);
+assert.equal((await send(null,key)).status,403);
+assert.equal((await send(null,'')).status,403);
+const initial=await readBook();assert.equal(initial.sites.length,12);
+const base={id:'1'.repeat(32),rev:1,site:'korat',source:'guide',lead:'2025-01-01',state:'open',bought:null,sold:null,cost:null,price:null,extra:0};
+for(const patch of [{site:'constructor'},{lead:'2025-02-30'},{extra:1},{cost:100},{phone:'12345'},{state:'sold'},{rev:-1},{source:'invalid'},{state:'void'}]){
+ assert.equal((await send({...base,...patch})).status,400);
+}
+assert.equal((await send(base)).status,204);
+assert.equal((await send(base)).status,204);
+assert.equal((await send({...base,source:'unknown'})).status,409);
+assert.equal((await readBook('c'.repeat(64))).rows.length,0);
+const stock={...base,rev:2,bought:'2025-01-04',state:'stock',cost:120025,extra:5099};
+const sold={...stock,rev:3,sold:'2025-02-01',state:'sold',price:100000};
+assert.equal((await send(sold)).status,409);
+assert.equal((await send(stock)).status,204);
+for(const patch of [{sold:'2024-01-01'},{cost:-1},{price:1.2},{extra:1e12}])assert.equal((await send({...sold,...patch})).status,400);
+assert.deepEqual((await Promise.all([send(sold),send({...sold,price:22})])).map(x=>x.status).sort(),[204,409]);
+const saved=(await readBook()).rows[0];
+assert.equal((await send({...saved,rev:4,price:100000})).status,204);
+assert.equal((await send({...stock,site:'camera',rev:1,id:'2'.repeat(32),source:'unknown'})).status,204);
+assert.equal((await send({...base,site:'iphone',id:'3'.repeat(32),state:'lost'})).status,204);
+const data=await readBook();
+assert.equal(data.rows.length,3);
+assert.equal(JSON.stringify(data).includes(book),false);
+const h=read('dashboard.html'),script=h.split('<script>')[1].split('</script>')[0];
+const fn=vm.runInNewContext(script.slice(script.indexOf('function summary97'),script.indexOf('let book97='))+';({summary97,satang97})');
+const report=(month,filter='')=>fn.summary97(data.rows,data.sites,month,filter,'2025-03-01');
+assert.equal(fn.satang97('1200.25'),120025);assert.throws(()=>fn.satang97('1.001'));
+assert.equal(report('').length,12);
+const jan=report('2025-01').find(x=>x.site==='korat'),feb=report('2025-02').find(x=>x.site==='korat');
+assert.deepEqual([jan.leads,jan.won,jan.sales,jan.profit],[1,1,0,0]);
+assert.deepEqual([feb.leads,feb.sales,feb.profit],[0,1,-25124]);
+assert.equal(report('2025-02').find(x=>x.site==='camera').capital,125124);
+assert.equal(report('','guide').find(x=>x.site==='camera').capital,0);
+assert.equal((await send({...base,state:'void',rev:5})).status,204);
+assert.equal((await send({...base,rev:6})).status,409);
+assert.equal((await readBook()).rows.length,2);
+DB.close();console.log('PASS RC97 ledger scope, conflicts, retry, dates, inventory, loss, void and privacy');
