@@ -933,8 +933,8 @@ const consoleHtml77=String.raw`<!doctype html><html lang="th"><meta charset="utf
 <p>28 วันล่าสุด • คำค้นอันดับ 4–20 ที่แสดงอย่างน้อย 30 ครั้ง • หน้าแสดงผลตั้งแต่ 100 ครั้งและ CTR ต่ำกว่า 2%</p>
 <p>คำซ้อนคือคำที่พบในหลาย URL ของเว็บเดียวกัน แต่ละหน้ามีอย่างน้อย 10 ครั้ง และหน้ารองมีอย่างน้อย 20% ของหน้าที่แสดงมากที่สุด ต้องตรวจเจตนาก่อนสรุปว่าแข่งขันกัน</p>
 <small>ตัวอย่างสูงสุด 5,000 แถวต่อชุด แสดง 5 รายการแรกต่อกลุ่ม สูงสุด 4 หน้าต่อคำ • ร่างจัดทำจากเนื้อหาเดิม รอข้อมูลหลังเผยแพร่ครบ 28 วันก่อนปรับจริง</small>
-<style>#list90{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:12px}#list90 article{border-top:4px solid #157060;overflow-wrap:anywhere}#list90 details{padding:10px;background:#eff7f5;color:#193745;margin:12px 0}#list90 a,#list90 strong{display:block;margin-top:12px}#list90 summary{cursor:pointer}#list90 p{margin:6px 0}</style><div id="list90"></div></section><section><h2>RC89.1 · ผลบทความใหม่ 12 เว็บ</h2>
-<p id="state89" role="status">เชื่อมต่อ Google เพื่อดูผลเฉพาะ URL บทความ</p>
+<style>#list90{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:12px}#list90 article{border-top:4px solid #157060;overflow-wrap:anywhere}#list90 details{padding:10px;background:#eff7f5;color:#193745;margin:12px 0}#list90 a,#list90 strong{display:block;margin-top:12px}#list90 summary{cursor:pointer}#list90 p{margin:6px 0}</style><div id="list90"></div></section><section><h2>RC92 · ติดตามบทความที่ขยายเนื้อหา 12 เว็บ</h2>
+<p>สถิติทั่วไปใช้ช่วงล่าสุด ส่วนผล RC92 ให้เลือกวันที่ยืนยันเนื้อหาใหม่บนเว็บจริงตามวันใน Search Console ระบบจะข้ามวันเผยแพร่และรอข้อมูลครบ 28 วัน</p><p id="state89" role="status">เชื่อมต่อ Google เพื่อดูผลเฉพาะ URL บทความ</p>
 <small>เทียบ 28 วันล่าสุดกับ 28 วันก่อนหน้า • ข้อมูลอาจรวมช่วงก่อนเผยแพร่ การไม่มีแถวข้อมูลยังสรุปการจัดทำดัชนีไม่ได้</small>
 <style>#list89{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:10px}#list89 a{display:block;font-weight:bold}#list89 article{overflow-wrap:anywhere;margin:0;border-top:4px solid #14695d}</style><div id="list89"></div></section><section><h2>RC89 · ติดตามอันดับ 12 เว็บ</h2>
 <p id="state87" role="status">เชื่อมต่อ Google เพื่อเปรียบเทียบอันดับ</p>
@@ -1086,6 +1086,28 @@ setup82();
 const compareTerms87=${compare87.toString()};
 const targets87={"korat": "/เกี่ยวกับเรา", "khonkaen": "/รับซื้อมือถือ-ขอนแก่น/", "ubon": "/บริการ/รับซื้อมือถือ-อุบล/", "camera": "/article/กล้องบริดจ์/", "amphon": "/บริการ/รับซื้อ-mac-mini", "trading": "/fixmobile-ubon/", "webuy": "/locations/bangkok/", "iphone": "/ตีราคาไอโฟน/"};
 const pages89={"korat": "/guides/korat-verify-before-shipping", "khonkaen": "/guides/khonkaen-phone-meeting-point/", "ubon": "/guides/android-dark-screen-evidence/", "camera": "/guides/bridge-camera-zoom-test/", "buyhubthai": "/guides/office-pc-lot-reconciliation", "amphon": "/guides/mac-mini-storage-check", "trading": "/guides/mobile-usb-symptom-log/", "webuy": "/guides/bangkok-notebook-pickup-plan/", "winner": "/guides/ipad-keyboard-bundle/", "notebook": "/guides/notebook-model-label/", "iphone": "/guides/iphone-intermittent-display/", "werab": "/guides/mixed-devices-one-offer/"};
+const topics92={"korat": "ถ่ายรูปอะไรไว้ก่อนส่งมือถือจากโคราช", "khonkaen": "สองข้อความสำหรับนัดขายมือถือในขอนแก่น", "ubon": "เทียบสามอาการเมื่อ Android ไม่แสดงภาพ", "camera": "จัดชุดภาพอุปกรณ์กล้องบริดจ์ก่อนขาย", "buyhubthai": "เพิ่มช่องตรวจรับก่อนส่งมอบคอมบริษัท", "amphon": "เทียบ Mac mini ชิปเดียวกันสองเครื่อง", "trading": "ตารางจดผลทดสอบสาย USB ก่อนส่งซ่อม", "webuy": "ตรวจจุดบนจอในสถานที่นัดขายโน้ตบุ๊ก", "winner": "ตัวอย่างตารางจับคู่ iPad หลายชุด", "notebook": "แจ้งสภาพโน้ตบุ๊กเมื่อไม่มีที่ชาร์จ", "iphone": "เลือกภาพหลักฐานตามอาการจอ iPhone", "werab": "เทียบข้อเสนอขายคอมพร้อมอุปกรณ์เครือข่าย"};
+function compare92(card,site,end,valid,fetchPage){
+ add(card,'strong',topics92[site]);
+ const label=add(card,'label','วันที่ยืนยัน RC92 บนเว็บจริง ');
+ const input=add(label,'input','');input.type='date';input.min='2026-12-28';
+ const out=add(card,'p','รอยืนยันวันเผยแพร่ • สถิติด้านล่างเป็นภาพรวม');
+ let epoch=0;
+ input.onchange=async()=>{
+  const id=++epoch,live=input.value;
+  if(!valid())return;
+  try{
+   if(!live||live<input.min){out.textContent='รอยืนยันวันเผยแพร่';return}
+   const w=windows82(end,live);
+   if(w.waiting){out.textContent='รอข้อมูล GSC ถึง '+w.after.endDate;return}
+   out.textContent='กำลังเปรียบเทียบ…';
+   const [before,after]=await Promise.all([fetchPage(w.before),fetchPage(w.after)]);
+   if(id!==epoch||!valid())return;
+   const d=delta82(before,after);
+   out.textContent=d?'ก่อน '+w.before.startDate+' – '+w.before.endDate+' • '+stats(before)+' / หลัง '+w.after.startDate+' – '+w.after.endDate+' • '+stats(after)+' / คลิกเปลี่ยน '+d.clicks+' • การแสดงผลเปลี่ยน '+d.impressions+' • CTR เปลี่ยน '+d.ctr.toFixed(2)+' จุดเปอร์เซ็นต์ • อันดับ '+(d.rank>0?'ดีขึ้น':d.rank<0?'ลดลง':'คงที่')+' '+Math.abs(d.rank).toFixed(2)+(d.low?' • ตัวอย่างน้อย':''):'ข้อมูลสองช่วงยังไม่ครบ';
+  }catch{if(valid()&&id===epoch)out.textContent='ตรวจสอบวันที่หรือสิทธิ์อ่าน GSC'}
+ };
+}
 async function track89(primary,get,valid,end){
  const jobs=properties82(primary),periods=windows82(end,'');
  let read=0,visible=0;
@@ -1106,6 +1128,7 @@ async function track89(primary,get,valid,end){
     return {...x,ctr:x.clicks/x.impressions};
    };
    try{
+    compare92(card,site,end,valid,fetchPage);
     const now=await fetchPage(periods.after);if(!valid())return;
     read++;
     if(!now){add(card,'p','ยังไม่มีข้อมูลในช่วงนี้');continue}
