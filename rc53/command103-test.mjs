@@ -10,12 +10,12 @@ let rows=[deal];
 globalThis.fetch=async (r,o)=>{
  if(typeof r==='string'){
   if(r==='https://amphon-line-rc103.amphon-ai-ops-sandbox.workers.dev/report'){
-   assert.deepEqual(o.headers,{Authorization:'Bearer '+token});assert.equal(o.redirect,'error');assert.equal(o.method,undefined);calls.push(r);return Response.json({rows:[],configured:[]})
+   assert.deepEqual(o.headers,{Authorization:'Bearer '+token});assert.equal(o.redirect,'manual');assert.equal(o.method,undefined);calls.push(r);return Response.json({rows:[],configured:[]})
   }
   assert.equal(new URL(r).origin,'https://amphon-rc53-production.amphon-ai-ops-sandbox.workers.dev');
   const priv=/\/(ledger97|review98)/.test(r);
   assert.deepEqual(o.headers,{Authorization:'Bearer '+token,...(priv?{'x-book-key':book}:{})});
-  assert.equal(o.redirect,'error');assert.equal(o.method,undefined);calls.push(r);
+  assert.equal(o.redirect,'manual');assert.equal(o.method,undefined);calls.push(r);
   if(r.endsWith('ledger97'))return Response.json({stage:'production',rows});
   if(r.endsWith('review98?month=2026-12'))return Response.json([review]);
   return Response.json({stage:'production',today:'2026-12-28'})
