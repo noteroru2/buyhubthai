@@ -913,11 +913,11 @@ const consoleHtml77=String.raw`<!doctype html><html lang="th"><meta charset="utf
 #dates82,#results82{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:10px}#dates82 label,#results82 small{display:block}#results82 article{border-left:4px solid teal;margin:0;padding:14px}#dates82 input{display:block;padding:6px;margin:4px 0}</style><main><header><small>AMPHON AI OPS / SEARCH CONSOLE</small><h1>ผลค้นหา Google ทุกเว็บไซต์</h1>
 <p>อ่านข้อมูลด้วยบัญชี Google ของคุณ ใช้เฉพาะสิทธิ์อ่าน ไม่ต้องกรอก READ_KEY ข้อมูลคงอยู่ในแท็บนี้จนกว่าจะล้างหรือปิดหน้า</p>
 <button id="login">เชื่อมต่อ Google Search Console</button><button id="clear">ล้างข้อมูล</button><a href="/">Dashboard</a>
-</header><section><h2>RC90 · โอกาสปรับ SEO รายเว็บไซต์</h2>
+</header><section><h2>RC90.1 · โอกาสปรับ SEO รายเว็บไซต์</h2>
 <p>28 วันล่าสุด • คำค้นอันดับ 4–20 ที่แสดงอย่างน้อย 30 ครั้ง • หน้าแสดงผลตั้งแต่ 100 ครั้งและ CTR ต่ำกว่า 2%</p>
 <p>คำซ้อนคือคำที่พบในหลาย URL ของเว็บเดียวกัน แต่ละหน้ามีอย่างน้อย 10 ครั้ง และหน้ารองมีอย่างน้อย 20% ของหน้าที่แสดงมากที่สุด ต้องตรวจเจตนาก่อนสรุปว่าแข่งขันกัน</p>
 <small>ตัวอย่างสูงสุด 5,000 แถวต่อชุด แสดง 5 รายการแรกต่อกลุ่ม สูงสุด 4 หน้าต่อคำ • ร่างจัดทำจากเนื้อหาเดิม รอข้อมูลหลังเผยแพร่ครบ 28 วันก่อนปรับจริง</small>
-<style>#list90{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:12px}#list90 article{border-top:4px solid #157060;overflow-wrap:anywhere}#list90 details{padding:10px;background:#eff7f5;color:#193745;margin:12px 0}#list90 a,#list90 strong{display:block;margin-top:12px}#list90 summary{cursor:pointer}#list90 p{margin:6px 0}</style><div id="list90"></div></section><section><h2>RC89 · ผลบทความใหม่ 12 เว็บ</h2>
+<style>#list90{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:12px}#list90 article{border-top:4px solid #157060;overflow-wrap:anywhere}#list90 details{padding:10px;background:#eff7f5;color:#193745;margin:12px 0}#list90 a,#list90 strong{display:block;margin-top:12px}#list90 summary{cursor:pointer}#list90 p{margin:6px 0}</style><div id="list90"></div></section><section><h2>RC89.1 · ผลบทความใหม่ 12 เว็บ</h2>
 <p id="state89" role="status">เชื่อมต่อ Google เพื่อดูผลเฉพาะ URL บทความ</p>
 <small>เทียบ 28 วันล่าสุดกับ 28 วันก่อนหน้า • ข้อมูลอาจรวมช่วงก่อนเผยแพร่ การไม่มีแถวข้อมูลยังสรุปการจัดทำดัชนีไม่ได้</small>
 <style>#list89{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:10px}#list89 a{display:block;font-weight:bold}#list89 article{overflow-wrap:anywhere;margin:0;border-top:4px solid #14695d}</style><div id="list89"></div></section><section><h2>RC89 · ติดตามอันดับ 12 เว็บ</h2>
