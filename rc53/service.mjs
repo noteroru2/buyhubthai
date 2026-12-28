@@ -853,6 +853,22 @@ export function discover88(host,previous,current){
  }
  return out.sort((a,b)=>b.n-a.n).slice(0,5);
 }
+async function report91(req,env){
+ if(req.method!=='GET')return reply(405);
+ if(!auth(req,'READ_KEY',env))return reply(401);
+ const current=await env.DB.prepare('SELECT day,payload FROM rc91_reports ORDER BY day DESC LIMIT 1').first();
+ if(!current)return reply(200,JSON.stringify({rows:[]}));
+ const data=JSON.parse(current.payload);
+ if(!Array.isArray(data)||data.length!==12||new Set(data.map(x=>x.site)).size!==12)return reply(503);
+ const rows=[];
+ for(const {site,source,path,topic,evidence,action} of data){
+  if(!Object.hasOwn(fleet79,site)||!/^\/guides\/[a-z0-9-]+\/?$/.test(path)||![topic,evidence,action].every(x=>typeof x==='string'&&x.trim()&&x.length<=500))return reply(503);
+  const u=new URL(source);
+  if(u.protocol!=='https:'||u.port||u.search||u.hash||u.username||u.password||!/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(u.hostname)||Object.values(fleet79).some(h=>u.hostname===h||u.hostname.endsWith('.'+h)))return reply(503);
+  rows.push({site,name:labels79[site],source:u.href,domain:u.hostname,target:'https://'+fleet79[site]+path,topic,evidence,action});
+ }
+ return reply(200,JSON.stringify({day:current.day,rows}));
+}
 async function drafts88(req,env){
  if(req.method!=='GET')return reply(405);
  if(!auth(req,'READ_KEY',env))return reply(401);
@@ -1274,6 +1290,7 @@ async function handle(req,env,html){
   if(url.pathname==='/v1/gsc')return gsc77(req,env);
   if(url.pathname==='/v1/rollout84')return check84(req,env);
   if(url.pathname==='/v1/recovery83')return check83(req,env);
+  if(url.pathname==='/v1/competitors91')return report91(req,env);
   if(url.pathname==='/v1/drafts88')return drafts88(req,env);
   if(url.pathname==='/v1/seo79')return report79(req,env);
   if(url.pathname==='/v1/ai')return ai74(req,env);

@@ -97,3 +97,7 @@ await run("load88(seq79-1);clear79()");
 await new Promise(resolve=>setImmediate(resolve));
 assert.equal(nodes.articles88.children.length,0);
 console.log('PASS RC88 rendering and session reset');
+ctx.fetch=async()=>Response.json({day:'2026-12-28',rows:releases84.map(x=>({...x,source:'https://example.org/',target:'https://example.com/'}))});
+await run("secret='sample';load91(seq79)");
+assert.equal(nodes.research91.children.at(-1).children.length,12);
+nodes.stop.onclick();assert.ok(nodes.research91.hidden);assert.equal(nodes.research91.children.length,0);
