@@ -823,6 +823,54 @@ export function compare87(previous,current){
    weight:Math.max(old?.impressions||0,now?.impressions||0),low:Math.min(old?.impressions||0,now?.impressions||0)<30};
  }).sort((x,y)=>y.weight-x.weight||x.term.localeCompare(y.term)).slice(0,5);
 }
+export function discover88(host,previous,current){
+ const group=rows=>{
+  const map=new Map();
+  for(const row of rows){
+   const [name,url]=Array.isArray(row?.keys)?row.keys:[];
+   const term=typeof name==='string'?name.normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase():'';
+   if(!/^[\p{L}\p{M}\d .+()_-]{2,90}$/u.test(term)||!/\p{L}/u.test(term)||/(?:\p{N}\D*){7}|https?|www\.|password|token|รหัสผ่าน|เบอร์โทร|เลขบัญชี/iu.test(term))continue;
+   const n=row.impressions;
+   if(!Number.isSafeInteger(n)||n<1)continue;
+   let page;
+   try{
+    const u=new URL(url);
+    if(!['https://'+host,'https://www.'+host].includes(u.origin)||u.username||u.password||u.search||u.hash)continue;
+    page=decodeURIComponent(u.pathname).normalize('NFC').replace(/\/+$/,'')||'/';
+   }catch{continue}
+   const x=map.get(term)||{term,n:0,pages:new Set()};
+   x.n+=n;x.pages.add(page);map.set(term,x);
+  }
+  return map;
+ };
+ const before=group(previous),now=group(current),out=[];
+ if(!before.size)return null;
+ for(const {term,n,pages} of now.values()){
+  const old=before.get(term)?.n;
+  if(n<10||(old&&(n<old*1.5||n-old<10)))continue;
+  const gap=pages.size>1?'ตรวจหน้าเนื้อหาซ้ำก่อนเพิ่มบทความ':pages.has('/')?'ตรวจว่ามีหน้าตอบคำถามเฉพาะแล้วหรือยัง':'ตรวจหัวข้อย่อยที่ยังขาดในหน้าเดิม';
+  out.push({term,n,old:old??null,gap});
+ }
+ return out.sort((a,b)=>b.n-a.n).slice(0,5);
+}
+async function drafts88(req,env){
+ if(req.method!=='GET')return reply(405);
+ if(!auth(req,'READ_KEY',env))return reply(401);
+ try{
+  const {results}=await env.DB.prepare('SELECT day,site,slug,payload FROM rc88_drafts WHERE day=(SELECT max(day) FROM rc88_drafts) ORDER BY site LIMIT 13').all();
+  const rows=[];
+  for(const {day,site,slug,payload} of results){
+   if(!Object.hasOwn(fleet79,site)||!/^\d{4}-\d\d-\d\d$/.test(day)||new Date(day).toISOString().slice(0,10)!==day||!/^[a-z0-9-]{3,96}$/.test(slug))continue;
+   const d=JSON.parse(payload);
+   if(d.site!==site||d.slug!==slug||!['title','description','keyword','gap','body'].every(k=>typeof d[k]==='string'&&d[k].trim()&&d[k].length<=(k==='body'?16000:500)))continue;
+   const {title,description,keyword,gap,body}=d;
+   const links=[...body.matchAll(/\[[^\]\n]+\]\((https:\/\/[^\s()]+)\)/g)];
+   if(links.length!==2||new Set(links.map(m=>m[1])).size!==2||links.some(m=>!m[1].startsWith('https://'+fleet79[site]+'/')||/[?#\\]/.test(m[1])))continue;
+   rows.push({day,site,name:labels79[site],slug,title,description,keyword,gap,body});
+  }
+  return reply(200,JSON.stringify({rows}));
+ }catch{return reply(503)}
+}
 const consoleHtml77=String.raw`<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; script-src 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://accounts.google.com/gsi/ https://www.googleapis.com; frame-src https://accounts.google.com/gsi/; form-action 'none'">
 <title>AMPHON • Search Console ทุกเว็บไซต์</title>
@@ -831,15 +879,15 @@ const consoleHtml77=String.raw`<!doctype html><html lang="th"><meta charset="utf
 #dates82,#results82{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:10px}#dates82 label,#results82 small{display:block}#results82 article{border-left:4px solid teal;margin:0;padding:14px}#dates82 input{display:block;padding:6px;margin:4px 0}</style><main><header><small>AMPHON AI OPS / SEARCH CONSOLE</small><h1>ผลค้นหา Google ทุกเว็บไซต์</h1>
 <p>อ่านข้อมูลด้วยบัญชี Google ของคุณ ใช้เฉพาะสิทธิ์อ่าน ไม่ต้องกรอก READ_KEY ข้อมูลคงอยู่ในแท็บนี้จนกว่าจะล้างหรือปิดหน้า</p>
 <button id="login">เชื่อมต่อ Google Search Console</button><button id="clear">ล้างข้อมูล</button><a href="/">Dashboard</a>
-</header><section><h2>RC87.1 · ติดตามอันดับ 12 เว็บ</h2>
+</header><section><h2>RC88 · ติดตามอันดับ 12 เว็บ</h2>
 <p id="state87" role="status">เชื่อมต่อ Google เพื่อเปรียบเทียบอันดับ</p>
 <p>ติดตาม 8 หน้าเนื้อหาและอีก 4 หน้าแรก • เปรียบเทียบคำค้นเดียวกันบนหน้าเดิมในสองช่วง 28 วัน อันดับเฉลี่ยยิ่งน้อยยิ่งดี</p>
 <small>แสดงไม่เกิน 5 คำตามการแสดงผล จากตัวอย่างสูงสุด 1,000 คำต่อช่วง • ขีดหมายถึงไม่มีข้อมูล • ช่วงที่รวมวันก่อนเผยแพร่ยังใช้วัดผลการแก้ไขไม่ได้</small>
-<style>#list87{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:10px;overflow-wrap:anywhere}#list87 article{border-top:4px solid teal;margin:0}#list87 a{display:block}#list87 p{margin:10px 0 0}</style><div id="list87"></div></section><section><h2>RC87.1 · คำค้นและหน้าที่ควรปรับ</h2>
+<style>#list87{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:10px;overflow-wrap:anywhere}#list87 article{border-top:4px solid teal;margin:0}#list87 a{display:block}#list87 p{margin:10px 0 0}</style><div id="list87"></div></section><section><h2>RC88 · คำค้นและหน้าที่ควรปรับ</h2>
 <p id="state86" role="status">เชื่อมต่อเพื่อดูข้อมูล 12 เว็บ</p>
 <p>เลือกหน้าภายในที่แสดงผลตั้งแต่ 30 ครั้ง อันดับ 4–20 และ CTR ต่ำกว่า 5% จากตัวอย่าง 5,000 คู่คำค้นและหน้าต่อเว็บ • สูงสุด 4 หน้าต่อเว็บ</p>
 <small>ตรวจเนื้อหาและลิงก์บนเว็บจริงก่อนทำร่างใน GitHub • เว้นหน้าแรกที่กำลังวัดผล</small>
-<div id="list86" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));overflow-wrap:anywhere"></div></section><section><h2>RC87.1 • ประสิทธิภาพหน้าแรก 12 เว็บไซต์</h2><p>เชื่อมต่อ Google เพื่อเทียบ 28 วันล่าสุดกับ 28 วันก่อนหน้า เฉพาะหน้าแรก HTTPS ข้อมูลสิ้นสุดก่อนวันนี้ 3 วันตามเวลาแปซิฟิก การเปลี่ยนแปลงอาจมีหลายสาเหตุ</p><details><summary>ระบุวันเผยแพร่จริงเพื่อวัดผลก่อนและหลัง</summary><p>ใส่วันที่เว็บขึ้นจริงตามเวลาแปซิฟิกก่อนเชื่อมต่อ ระบบจะเว้นวันเผยแพร่และรอข้อมูลหลังเผยแพร่ครบ 28 วัน ช่องว่างใช้ดูแนวโน้มเท่านั้น</p><div id="dates82"></div></details><div id="results82"></div></section><section><p id="status" role="status">เลือกบัญชีที่ดูแลเว็บไซต์เพื่อเริ่มตรวจ</p><p id="warn"></p><small>ข้อมูลเว็บ 28 วัน สิ้นสุด 3 วันก่อนตามเวลาแปซิฟิก • รวมพร็อพเพอร์ตี้ซ้ำใต้โดเมนที่ยืนยันแล้ว • รายการคำค้นและหน้าเว็บคัดจาก 500 แถวแรกตามคลิก</small></section><section hidden id="queue78" style="overflow-wrap:anywhere"><small>RC78.1 / แผนงาน SEO</small><h2>หน้าที่ควรตรวจเป็นลำดับแรก</h2><p id="summary78"></p><p>คัดจากหน้าแสดงผลอย่างน้อย 30 ครั้ง และ CTR ต่ำกว่า 2% รวมตามเส้นทางโดยไม่แสดงพารามิเตอร์ ตัวเลขเป็นผลรวมในตัวอย่าง อาจต่างจากยอดรวมของเว็บไซต์</p><div id="jobs78"></div><button disabled id="save78">ดาวน์โหลดแผนงานทั้งหมด JSON</button><small>วิเคราะห์ในเบราว์เซอร์ • ยังไม่มีการแก้หน้าเว็บหรือส่งข้อมูลให้ AI</small></section><div id="cards"></div></main>
+<div id="list86" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));overflow-wrap:anywhere"></div></section><section><h2>RC88 • ประสิทธิภาพหน้าแรก 12 เว็บไซต์</h2><p>เชื่อมต่อ Google เพื่อเทียบ 28 วันล่าสุดกับ 28 วันก่อนหน้า เฉพาะหน้าแรก HTTPS ข้อมูลสิ้นสุดก่อนวันนี้ 3 วันตามเวลาแปซิฟิก การเปลี่ยนแปลงอาจมีหลายสาเหตุ</p><details><summary>ระบุวันเผยแพร่จริงเพื่อวัดผลก่อนและหลัง</summary><p>ใส่วันที่เว็บขึ้นจริงตามเวลาแปซิฟิกก่อนเชื่อมต่อ ระบบจะเว้นวันเผยแพร่และรอข้อมูลหลังเผยแพร่ครบ 28 วัน ช่องว่างใช้ดูแนวโน้มเท่านั้น</p><div id="dates82"></div></details><div id="results82"></div></section><section><p id="status" role="status">เลือกบัญชีที่ดูแลเว็บไซต์เพื่อเริ่มตรวจ</p><p id="warn"></p><small>ข้อมูลเว็บ 28 วัน สิ้นสุด 3 วันก่อนตามเวลาแปซิฟิก • รวมพร็อพเพอร์ตี้ซ้ำใต้โดเมนที่ยืนยันแล้ว • รายการคำค้นและหน้าเว็บคัดจาก 500 แถวแรกตามคลิก</small></section><section hidden id="queue78" style="overflow-wrap:anywhere"><small>RC78.1 / แผนงาน SEO</small><h2>หน้าที่ควรตรวจเป็นลำดับแรก</h2><p id="summary78"></p><p>คัดจากหน้าแสดงผลอย่างน้อย 30 ครั้ง และ CTR ต่ำกว่า 2% รวมตามเส้นทางโดยไม่แสดงพารามิเตอร์ ตัวเลขเป็นผลรวมในตัวอย่าง อาจต่างจากยอดรวมของเว็บไซต์</p><div id="jobs78"></div><button disabled id="save78">ดาวน์โหลดแผนงานทั้งหมด JSON</button><small>วิเคราะห์ในเบราว์เซอร์ • ยังไม่มีการแก้หน้าเว็บหรือส่งข้อมูลให้ AI</small></section><div id="cards"></div></main>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script>
 const by=id=>document.getElementById(id);
@@ -1012,6 +1060,7 @@ async function track87(primary,get,valid,end){
  await Promise.all([next(),next(),next()]);
  if(valid())status.textContent=dates.before.startDate+' – '+dates.before.endDate+' เทียบกับ '+dates.after.startDate+' – '+dates.after.endDate+' • อ่านได้ '+seen+'/12 • มีคำค้นตรงกัน '+matched+' เว็บ';
 }
+const discoverClient88=${discover88.toString()};
 const rank86=${growth86.toString()};
 async function collect86(primary,get,valid,dates){
  const jobs=properties82(primary);
@@ -1036,6 +1085,18 @@ async function collect86(primary,get,valid,dates){
      add(card,'p',x.term+' • '+stats({...x,ctr:x.clicks/x.impressions}));
      add(card,'small',x.topic);
     }
+    add(card,'h3','โอกาสจากคำค้น • 28 วันเทียบช่วงก่อน');
+    try{
+     const past=await get(endpoint+'/'+encodeURIComponent(match.prop)+'/searchAnalytics/query',{...windows82(dates.endDate,'').before,type:'web',dataState:'final',dimensions:['query','page'],rowLimit:5000});
+     if(!valid())return;
+     const ideas=discoverClient88(host,past.rows||[],res.rows||[]);
+     if(!ideas)add(card,'p','ข้อมูลช่วงก่อนไม่พอเปรียบเทียบ');
+     else if(!ideas.length)add(card,'p','ยังไม่มีคำที่เข้าเกณฑ์');
+     else for(const x of ideas){
+      add(card,'p',x.term+' • '+(x.old===null?'เพิ่งพบในตัวอย่าง • ':x.old+' → ')+x.n+' ครั้งที่แสดง');
+      add(card,'small',x.gap);
+     }
+    }catch{if(valid())add(card,'p','อ่านข้อมูลช่วงก่อนไม่สำเร็จ')}
    }catch{if(valid())add(card,'p','อ่านคู่คำค้นไม่ได้ โปรดตรวจสิทธิ์')}
   }
  }
@@ -1099,6 +1160,7 @@ async function handle(req,env,html){
   if(url.pathname==='/v1/gsc')return gsc77(req,env);
   if(url.pathname==='/v1/rollout84')return check84(req,env);
   if(url.pathname==='/v1/recovery83')return check83(req,env);
+  if(url.pathname==='/v1/drafts88')return drafts88(req,env);
   if(url.pathname==='/v1/seo79')return report79(req,env);
   if(url.pathname==='/v1/ai')return ai74(req,env);
   if(url.pathname==='/v1/verify')return verify62(req,env);
