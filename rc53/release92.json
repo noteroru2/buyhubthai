@@ -16,8 +16,8 @@
     "anchor": "กล่องและอุปกรณ์มีผลต่อราคาหรือไม่",
     "pr": 17,
     "base": "9ad1e4863f29d9bac7b2e34e815ef8bbbc436428",
-    "head": "73a095b6d32e51b89e2598b4d7750d906fb4ed0f",
-    "commit": null,
+    "head": "2d19f46a2b8e6b38b6a19575418819a567a80f6e",
+    "commit": "8dbf896bb514e7a39907ada62841c42660ce8c9b",
     "previewJob": null,
     "hashes": {
       "src/pages/guides/korat-verify-before-shipping.astro": "08b31bfbece698ddf1d50846808a8aac5dcaada7119c2139ae0ac2c3c4c2ec53",
@@ -42,8 +42,8 @@
     "anchor": "ช่องทางติดต่อนัดหมาย",
     "pr": 18,
     "base": "f26f9704a007f14426546eb42d755738599fabb5",
-    "head": "fea1bcbfe1d856f00c4c394c49877d313dac8d5e",
-    "commit": null,
+    "head": "0cabc5e044c068796163dd7709aaad2a9851f0a2",
+    "commit": "dd8c015a90c21a6498aa3c770ff3696f8b0997a5",
     "previewJob": null,
     "hashes": {
       "src/pages/guides/khonkaen-phone-meeting-point.astro": "a8498888443505813780384a4ae4adb7e3fb44cc22a683afd07abaf2ee083f18",
@@ -71,6 +71,7 @@
     "head": "64a1a9f9e382feb1fb9066685a06f2d09d745cd4",
     "commit": "d557b3c0134cabf57b9ba3c75a68e05cf26e2afd",
     "previewJob": null,
+    "retry": "1569be653e8e4e41bac3e75f9b4f2fe616eacde9",
     "hashes": {
       "src/pages/guides/android-dark-screen-evidence.astro": "46aa26f352d8b7e2c5c04f42784dafc44e8c32a560457c479c844f0613356f9f",
       "package.json": "d9f759ed9214fe1d9e7c993f40750fd18f1330a92ffa580e364530171a4ec87b",
@@ -97,6 +98,7 @@
     "head": "bd673cc316be3fc8e872a3616025cb6d3902e776",
     "commit": "8a57084dafd551b8e1aede0d8a562922606b66da",
     "previewJob": null,
+    "retry": "e0cce213a656107236b4964dcd6ab05a8d473b36",
     "hashes": {
       "src/pages/guides/bridge-camera-zoom-test.astro": "0171500ba9ef5e1964f6970f1a9f9b7e55f50d21cf9cdb3021fdfcdb5d9892f9",
       "package.json": "9ee09bee6dd3cbe6b8a5046943eedcf5d0cc83c77ff8698253070ce78bae6a28",
@@ -120,8 +122,8 @@
     "anchor": "ขั้นตอนการขายกับ BuyHub",
     "pr": 54,
     "base": "d6680caa1246387a446931511c3fd7e14626a31a",
-    "head": "faadf212ce512060625971b0c4fa8968d5100f8e",
-    "commit": null,
+    "head": "f0ec7aaab62d095fcac038dbaa96f30e583d8015",
+    "commit": "361ec26dde4f146512e6399af8617e6cab67323d",
     "previewJob": null,
     "hashes": {
       "src/pages/guides/office-pc-lot-reconciliation.astro": "f197a4b0a69397644f5a26b615b519de2c58d958b2774a0a3e776e66db156e89",
@@ -298,6 +300,8 @@
     "head": "a16586f44fa027974e4b39567e9748e3ebfe929f",
     "commit": "acd28480c3d7dea0e7cb4c306fab327712d6172e",
     "previewJob": 161478346728,
+    "previousWorker": "68fd67d1",
+    "worker": "dd3dcf2d",
     "hashes": {
       "src/pages/guides/mixed-devices-one-offer.astro": "4f51293f98ce46d6986ea5f87268737c1096d462b95273f721c8c8b14c75e77d",
       "scripts/content-copy-audit.mjs": "4846ad6b03dd0c57a2dda3f6eb938bcae343e7279e17255e94455f80df43a98a"
