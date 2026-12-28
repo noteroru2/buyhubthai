@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/rc62-preview.mjs",
+    "build": "astro build && node scripts/rc62-preview.mjs && node scripts/rc92-preview.mjs",
     "images:og": "node scripts/generate-og-images.mjs",
     "check:wordcount": "node scripts/check-public-word-count.mjs",
     "check:blog-unique": "node scripts/check-blog-uniqueness.mjs",
