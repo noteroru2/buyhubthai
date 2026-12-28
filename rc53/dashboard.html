@@ -1,4 +1,4 @@
-<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'"><title>AMPHON • RC96 | วิเคราะห์คลิก LINE</title>
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'"><title>AMPHON • RC97 | วิเคราะห์คลิก LINE</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:#163042;font:15px/1.6 Tahoma,Arial,sans-serif}main{max-width:1180px;margin:auto;padding:24px}header,.flex,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header,.flex{flex-wrap:wrap}header{margin-bottom:20px}strong{letter-spacing:2px}strong i{color:#08795e}small,label{font-size:13px;color:#50667a}button,select,input{background:white;color:inherit;border:1px solid #cfdae1;border-radius:9px;padding:9px 13px;font:inherit;max-width:100%}button,select,summary{cursor:pointer}button:hover{border-color:#04946d}button:disabled{opacity:.5}#pick{background:#006c55;color:white}section,article,details{border:1px solid #dde6eb;border-radius:17px;background:white;padding:20px;min-width:0}section{color:#effffa;background:#102f40;border:0;padding:26px}section small{color:#b6ced8}h1,h2,p{margin:0}h1{font-size:clamp(23px,4vw,34px)}h2{font-size:17px;margin-bottom:14px}#mode{color:#91f1cc;font-weight:bold}#mode.demo{color:#ffce71}.grid{display:grid;gap:15px;grid-template-columns:repeat(2,minmax(0,1fr));margin:15px 0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:20px;border-top:1px solid #345263;padding-top:17px}.stats b{display:block;font-size:28px;line-height:1.35}#filters{margin:16px 0;justify-content:flex-start}label>*{display:block;margin-top:3px}#filters button{align-self:end}.row{margin-top:11px;font-size:14px;overflow-wrap:anywhere}.row b{white-space:nowrap}progress{display:block;width:100%;height:8px;border:0;border-radius:6px;overflow:hidden;background:#e9f0f3;margin-top:4px}progress::-webkit-progress-bar{background:#e9f0f3}progress::-webkit-progress-value{background:#099678;border-radius:6px}progress::-moz-progress-bar{background:#099678}.rank{max-height:340px;overflow:auto;padding-right:5px}.hint{background:#e3f4ef;border-color:#c5e5da}.hint p{margin:8px 0}.chart{display:flex;overflow:auto;gap:8px}.col{flex:1;min-width:54px;text-align:center;font-size:12px}.bar{background:#3474ac;border-radius:6px 6px 0 0;width:70%;margin:4px auto}.axis{height:135px;display:flex;flex-direction:column;justify-content:flex-end}details{margin-top:15px}summary{font-weight:bold}li{margin-top:6px}#note{margin-top:10px;color:#52697b;overflow-wrap:anywhere}footer{margin:18px 0}code{overflow-wrap:anywhere}@media(max-width:740px){main{padding:13px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}section,article{padding:16px}.flex{gap:7px}button,select,input{padding:7px;font-size:14px}}
 #weekly{margin-top:16px}#weekly table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;margin:12px 0}#weekly th,#weekly td{padding:10px;border-bottom:1px solid #e0e8ed}#weekly th:first-child,#weekly td:last-child{text-align:left}#weekly thead{background:#eef6fa}#weekly .up{color:#006748}#weekly .down{color:#a23e1b}
@@ -102,13 +102,14 @@
 .review81{border:1px solid #c8ded7;border-radius:10px;padding:12px;display:grid;grid-template-columns:1fr auto;gap:6px;background:#f6fbf9}
 .review81 strong{grid-column:1/-1}.review81 a{color:#075d54}.review81 small{color:#495b60}.review81.failed{background:#fff6ee;border-color:#ebc4a3}.review81.failed small{color:#963e13}
 </style>
-<main><header><strong>AMPHON <i>•</i> OPS <small> / RC96</small></strong><div class="flex"><a href="/search-console" style="background:white;color:#155e54;padding:8px 12px;border-radius:8px">วิเคราะห์ SEO และคำค้นซ้อน 12 เว็บ</a><button id="demo">ดูตัวอย่าง</button><button id="pick">＋ นำเข้าข้อมูล RC51</button><input hidden multiple type="file" id="file" accept=".json,.ndjson,.jsonl,.log,.txt"></div></header>
-<article style="margin-bottom:16px"><h2>ฐานข้อมูลกลาง · 5 เว็บไซต์</h2>
+<main><header><strong>AMPHON <i>•</i> OPS <small> / RC97</small></strong><div class="flex"><a href="/search-console" style="background:white;color:#155e54;padding:8px 12px;border-radius:8px">วิเคราะห์ SEO และคำค้นซ้อน 12 เว็บ</a><button id="demo">ดูตัวอย่าง</button><button id="pick">＋ นำเข้าข้อมูล RC51</button><input hidden multiple type="file" id="file" accept=".json,.ndjson,.jsonl,.log,.txt"></div></header>
+<article style="margin-bottom:16px"><h2>รายงานคลิกเดิม 5 เว็บ · สมุดดีล 12 เว็บ</h2>
 <div class="flex"><label>คีย์อ่านรายงาน (READ_KEY)<input type="password" id="key" autocomplete="off" maxlength="128" placeholder="0–9 และ a–f รวม 64 ตัว"></label>
 <label>จากวันที่<input type="date" id="from"></label><label>ถึงวันที่<input type="date" id="to"></label>
 <button id="load">เชื่อมต่อ / อัปเดต</button><button id="stop">ออกจากระบบ</button></div>
 <small id="live" role="status">เริ่มต้น 30 วันล่าสุดตามเวลาไทย • คีย์อยู่ในหน่วยความจำของแท็บนี้เท่านั้น</small></article><section><div id="mode"></div><h1>วิเคราะห์การคลิก LINE</h1><small id="range"></small><div class="stats" id="stats"></div></section>
 <p id="note" role="status"></p>
+<article id="ledger97" hidden style="margin:16px 0;border-top:4px solid #106755"></article>
 <article id="triage66" hidden><div class="flex"><h2>ลำดับตรวจสอบ 5 เว็บไซต์</h2><button id="toggle68" disabled>ดูรายงาน 24 ชม.</button><button id="export67" disabled>ดาวน์โหลดสรุป 5 เว็บ (CSV)</button></div>
 <strong id="summary66" role="status"></strong><small id="when66"></small>
 <div id="list66"></div>
@@ -230,7 +231,7 @@
 <li>หรือใช้ไฟล์ JSON สรุปจาก <code>node scripts/rc51-report.mjs &lt; logs.ndjson &gt; report.json</code> ซึ่งคัด Production มาแล้ว ห้ามใช้ช่วงเวลาซ้อนกันในเว็บเดียวกันหรือรวมยอดจาก GA4 เข้ามาอีก</li>
 <li>การนำเข้าสำเร็จจะแทนชุดเดิม ไฟล์อยู่ในหน่วยความจำของเบราว์เซอร์เท่านั้น ปิดหน้าเพื่อล้างข้อมูล ใช้ไฟล์ที่ตัดข้อมูลส่วนตัวออกแล้ว ขนาดรวมไม่เกิน 25 MB</li>
 <li>ตัวเลขเป็นจำนวนครั้งที่คลิก อาจขาดช่วงตามอายุ Logs การตั้งค่าความเป็นส่วนตัวและการส่งข้อมูล หน้าไม่มีคลิกจะไม่ปรากฏ การคำนวณอัตราคลิกต้องมีจำนวนการแสดงปุ่มด้วย หมวดสินค้าอิงชื่อหน้า คำแนะนำใช้กฎจากยอดที่เลือก</li></ol></details>
-<footer><small>AMPHON TRADING · RC96 &nbsp; / &nbsp; อ่านข้อมูลจากเซิร์ฟเวอร์เดียวกัน • รีเฟรชทุก 5 นาที</small></footer></main>
+<footer><small>AMPHON TRADING · RC97 &nbsp; / &nbsp; อ่านข้อมูลจากเซิร์ฟเวอร์เดียวกัน • รีเฟรชทุก 5 นาที</small></footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), sites={buyhubthai:'BuyHubThai',camera:'รับซื้อกล้องมือสอง',khonkaen:'ขอนแก่น',ubon:'อุบล',korat:'โคราช'},products={general:'ทั่วไป',tablet:'แท็บเล็ต',notebook:'โน้ตบุ๊ก',phone:'มือถือ',camera:'กล้อง',game:'เกม',gpu:'การ์ดจอ',display:'จอภาพ',printer:'เครื่องพิมพ์',audio:'เครื่องเสียง',computer:'คอมพิวเตอร์',watch:'นาฬิกา',drone:'โดรน'},buttons={header:'เมนูบน',hero:'ส่วนเปิดหน้า',sticky:'แถบติดหน้าจอ',floating:'ปุ่มลอย',sidebar:'ด้านข้าง',content:'ในเนื้อหา',bottom:'ท้ายเนื้อหา',footer:'ส่วนท้ายเว็บ'};
@@ -1048,6 +1049,168 @@ async function load88(ticket){
   }
  }catch{if(ticket===seq79)root.textContent='โหลดร่างบทความไม่ได้ กรุณารีเฟรช'}
 }
+function summary97(rows,sites,month,filter,today){
+ const period=date=>!!date&&(!month||date.startsWith(month));
+ const stats=sites.map(({site,name,topic})=>{
+  const all=rows.filter(r=>r.site===site&&r.state!=='void'&&(!filter||r.source===filter));
+  const leads=all.filter(r=>period(r.lead)),won=leads.filter(r=>r.bought);
+  const sales=all.filter(r=>period(r.sold)),stock=all.filter(r=>r.state==='stock');
+  const sum=(arr,k)=>arr.reduce((s,x)=>s+x[k],0);
+  const revenue=sum(sales,'price'),profit=revenue-sum(sales,'cost')-sum(sales,'extra');
+  const aged=stock.filter(r=>Date.parse(today)-Date.parse(r.bought)>=30*86400000).length;
+  const opened=leads.filter(x=>x.state==='open').length;
+  const advice=profit<0?'ตรวจรายการขายขาดทุน':aged?'ทบทวนสินค้าค้าง ≥ 30 วัน '+aged+' รายการ':opened?'ติดตามดีลเปิด '+opened+' รายการ':leads.length>=10&&!won.length?'ตรวจเหตุผลที่ไม่รับซื้อ':sales.length?'ตรวจต้นทุนก่อนเพิ่มงบ':'รอข้อมูลเพิ่ม';
+  return {site,name,topic,leads:leads.length,won:won.length,sales:sales.length,revenue,profit,stock:stock.length,capital:sum(stock,'cost')+sum(stock,'extra'),advice};
+ });
+ return stats.sort((a,b)=>b.profit-a.profit||b.sales-a.sales||b.leads-a.leads);
+}
+const money97=n=>(n/100).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+function satang97(v){
+ if(!/^\d{1,9}(?:\.\d{1,2})?$/.test(v))throw Error('กรอกจำนวนเงิน 0–999,999,999.99 บาท ไม่เกิน 2 ตำแหน่ง');
+ const [n,p='']=v.split('.');return Number(n)*100+Number(p.padEnd(2,'0'));
+}
+let book97=null;
+function clear97(){
+ book97=null;const root=$('ledger97');root.replaceChildren();root.hidden=true;
+}
+function start97(){
+ const root=$('ledger97');
+ if(!root.hidden)return;
+ root.hidden=false;
+ const title=add(root,'h2','RC97 · ลูกค้าที่ทักจริงและกำไรจากการขาย');
+ add(root,'p','บันทึกเอง 1 รายการต่อดีล ใช้รหัสสุ่มแทนชื่อ เบอร์โทร และข้อความลูกค้า ข้อมูลแยกตามสมุดและสภาพแวดล้อม');
+ const bar=add(root,'div','flex'),pass=add(bar,'input','');pass.type='password';pass.placeholder='คีย์สมุด 64 ตัว';pass.autocomplete='off';pass.setAttribute('aria-label','คีย์สมุด');
+ const open=add(bar,'button','เปิดสมุด'),create=add(bar,'button','สร้างคีย์สมุดใหม่'),lock=add(bar,'button','ล็อกสมุด');
+ const status=add(root,'p','เก็บคีย์สมุดไว้ในที่ปลอดภัย หากหายจะเปิดข้อมูลเดิมไม่ได้');status.setAttribute('role','status');
+ const view=add(root,'div','');
+ const reset=()=>{clear97();start97()};
+ lock.onclick=reset;
+ create.onclick=()=>{
+  if(pass.value)return void(status.textContent='ล้างช่องคีย์เดิมก่อนสร้างคีย์ใหม่');
+  pass.type='text';pass.value=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
+  status.textContent='คัดลอกคีย์เก็บไว้ก่อนเปิดสมุด ระบบไม่เก็บคีย์ในเบราว์เซอร์หลังออกจากระบบ';
+  pass.focus();pass.select();
+ };
+ open.onclick=async()=>{
+  if(!/^[a-f0-9]{64}$/.test(pass.value)||pass.value===secret)return void(status.textContent='ใช้คีย์สมุดที่สร้างแยกจาก READ_KEY');
+  const s=book97={key:pass.value,view,status,month:thaiDay(0).slice(0,7),filter:'',site:'',page:0};
+  pass.value='';pass.type='password';pass.disabled=open.disabled=create.disabled=true;
+  try{await refresh97(s)}catch(e){if(book97===s){book97=null;pass.disabled=open.disabled=create.disabled=false;status.textContent=e.message}}
+ };
+}
+async function request97(s,d){
+ if(s!==book97||!secret)throw Error('สมุดถูกล็อก');
+ const res=await fetch('/v1/ledger97',{method:d?'POST':'GET',headers:{authorization:'Bearer '+secret,'x-book-key':s.key,...(d?{'content-type':'application/json'}:{})},...(d?{body:JSON.stringify(d)}:{}),cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)});
+ if(!res.ok)throw Error(({400:'ตรวจสอบวันที่และจำนวนเงิน',403:'คีย์สมุดไม่ถูกต้อง',409:'ข้อมูลเปลี่ยนแล้ว กรุณาโหลดใหม่ก่อนแก้ไข',413:'สมุดเต็มหรือข้อมูลใหญ่เกินกำหนด'})[res.status]||'อ่านหรือบันทึกไม่ได้ ตรวจการเชื่อมต่อ');
+ return d?null:res.json();
+}
+async function refresh97(s){
+ const data=await request97(s);if(s!==book97)return;
+ s.data=data;s.status.textContent=(data.stage==='preview'?'Preview • ใช้เฉพาะข้อมูลทดสอบ':'Production')+' • '+data.rows.length+' ดีล'+(data.rows.length?'':' • สมุดว่าง โปรดตรวจคีย์หากคาดว่ามีข้อมูล');
+ render97(s);
+}
+function render97(s){
+ const {view,data}=s;view.replaceChildren();
+ const sources={guide:'บทความที่ติดตาม',site:'หน้าอื่นของเว็บ',unknown:'ไม่ทราบหน้า'};
+ const states={open:'กำลังคุย',lost:'ไม่รับซื้อ',stock:'ซื้อแล้ว รอขาย',sold:'ขายแล้ว'};
+ const names=Object.fromEntries(data.sites.map(x=>[x.site,x.name]));
+ function field(parent,title,type,v){
+  const label=add(parent,'label',title+' '),el=add(label,typeof type==='string'?'input':'select','');
+  if(typeof type==='string')el.type=type;
+  else for(const [value,name] of Object.entries(type))add(el,'option',name).value=value;
+  el.value=v;return el;
+ }
+ const filters=add(view,'div','flex');
+ const month=field(filters,'เดือน (ล้างเพื่อดูทั้งหมด)','month',s.month);
+ const source=field(filters,'ที่มา',{'':'ทุกหน้า',...sources},s.filter);
+ const refresh=add(filters,'button','โหลดข้อมูลใหม่');
+ refresh.onclick=()=>refresh97(s).catch(e=>s.status.textContent=e.message);
+ month.onchange=source.onchange=()=>{s.month=month.value;s.filter=source.value;s.page=0;render97(s)};
+ const stats=summary97(data.rows,data.sites,s.month,s.filter,data.today);
+ const total=k=>stats.reduce((a,x)=>a+x[k],0);
+ add(view,'h3','ทักจริง '+total('leads')+' ดีล • รับซื้อจากกลุ่มนี้ '+total('won')+' • ขาย '+total('sales')+' รายการ');
+ add(view,'p','ยอดขาย '+money97(total('revenue'))+' บาท • กำไรหลังต้นทุนตรง '+money97(total('profit'))+' บาท • ทุนจมในสต็อกปัจจุบัน '+money97(total('capital'))+' บาท');
+ const best=stats.find(x=>x.profit>0);
+ if(best)add(view,'p','กำไรสูงสุดในข้อมูลที่บันทึก • '+best.name+' • '+money97(best.profit)+' บาท'+(s.filter==='guide'?' • '+best.topic:''));
+ if(s.month){
+  const prior=new Date(Date.parse(s.month+'-01T00:00:00Z')-86400000).toISOString().slice(0,7);
+  const last=summary97(data.rows,data.sites,prior,s.filter,data.today);
+  const priorProfit=last.reduce((sum,x)=>sum+x.profit,0);
+  if(total('sales')&&last.some(x=>x.sales))add(view,'p','กำไรเทียบเดือน '+prior+' • ผลต่าง '+money97(total('profit')-priorProfit)+' บาท'+(s.month===data.today.slice(0,7)?' • เดือนนี้ยังไม่ครบ':''));
+ }
+ add(view,'small','นับดีลตามวันที่ทักและติดตามผลถึงปัจจุบัน ยอดขายและกำไรนับตามวันขาย กำไร = ราคาขาย − ราคาซื้อ − ค่าใช้จ่ายตรง ยังไม่หักค่าใช้จ่ายส่วนกลางและภาษี');
+ const wrap=add(view,'div','');wrap.style.overflowX='auto';
+ const table=add(wrap,'table',''),head=add(table,'tr','');
+ for(const col of ['เว็บไซต์','ทัก','รับซื้อ','รับซื้อ/ทัก','ขาย','ยอดขาย ฿','กำไร ฿','กำไร/ขาย','ทุนสต็อก ฿','แนะนำ'])add(head,'th',col);
+ for(const x of stats){
+  const tr=add(table,'tr','');
+  for(const n of [x.name,x.leads,x.won,x.leads?(x.won*100/x.leads).toFixed(1)+'%':'–',x.sales,money97(x.revenue),money97(x.profit),x.revenue?(x.profit*100/x.revenue).toFixed(1)+'%':'–',money97(x.capital),x.advice])add(tr,'td',String(n));
+  if(x.profit<0)tr.style.color='#a22c22';
+ }
+ const actions=add(view,'div','flex');
+ const addDeal=add(actions,'button','+ บันทึกดีลใหม่');
+ const site=field(actions,'ประวัติทุกเดือน',{'':'ทุกเว็บ',...names},s.site);
+ site.onchange=()=>{s.site=site.value;s.page=0;render97(s)};
+ const edit=add(view,'div','');
+ function form(r){
+  edit.replaceChildren();
+  const id=r?.id||crypto.randomUUID().replaceAll('-','');
+  add(edit,'h3',(r?'แก้ไข':'เพิ่ม')+'ดีล '+id.slice(0,10));
+  const grid=add(edit,'div','');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px;margin:12px 0';
+  const host=field(grid,'เว็บไซต์',{'':'เลือกเว็บไซต์',...names},r?.site||s.site);
+  const from=field(grid,'ที่มาที่ลูกค้ายืนยัน',sources,r?.source||s.filter||'unknown');
+  const lead=field(grid,'วันที่ทัก','date',r?.lead||data.today);
+  const state=field(grid,'สถานะ',states,r?.state||'open');
+  const bought=field(grid,'วันที่รับซื้อ','date',r?.bought||'');
+  const cash=(label,v)=>{const el=field(grid,label+' (บาท)','number',v==null?'':(v/100).toFixed(2));el.min=0;el.step='0.01';return el};
+  const cost=cash('ราคาซื้อ',r?.cost),extra=cash('ค่าใช้จ่ายตรง',r?.extra||0);
+  const sold=field(grid,'วันที่ขาย','date',r?.sold||''),price=cash('ราคาขาย',r?.price);
+  const topic=add(edit,'p','');
+  host.onchange=from.onchange=()=>{topic.textContent=from.value==='guide'?(data.sites.find(x=>x.site===host.value)?.topic||'เลือกเว็บเพื่อยืนยันบทความ'):''};host.onchange();
+  state.onchange=()=>{
+   for(const el of [cost,bought,extra])el.parentElement.hidden=!['stock','sold'].includes(state.value);
+   for(const el of [price,sold])el.parentElement.hidden=state.value!=='sold';
+  };state.onchange();
+  const buttons=add(edit,'div','flex'),msg=add(edit,'p','');msg.setAttribute('role','status');
+  const save=add(buttons,'button','บันทึก'),cancel=add(buttons,'button','ยกเลิก');
+  const remove=r?add(buttons,'button','ยกเลิกดีลที่ลงผิด'):null;
+  const toggles=[save,cancel,remove,addDeal,refresh,site,month,source,...editButtons,...pageButtons].filter(Boolean);
+  cancel.onclick=()=>edit.replaceChildren();
+  let pending=false;
+  async function submit(status){
+   if(pending||book97!==s)return;
+   const paid=['stock','sold'].includes(status),done=status==='sold';
+   try{
+    if(!host.value||!lead.value||paid&&!bought.value||done&&!sold.value)throw Error('เลือกเว็บและกรอกวันที่ให้ครบ');
+    if(status==='void'&&!confirm('ยกเลิกดีลนี้และนำออกจากยอดรวม? ประวัติเดิมยังอยู่ในระบบ'))return;
+    if(r&&status!=='void'&&((r.state==='sold'&&!done)||(r.state==='stock'&&!paid))&&!confirm('การเปลี่ยนสถานะจะนำยอดเดิมออกจากรายงาน ยืนยันหรือไม่?'))return;
+    const d={id,rev:(r?.rev||0)+1,site:host.value,source:from.value,lead:lead.value,state:status,bought:paid?bought.value:null,cost:paid?satang97(cost.value):null,extra:paid?satang97(extra.value):0,sold:done?sold.value:null,price:done?satang97(price.value):null};
+    const controls=toggles.filter(b=>!b.disabled);pending=controls;controls.forEach(b=>b.disabled=true);
+    await request97(s,d);
+    if(book97!==s)return;
+    msg.textContent='บันทึกแล้ว กำลังโหลดสรุป';
+    await refresh97(s);
+   }catch(e){msg.textContent=e.message}
+   finally{if(pending)pending.forEach(b=>b.disabled=false);pending=false}
+  }
+  save.onclick=()=>submit(state.value);if(remove)remove.onclick=()=>submit('void');
+  host.focus();
+ }
+ addDeal.onclick=()=>form(null);
+ const list=data.rows.filter(r=>(!s.site||r.site===s.site)&&(!s.filter||r.source===s.filter)),editButtons=[];
+ s.page=Math.min(s.page,Math.max(0,Math.ceil(list.length/20)-1));
+ const pageButtons=[],pager=add(view,'div','flex');
+ add(pager,'strong','ประวัติทุกเดือน • '+list.length+' ดีล • หน้า '+(s.page+1));
+ for(const [label,step] of [['ก่อนหน้า',-1],['ถัดไป',1]]){
+  const b=add(pager,'button',label);b.disabled=s.page+step<0||(s.page+step)*20>=list.length;
+  pageButtons.push(b);b.onclick=()=>{s.page+=step;render97(s)};
+ }
+ for(const r of list.slice(s.page*20,s.page*20+20)){
+  const line=add(view,'div','flex');
+  add(line,'span',r.id.slice(0,10)+' • '+r.lead+' • '+names[r.site]+' • '+sources[r.source]+' • '+states[r.state]+(r.sold?' • กำไร '+money97(r.price-r.cost-r.extra)+' บาท':''));
+  const b=add(line,'button','แก้ไข');b.onclick=()=>form(r);editButtons.push(b);
+ }
+}
 let session96=null;
 function clear96(){
  session96=null;
@@ -1276,7 +1439,7 @@ function arm84(ticket){
 }
 async function load79(){
  clear79();if(!['production','preview'].includes(stage)||!active||demo||stale||!secret)return;
- const ticket=seq79;void load95(ticket);void load96(ticket);
+ const ticket=seq79;start97();void load95(ticket);void load96(ticket);
  $('weekly79').hidden=false;$('status79').textContent='กำลังอ่านร่างล่าสุด…';
  try{
   const r=await fetch('/v1/seo79',{headers:{authorization:'Bearer '+secret},cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)});
@@ -1392,7 +1555,7 @@ $('save79').onclick=()=>{
  a.download='AMPHON-RC95-'+weeklyData79.day+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 };
 
-function clear74(){clear96();checked83=0;latest83=null;clear79();clear77();
+function clear74(){clear97();clear96();checked83=0;latest83=null;clear79();clear77();
  allowed76=false;$('mode76').value='standard';$('mode76').disabled=true;
  $('facts76').replaceChildren();seq74++;reportReady=false;dayAI='';$('ai74').hidden=true;$('run74').disabled=true;$('result74').textContent='';$('budget74').textContent='';
 }
