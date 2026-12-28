@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {compare87,serve} from './service.mjs';
+import {reverse87,content87} from './rollback87.mjs';
+import vm from 'node:vm';
+const term=(name,position,impressions=50)=>({keys:[name],position,impressions});
+const r=compare87([term('ขายกล้อง',8),term('old',7),term('test',2,10)],[term('ขายกล้อง',4),term('new',5),term('test',4),term('1234567890',1)]);
+assert.equal(r.length,4);
+assert.equal(r.find(x=>x.term==='ขายกล้อง').delta,4);
+assert.equal(r.find(x=>x.term==='test').delta,-2);
+assert.equal(r.find(x=>x.term==='test').low,true);
+assert.equal(r.filter(x=>x.delta===null).length,2);
+assert.equal(content87.length,8);
+for(const x of content87)assert.throws(()=>reverse87(x.site,'live',()=>''),'drift');
+const s=await (await serve(new Request('https://local/search-console'),{STAGE:'preview',DB:{}},'')).text();
+class El{append(){} replaceChildren(){}}
+const ctx=vm.createContext({URL,document:{getElementById:()=>new El(),createElement:()=>new El()},window:{addEventListener(){}}});
+vm.runInContext(s.split('<script>')[1].split('</script>')[0],ctx);
+const hosts=vm.runInContext('hosts82',ctx);
+let calls=0;
+ctx.get=async(url,p)=>{
+ const prop=decodeURIComponent(url.split('/sites/')[1].split('/')[0]);
+ const host=prop.slice(10),site=Object.keys(hosts).find(k=>hosts[k]===host);
+ const path=content87.find(x=>x.site===site)?.source||'/';
+ const regex=new RegExp(p.dimensionFilterGroups[0].filters[0].expression);
+ const full='https://'+host+path;
+ if(regex.test(full)&&regex.test(encodeURI(full))&&!regex.test(full+'extra')&&!regex.test(full.replace('.','X')))calls++;
+ return {rows:[term('test',5)]};
+};
+await vm.runInContext("track87(Object.values(hosts82).map(host=>({host,domain:true,prop:'sc-domain:'+host})),get,()=>true,'2026-12-24')",ctx);
+assert.equal(calls,24);
+console.log('PASS RC87 12 sites, 24 windows, path isolation, missing terms, rank changes, rollback drift');

@@ -805,6 +805,24 @@ export function growth86(host,rows){
  }
  return [...pages.values()].sort((a,b)=>b.score-a.score).slice(0,4);
 }
+export function compare87(previous,current){
+ function group(rows){
+  const m=new Map();
+  for(const x of rows){
+   const term=x.keys?.[0];
+   if(typeof term!=='string'||term.length>90||!/^([\p{L}\p{M}\d .+()_-]){2,}$/u.test(term)||/(?:\d[ .-]*){7}|https?|www\.|password|token|รหัสผ่าน|เบอร์โทร|เลขบัญชี/i.test(term))continue;
+   if(!Number.isSafeInteger(x.impressions)||x.impressions<1||!Number.isFinite(x.position)||x.position<1)continue;
+   m.set(term,x);
+  }
+  return m;
+ }
+ const a=group(previous),b=group(current);
+ return [...new Set([...a.keys(),...b.keys()])].map(term=>{
+  const old=a.get(term),now=b.get(term);
+  return {term,old:old?.position??null,now:now?.position??null,delta:old&&now?old.position-now.position:null,
+   weight:Math.max(old?.impressions||0,now?.impressions||0),low:Math.min(old?.impressions||0,now?.impressions||0)<30};
+ }).sort((x,y)=>y.weight-x.weight||x.term.localeCompare(y.term)).slice(0,5);
+}
 const consoleHtml77=String.raw`<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; script-src 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://accounts.google.com/gsi/ https://www.googleapis.com; frame-src https://accounts.google.com/gsi/; form-action 'none'">
 <title>AMPHON • Search Console ทุกเว็บไซต์</title>
@@ -813,11 +831,15 @@ const consoleHtml77=String.raw`<!doctype html><html lang="th"><meta charset="utf
 #dates82,#results82{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:10px}#dates82 label,#results82 small{display:block}#results82 article{border-left:4px solid teal;margin:0;padding:14px}#dates82 input{display:block;padding:6px;margin:4px 0}</style><main><header><small>AMPHON AI OPS / SEARCH CONSOLE</small><h1>ผลค้นหา Google ทุกเว็บไซต์</h1>
 <p>อ่านข้อมูลด้วยบัญชี Google ของคุณ ใช้เฉพาะสิทธิ์อ่าน ไม่ต้องกรอก READ_KEY ข้อมูลคงอยู่ในแท็บนี้จนกว่าจะล้างหรือปิดหน้า</p>
 <button id="login">เชื่อมต่อ Google Search Console</button><button id="clear">ล้างข้อมูล</button><a href="/">Dashboard</a>
-</header><section><h2>RC86.1 · คำค้นและหน้าที่ควรปรับ</h2>
+</header><section><h2>RC87.1 · ติดตามอันดับ 12 เว็บ</h2>
+<p id="state87" role="status">เชื่อมต่อ Google เพื่อเปรียบเทียบอันดับ</p>
+<p>ติดตาม 8 หน้าเนื้อหาและอีก 4 หน้าแรก • เปรียบเทียบคำค้นเดียวกันบนหน้าเดิมในสองช่วง 28 วัน อันดับเฉลี่ยยิ่งน้อยยิ่งดี</p>
+<small>แสดงไม่เกิน 5 คำตามการแสดงผล จากตัวอย่างสูงสุด 1,000 คำต่อช่วง • ขีดหมายถึงไม่มีข้อมูล • ช่วงที่รวมวันก่อนเผยแพร่ยังใช้วัดผลการแก้ไขไม่ได้</small>
+<style>#list87{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:10px;overflow-wrap:anywhere}#list87 article{border-top:4px solid teal;margin:0}#list87 a{display:block}#list87 p{margin:10px 0 0}</style><div id="list87"></div></section><section><h2>RC87.1 · คำค้นและหน้าที่ควรปรับ</h2>
 <p id="state86" role="status">เชื่อมต่อเพื่อดูข้อมูล 12 เว็บ</p>
 <p>เลือกหน้าภายในที่แสดงผลตั้งแต่ 30 ครั้ง อันดับ 4–20 และ CTR ต่ำกว่า 5% จากตัวอย่าง 5,000 คู่คำค้นและหน้าต่อเว็บ • สูงสุด 4 หน้าต่อเว็บ</p>
 <small>ตรวจเนื้อหาและลิงก์บนเว็บจริงก่อนทำร่างใน GitHub • เว้นหน้าแรกที่กำลังวัดผล</small>
-<div id="list86" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));overflow-wrap:anywhere"></div></section><section><h2>RC86.1 • ประสิทธิภาพหน้าแรก 12 เว็บไซต์</h2><p>เชื่อมต่อ Google เพื่อเทียบ 28 วันล่าสุดกับ 28 วันก่อนหน้า เฉพาะหน้าแรก HTTPS ข้อมูลสิ้นสุดก่อนวันนี้ 3 วันตามเวลาแปซิฟิก การเปลี่ยนแปลงอาจมีหลายสาเหตุ</p><details><summary>ระบุวันเผยแพร่จริงเพื่อวัดผลก่อนและหลัง</summary><p>ใส่วันที่เว็บขึ้นจริงตามเวลาแปซิฟิกก่อนเชื่อมต่อ ระบบจะเว้นวันเผยแพร่และรอข้อมูลหลังเผยแพร่ครบ 28 วัน ช่องว่างใช้ดูแนวโน้มเท่านั้น</p><div id="dates82"></div></details><div id="results82"></div></section><section><p id="status" role="status">เลือกบัญชีที่ดูแลเว็บไซต์เพื่อเริ่มตรวจ</p><p id="warn"></p><small>ข้อมูลเว็บ 28 วัน สิ้นสุด 3 วันก่อนตามเวลาแปซิฟิก • รวมพร็อพเพอร์ตี้ซ้ำใต้โดเมนที่ยืนยันแล้ว • รายการคำค้นและหน้าเว็บคัดจาก 500 แถวแรกตามคลิก</small></section><section hidden id="queue78" style="overflow-wrap:anywhere"><small>RC78.1 / แผนงาน SEO</small><h2>หน้าที่ควรตรวจเป็นลำดับแรก</h2><p id="summary78"></p><p>คัดจากหน้าแสดงผลอย่างน้อย 30 ครั้ง และ CTR ต่ำกว่า 2% รวมตามเส้นทางโดยไม่แสดงพารามิเตอร์ ตัวเลขเป็นผลรวมในตัวอย่าง อาจต่างจากยอดรวมของเว็บไซต์</p><div id="jobs78"></div><button disabled id="save78">ดาวน์โหลดแผนงานทั้งหมด JSON</button><small>วิเคราะห์ในเบราว์เซอร์ • ยังไม่มีการแก้หน้าเว็บหรือส่งข้อมูลให้ AI</small></section><div id="cards"></div></main>
+<div id="list86" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));overflow-wrap:anywhere"></div></section><section><h2>RC87.1 • ประสิทธิภาพหน้าแรก 12 เว็บไซต์</h2><p>เชื่อมต่อ Google เพื่อเทียบ 28 วันล่าสุดกับ 28 วันก่อนหน้า เฉพาะหน้าแรก HTTPS ข้อมูลสิ้นสุดก่อนวันนี้ 3 วันตามเวลาแปซิฟิก การเปลี่ยนแปลงอาจมีหลายสาเหตุ</p><details><summary>ระบุวันเผยแพร่จริงเพื่อวัดผลก่อนและหลัง</summary><p>ใส่วันที่เว็บขึ้นจริงตามเวลาแปซิฟิกก่อนเชื่อมต่อ ระบบจะเว้นวันเผยแพร่และรอข้อมูลหลังเผยแพร่ครบ 28 วัน ช่องว่างใช้ดูแนวโน้มเท่านั้น</p><div id="dates82"></div></details><div id="results82"></div></section><section><p id="status" role="status">เลือกบัญชีที่ดูแลเว็บไซต์เพื่อเริ่มตรวจ</p><p id="warn"></p><small>ข้อมูลเว็บ 28 วัน สิ้นสุด 3 วันก่อนตามเวลาแปซิฟิก • รวมพร็อพเพอร์ตี้ซ้ำใต้โดเมนที่ยืนยันแล้ว • รายการคำค้นและหน้าเว็บคัดจาก 500 แถวแรกตามคลิก</small></section><section hidden id="queue78" style="overflow-wrap:anywhere"><small>RC78.1 / แผนงาน SEO</small><h2>หน้าที่ควรตรวจเป็นลำดับแรก</h2><p id="summary78"></p><p>คัดจากหน้าแสดงผลอย่างน้อย 30 ครั้ง และ CTR ต่ำกว่า 2% รวมตามเส้นทางโดยไม่แสดงพารามิเตอร์ ตัวเลขเป็นผลรวมในตัวอย่าง อาจต่างจากยอดรวมของเว็บไซต์</p><div id="jobs78"></div><button disabled id="save78">ดาวน์โหลดแผนงานทั้งหมด JSON</button><small>วิเคราะห์ในเบราว์เซอร์ • ยังไม่มีการแก้หน้าเว็บหรือส่งข้อมูลให้ AI</small></section><div id="cards"></div></main>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script>
 const by=id=>document.getElementById(id);
@@ -870,6 +892,7 @@ by('save78').onclick=()=>{
 
 let current=0;
 function reset(){
+ by('list87').replaceChildren();by('state87').textContent='รอเชื่อมต่อ';
  by('list86').replaceChildren();by('state86').textContent='รอเชื่อมต่อ';
  by('results82').replaceChildren();tasks78=[];by('jobs78').replaceChildren();by('queue78').hidden=true;by('save78').disabled=true;current++;by('cards').replaceChildren();by('warn').textContent='';by('status').textContent='ล้างข้อมูลแล้ว';by('login').disabled=false;
 }
@@ -954,6 +977,41 @@ async function compare82(primary,get,valid,end,dates){
  await Promise.all([next(),next()]);
 }
 setup82();
+const compareTerms87=${compare87.toString()};
+const targets87={"korat": "/เกี่ยวกับเรา", "khonkaen": "/รับซื้อมือถือ-ขอนแก่น/", "ubon": "/บริการ/รับซื้อมือถือ-อุบล/", "camera": "/article/กล้องบริดจ์/", "amphon": "/บริการ/รับซื้อ-mac-mini", "trading": "/fixmobile-ubon/", "webuy": "/locations/bangkok/", "iphone": "/ตีราคาไอโฟน/"};
+async function track87(primary,get,valid,end){
+ const jobs=properties82(primary),dates=windows82(end,''),status=by('state87');
+ let seen=0,matched=0;
+ status.textContent='กำลังเปรียบเทียบอันดับ…';
+ async function next(){
+  while(valid()&&jobs.length){
+   const {site,host,match}=jobs.shift(),path=targets87[site]||'/';
+   const card=add(by('list87'),'article','');
+   add(card,'strong',labels82[site]);
+   const page=add(card,'a',path);page.href='https://'+host+path;page.target='_blank';page.rel='noopener noreferrer';
+   if(!match){add(card,'p','ไม่มีสิทธิ์อ่าน');continue}
+   try{
+    const base='https://'+host+path;
+    const variants=[...new Set([base,encodeURI(base)])];
+    const expression='^('+variants.map(v=>v.replace(/[.]/g,'\\.')).join('|')+')$';
+    const read=async range=>(await get(endpoint+'/'+encodeURIComponent(match.prop)+'/searchAnalytics/query',{...range,type:'web',dataState:'final',dimensions:['query'],rowLimit:1000,aggregationType:'byPage',dimensionFilterGroups:[{filters:[{dimension:'page',operator:'includingRegex',expression}]}]})).rows||[];
+    const a=await read(dates.before);if(!valid())return;
+    const b=await read(dates.after);if(!valid())return;
+    const list=compareTerms87(a,b);seen++;
+    if(list.some(x=>x.delta!==null))matched++;
+    if(!list.length)add(card,'p','ไม่มีคำค้นที่แสดงได้');
+    const pos=n=>n===null?'—':n.toFixed(2);
+    for(const x of list){
+     add(card,'p',x.term);
+     const change=x.delta===null?'ข้อมูลไม่ครบสองช่วง':Math.abs(x.delta)<0.005?'คงที่':(x.delta>0?'ดีขึ้น ':'ลดลง ')+Math.abs(x.delta).toFixed(2);
+     add(card,'small',pos(x.old)+' → '+pos(x.now)+' • '+change+(x.low&&x.delta!==null?' • ข้อมูลน้อย':''));
+    }
+   }catch{if(valid())add(card,'p','อ่านอันดับไม่ได้ โปรดตรวจสิทธิ์และโควตา')}
+  }
+ }
+ await Promise.all([next(),next(),next()]);
+ if(valid())status.textContent=dates.before.startDate+' – '+dates.before.endDate+' เทียบกับ '+dates.after.startDate+' – '+dates.after.endDate+' • อ่านได้ '+seen+'/12 • มีคำค้นตรงกัน '+matched+' เว็บ';
+}
 const rank86=${growth86.toString()};
 async function collect86(primary,get,valid,dates){
  const jobs=properties82(primary);
@@ -1016,7 +1074,7 @@ async function loadAll(token,seq){
   }
  }
  await Promise.all([next(),next(),next()]);
- if(valid()){progress();render78();await Promise.all([compare82(primary,get,valid,dates.endDate,timeline),collect86(primary,get,valid,dates)]);if(valid())by('login').disabled=false}
+ if(valid()){progress();render78();await Promise.all([compare82(primary,get,valid,dates.endDate,timeline),collect86(primary,get,valid,dates)]);if(valid())await track87(primary,get,valid,dates.endDate);if(valid())by('login').disabled=false}
 }
 by('login').onclick=()=>{
  reset();const seq=current;
