@@ -12,6 +12,11 @@ async function signed(secret,bytes,sig){
  const k=await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['verify']);
  return crypto.subtle.verify('HMAC',k,Uint8Array.from(atob(sig),x=>x.charCodeAt(0)),bytes);
 }
+// Exclude both verified commissioning messages from every report, before grouping and limiting.
+const testRefs106=[
+ '496c0b9a82d2eb2729d49222fa4c77013715c651a18782816c58bd5f6613cd88',
+ 'b11e463d7a928e6f2b2a5dc2fcb104ae3136123418e4e8b2ce95bf126a0c55ec'
+];
 async function read(req,env){
  const token=req.headers.get('authorization')||'';
  if(token.startsWith('RC106 ')){
@@ -22,7 +27,7 @@ async function read(req,env){
  const auth=await env.AUTH.fetch('https://amphon-rc53-production.amphon-ai-ops-sandbox.workers.dev/v1/evidence98',{headers:{authorization:token},redirect:'manual'});
  if(!auth.ok||(await auth.json()).stage!=='production')return reply(403);
  }
- const r=await env.DB.prepare('SELECT ref,site,MIN(sent) AS sent FROM line103 WHERE ref IS NOT NULL AND sent>=? GROUP BY ref,site ORDER BY sent DESC LIMIT 5001').bind(Date.now()-ttl).all();
+ const r=await env.DB.prepare('SELECT ref,site,MIN(sent) AS sent FROM line103 WHERE ref IS NOT NULL AND ref NOT IN (?,?) AND sent>=? GROUP BY ref,site ORDER BY sent DESC LIMIT 5001').bind(...testRefs106,Date.now()-ttl).all();
  if(r.results.length>5000)return reply(413);
  return reply(200,{rows:r.results,days:90,configured:[...new Set(channels)].filter(c=>!!env['LINE_'+owner(c).toUpperCase()])})
 }
@@ -48,6 +53,7 @@ async function receive(req,env,channel){
   }
   const m=e.message;
   if(e.type!=='message'||m?.type!=='text'||typeof m.id!=='string'||!m.id||typeof m.text!=='string')continue;
+  if(/^RC106\s+TEST\s+AM(?:0[1-9]|1[0-2])-[0-9A-F]{16}$/i.test(m.text.trim()))continue;
   const refs=[...new Set(m.text.toUpperCase().match(/\bAM(?:0[1-9]|1[0-2])-[0-9A-F]{16}\b/g)||[])];
   if(refs.length!==1)continue;
   const idx=Number(refs[0].slice(2,4))-1;
