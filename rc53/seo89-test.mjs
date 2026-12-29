@@ -3,7 +3,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 const s=await (await serve(new Request('https://local/search-console'),{STAGE:'preview',DB:{}},'')).text();
 class El{children=[];append(e){this.children.push(e)}replaceChildren(){this.children=[]}}
-const nodes={},ctx=vm.createContext({URL,document:{getElementById:k=>nodes[k]??=new El,createElement:()=>new El},window:{addEventListener(){}}});
+const nodes={},ctx=vm.createContext({URL,location:{hash:''},document:{getElementById:k=>nodes[k]??=new El,createElement:()=>new El},window:{addEventListener(){}}});
 const run=s=>vm.runInContext(s,ctx);
 run(s.split('<script>')[1].split('</script>')[0]);
 const pages=run('pages89'),hosts=run('hosts82');
