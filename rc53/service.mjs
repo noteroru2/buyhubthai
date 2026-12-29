@@ -912,6 +912,60 @@ async function gsc77(req,env){
  return reply(200,JSON.stringify(await search77(env)));
 }
 
+// Inputs: optimize90 rankings and prior GSC rows already fetched in the browser.
+export function growth122(sites,dates){
+ const rollout=new Set([
+  "korat/เกี่ยวกับเรา",
+  "khonkaen/รับซื้อมือถือ-ขอนแก่น",
+  "ubon/บริการ/รับซื้อมือถือ-อุบล",
+  "camera/article/กล้องบริดจ์",
+  "amphon/blog/ขายโทรศัพท์มือสองใกล้ฉัน",
+  "trading/fixmobile-ubon",
+  "webuy/locations/bangkok",
+  "iphone/ตีราคาไอโฟน",
+  "winner/",
+  "buyhubthai/รับซื้อ-ipad",
+  "werab/",
+  "werab/รับซื้อโน๊ตบุ๊ค",
+  "notebook/แบรนด์/acer",
+  "notebook/blog/ก่อนขายโน๊ตบุ๊คต้องล้างข้อมูลอย่างไร"
+]);
+ const complete=dates.startDate>'2026-12-29' &&
+  Date.parse(dates.endDate)-Date.parse(dates.startDate)===27*86400000;
+ const queues={near:[],ctr:[],overlap:[],wait:[]};
+ const briefs={
+  'amphon/บริการ/รับซื้อโน๊ตบุ๊ค':'ก่อนส่งโน๊ตบุ๊คให้ประเมินราคา ต้องแจ้งอะไรบ้าง? ระบุรุ่น CPU, RAM, SSD สภาพจอ แบตเตอรี่และที่ชาร์จ ถ่ายภาพตำหนิโดยปิดข้อมูลส่วนตัว',
+  'amphon/บริการ/รับซื้อ-mac-mini':'Mac mini มือสองรุ่นไหนที่คุณมี? เปิดเมนู Apple เลือกเกี่ยวกับ Mac เครื่องนี้ แล้วแจ้งชิป หน่วยความจำ และความจุโดยปิดหมายเลขประจำเครื่อง',
+  'camera/article/กล้อง-dslr-คืออะไร':'กล้อง DSLR คืออะไร ต่างจาก Mirrorless อย่างไร? DSLR ใช้กระจกสะท้อนภาพไปยังช่องมองภาพแบบออปติคัล ส่วน Mirrorless แสดงภาพจากเซนเซอร์ผ่านจอหรือช่องมองภาพอิเล็กทรอนิกส์',
+  'camera/article/กล้องคอมแพคคืออะไร':'กล้องคอมแพคคืออะไร เหมาะกับใคร? เลนส์ติดกับตัวกล้อง พกง่าย ก่อนเลือกซื้อมือสองให้ลองซูม โฟกัส และถ่ายภาพเพื่อตรวจจุดผิดปกติ',
+  'trading/fix-com-ubon':'ซ่อมคอมที่อุบล ต้องแจ้งอาการอะไรบ้าง? ระบุว่าเปิดไม่ติด จอไม่ขึ้น หรือดับระหว่างใช้งาน พร้อมรุ่นเครื่องและข้อความผิดพลาด'
+ };
+ for(const {site,ranked,past} of sites){
+  const prev=new Map();
+  for(const r of past||[]){
+   if(!Array.isArray(r?.keys)||typeof r.keys[0]!=='string'||!Number.isSafeInteger(r.impressions)||r.impressions<1||
+    !Number.isSafeInteger(r.clicks)||r.clicks<0||r.clicks>r.impressions||!Number.isFinite(r.position)||r.position<1)continue;
+   prev.set(JSON.stringify([r.keys[0].trim().toLowerCase().normalize('NFC').replace(/\s+/g,' '),r.keys[1]]),r);
+  }
+  const seen=new Set();
+  for(const x of ranked){
+   if(x.ctr>=.05)continue;
+   const key=site+(decodeURIComponent(new URL(x.page).pathname).normalize('NFC').replace(/\/$/,'')||'/');
+   const group=rollout.has(key)&&!complete?'wait':x.conflict?'overlap':x.position>10?'near':'ctr';
+   if(seen.has(group+key))continue;
+   seen.add(group+key);
+   const old=prev.get(JSON.stringify([x.term,x.page]));
+   const change=old?{clicks:x.clicks-old.clicks,impressions:x.impressions-old.impressions,
+    position:old.position-x.position,points:100*(x.ctr-old.clicks/old.impressions)}:null;
+   const brief=group==='wait'?'รอข้อมูลหลังเผยแพร่ครบ 28 วัน':group==='overlap'?'ตรวจหน้าที่ตอบคำค้นเดียวกันก่อนเลือกหน้าหลัก':
+    briefs[key]||(/ใกล้ฉัน|จังหวัด|สาขา/.test(x.term)?'ตรวจพื้นที่ให้บริการจริง วิธีนัดหมาย และข้อมูลติดต่อก่อนปรับชื่อหน้า':
+    /คือ|อย่างไร|วิธี/.test(x.term)?'ตอบคำถามในย่อหน้าแรก ตามด้วยตัวอย่างและข้อควรระวัง':'ระบุรุ่น สภาพ และอุปกรณ์ที่ใช้ประเมิน พร้อมขั้นตอนติดต่อที่ตรวจสอบได้');
+   queues[group].push({...x,site,change,brief});
+  }
+ }
+ for(const list of Object.values(queues))list.sort((a,b)=>b.impressions-a.impressions||a.position-b.position||a.page.localeCompare(b.page));
+ return queues;
+}
 export function growth86(host,rows){
  const pages=new Map();
  const clean=v=>typeof v==='string'&&v.length>=3&&v.length<=90&&/^[\p{L}\p{M}\d .+()_-]+$/u.test(v)&&!/(?:\d[ .-]*){7}|https?|www\.|password|token|รหัสผ่าน|เบอร์โทร|เลขบัญชี/i.test(v);
@@ -1052,7 +1106,12 @@ const consoleHtml77=String.raw`<!doctype html><html lang="th"><meta charset="utf
 #dates82,#results82{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:10px}#dates82 label,#results82 small{display:block}#results82 article{border-left:4px solid teal;margin:0;padding:14px}#dates82 input{display:block;padding:6px;margin:4px 0}</style><main><header><small>AMPHON AI OPS / SEARCH CONSOLE</small><h1>ผลค้นหา Google ทุกเว็บไซต์</h1>
 <p>อ่านข้อมูลด้วยบัญชี Google ของคุณ ใช้เฉพาะสิทธิ์อ่าน ไม่ต้องกรอก READ_KEY ข้อมูลคงอยู่ในแท็บนี้จนกว่าจะล้างหรือปิดหน้า</p>
 <button id="login">เชื่อมต่อ Google Search Console</button><button id="clear">ล้างข้อมูล</button><a href="/">Dashboard</a>
-</header><section><h2>RC90.1 · โอกาสปรับ SEO รายเว็บไซต์</h2>
+</header><section><h2>RC122 · AI SEO Growth Engine</h2>
+<p>แสดงอย่างน้อย 30 ครั้ง อันดับเฉลี่ย 4–20 และ CTR ต่ำกว่า 5% • เรียงตามยอดแสดงผล เลือกคำหลักต่อหน้าในแต่ละกลุ่ม</p>
+<p>ตัวอย่างสูงสุด 5,000 แถวต่อเว็บต่อช่วง • เทียบกับ 28 วันก่อนหน้า ไม่สรุปว่าอันดับเปลี่ยนเพราะแก้เว็บ</p>
+<p id="state122">รอเชื่อมต่อ</p><div id="list122"></div>
+<small>ข้อเสนอจากเกณฑ์และร่างที่เตรียมไว้ ตรวจเนื้อหาก่อนใช้ ไม่มีการเผยแพร่หรือเรียก AI เพิ่ม</small></section>
+<section><h2>RC90.1 · โอกาสปรับ SEO รายเว็บไซต์</h2>
 <p>28 วันล่าสุด • คำค้นอันดับ 4–20 ที่แสดงอย่างน้อย 30 ครั้ง • หน้าแสดงผลตั้งแต่ 100 ครั้งและ CTR ต่ำกว่า 2%</p>
 <p>คำซ้อนคือคำที่พบในหลาย URL ของเว็บเดียวกัน แต่ละหน้ามีอย่างน้อย 10 ครั้ง และหน้ารองมีอย่างน้อย 20% ของหน้าที่แสดงมากที่สุด ต้องตรวจเจตนาก่อนสรุปว่าแข่งขันกัน</p>
 <small>ตัวอย่างสูงสุด 5,000 แถวต่อชุด แสดง 5 รายการแรกต่อกลุ่ม สูงสุด 4 หน้าต่อคำ • ร่างจัดทำจากเนื้อหาเดิม รอข้อมูลหลังเผยแพร่ครบ 28 วันก่อนปรับจริง</small>
@@ -1120,6 +1179,7 @@ by('save78').onclick=()=>{
 
 let current=0;
 function reset(){
+ by('list122').replaceChildren();by('state122').textContent='รอเชื่อมต่อ';
  by('list90').replaceChildren();by('list89').replaceChildren();by('state89').textContent='รอเชื่อมต่อ';
  by('list87').replaceChildren();by('state87').textContent='รอเชื่อมต่อ';
  by('list86').replaceChildren();by('state86').textContent='รอเชื่อมต่อ';
@@ -1338,8 +1398,32 @@ function render90(site,host,data){
  link(b,'https://'+host+source,'หน้าที่เสนอให้เพิ่มลิงก์เข้า');
  add(b,'p','ข้อความลิงก์ไปบทความ • '+anchor);
 }
+const engine122=${growth122.toString()};
+function render122(sites,dates){
+ const root=by('list122'),queues=engine122(sites,dates);
+ root.replaceChildren();
+ by('state122').textContent=dates.startDate+' – '+dates.endDate+' • อ่านได้ '+sites.length+'/12 เว็บ • อ่านช่วงก่อนสำเร็จ '+sites.filter(s=>s.past).length+' เว็บ';
+ const signed=n=>(n>0?'+':'')+fmt(n);
+ for(const [group,title] of Object.entries({near:'ลุ้น Top 10 • อันดับเกิน 10 ถึง 20',ctr:'ปรับชื่อและคำอธิบาย • อันดับ 4–10',overlap:'หลายหน้าแข่งขันกัน',wait:'พักหน้า RC120–121 • รอช่วงเต็มหลัง 29 ธ.ค. 2569'})){
+  const list=queues[group],box=add(root,'details','');
+  add(box,'summary',title+' ('+list.length+')');
+  box.open=group==='near'||group==='ctr';
+  for(const x of list.slice(0,12)){
+   const card=add(box,'article','');
+   add(card,'strong',labels82[x.site]+' · '+x.term);
+   const a=add(card,'a',readable78(new URL(x.page).pathname));
+   a.href=x.page;a.target='_blank';a.rel='noopener noreferrer';
+   add(card,'p',stats(x));
+   const d=x.change;
+   add(card,'small',d?'เทียบช่วงก่อน • คลิก '+signed(d.clicks)+' • แสดงผล '+signed(d.impressions)+' • CTR '+signed(d.points)+' จุดเปอร์เซ็นต์ • อันดับ '+(d.position>0?'ดีขึ้น ':d.position<0?'ลดลง ':'คงที่ ')+fmt(Math.abs(d.position)):'ข้อมูลคู่คำค้นและ URL ช่วงก่อนไม่พอเทียบ');
+   add(card,'p',x.brief);
+  }
+  if(list.length>12)add(box,'small','แสดง 12 หน้าแรกของกลุ่ม');
+ }
+}
 const rank86=${growth86.toString()};
 async function collect86(primary,get,valid,dates){
+ const sites122=[];
  const jobs=properties82(primary);
  let read=0,ready=0;
  const status=by('state86');
@@ -1355,7 +1439,10 @@ async function collect86(primary,get,valid,dates){
     let totals=[],missing=false;
     try{totals=(await get(endpoint+'/'+encodeURIComponent(match.prop)+'/searchAnalytics/query',{...dates,type:'web',dataState:'final',dimensions:['page'],aggregationType:'byPage',rowLimit:5000})).rows||[]}catch{missing=true}
     if(!valid())return;
-    render90(site,host,{...run90(host,res.rows||[],totals),missing});
+    const analysis=run90(host,res.rows||[],totals);
+    const entry122={site,ranked:analysis.ranked,past:null};
+    sites122.push(entry122);
+    render90(site,host,{...analysis,missing});
     const items=rank86(host,res.rows||[]);
     read++;
     if(!items.length)add(card,'p','ยังไม่มีคู่คำค้นและหน้าที่เข้าเกณฑ์');
@@ -1370,6 +1457,7 @@ async function collect86(primary,get,valid,dates){
     try{
      const past=await get(endpoint+'/'+encodeURIComponent(match.prop)+'/searchAnalytics/query',{...windows82(dates.endDate,'').before,type:'web',dataState:'final',dimensions:['query','page'],rowLimit:5000});
      if(!valid())return;
+     entry122.past=past.rows||[];
      const ideas=discoverClient88(host,past.rows||[],res.rows||[]);
      if(!ideas)add(card,'p','ข้อมูลช่วงก่อนไม่พอเปรียบเทียบ');
      else if(!ideas.length)add(card,'p','ยังไม่มีคำที่เข้าเกณฑ์');
@@ -1382,6 +1470,7 @@ async function collect86(primary,get,valid,dates){
   }
  }
  await Promise.all([next(),next(),next()]);
+ if(valid())render122(sites122,dates);
  if(valid())status.textContent=dates.startDate+' – '+dates.endDate+' • อ่านได้ '+read+'/12 • มีหน้าที่เข้าเกณฑ์ '+ready+' เว็บ';
 }
 async function loadAll(token,seq){
