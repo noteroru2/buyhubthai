@@ -1,0 +1,31 @@
+import {serve} from './service.mjs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const s=await (await serve(new Request('https://local/search-console'),{STAGE:'preview',DB:{}},'')).text();
+class El{children=[];append(e){this.children.push(e)}replaceChildren(){this.children=[]}}
+const nodes={},ctx=vm.createContext({URL,document:{getElementById:k=>nodes[k]??=new El,createElement:()=>new El},window:{addEventListener(){}}});
+const run=s=>vm.runInContext(s,ctx);
+run(s.split('<script>')[1].split('</script>')[0]);
+import {growth122,optimize90} from './service.mjs';
+const collect=()=>run("cohort123(Object.values(hosts82).map(host=>({host,domain:true,prop:'sc-domain:'+host})),get,()=>true)");
+let count=0,fail=false;
+ctx.get=async(url,q)=>{
+ count++;
+ assert.equal(q.startDate,'2026-11-29');assert.equal(q.endDate,'2026-12-26');
+ assert.equal(q.dataState,'final');
+ const h=decodeURIComponent(url.split('/sites/')[1].split('/')[0]).slice(10);
+ if(fail&&h==='amphon.co.th')throw Error('missing');
+ const path=h==='amphon.co.th'?'/บริการ/รับซื้อโน๊ตบุ๊ค/':'/guide';
+ return {rows:h==='winnerit.in.th'?[]:[{keys:['รับซื้อสินค้า','https://'+h+path],position:11,clicks:1,impressions:100}]};
+};
+await collect();
+assert.equal(count,12);
+assert.equal(nodes.list123.children.length,11);
+assert.match(nodes.state123.textContent,/จำนวนตรง/);
+const first=()=>nodes.list123.children.map(x=>x.children[0].textContent);
+assert.equal(first().filter(x=>x.includes('ไม่แก้ซ้ำ')).length,1);
+assert.equal(first().filter(x=>x.includes('เสนอให้ตรวจ')).length,10);
+fail=true;await collect();
+assert.equal(first().filter(x=>x.includes('เสนอให้ตรวจ')).length,0);
+run('reset()');assert.equal(nodes.list123.children.length,0);
+console.log('PASS RC123');
