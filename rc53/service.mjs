@@ -1109,6 +1109,10 @@ const consoleHtml77=String.raw`<!doctype html><html lang="th"><meta charset="utf
 </header><section><h2>RC122 · AI SEO Growth Engine</h2>
 <p>แสดงอย่างน้อย 30 ครั้ง อันดับเฉลี่ย 4–20 และ CTR ต่ำกว่า 5% • เรียงตามยอดแสดงผล เลือกคำหลักต่อหน้าในแต่ละกลุ่ม</p>
 <p>ตัวอย่างสูงสุด 5,000 แถวต่อเว็บต่อช่วง • เทียบกับ 28 วันก่อนหน้า ไม่สรุปว่าอันดับเปลี่ยนเพราะแก้เว็บ</p>
+<details><summary>RC123 · ทบทวน 11 หน้าที่ลุ้น Top 10</summary>
+<label><input type="checkbox" id="request123"> อ่านช่วง 29 พ.ย. – 26 ธ.ค. 2569 เมื่อเชื่อม Google ครั้งถัดไป</label>
+<p>เพิ่มคำขออ่านสูงสุด 12 ครั้ง • เรียงตามยอดแสดงผลหารด้วย (อันดับเฉลี่ย − 9) • ไม่มีการบันทึกคำค้นหรือแก้เว็บอัตโนมัติ</p>
+<p id="state123">ยังไม่อ่านข้อมูลช่วงตั้งต้น</p><div id="list123"></div></details>
 <p id="state122">รอเชื่อมต่อ</p><div id="list122"></div>
 <small>ข้อเสนอจากเกณฑ์และร่างที่เตรียมไว้ ตรวจเนื้อหาก่อนใช้ ไม่มีการเผยแพร่หรือเรียก AI เพิ่ม</small></section>
 <section><h2>RC90.1 · โอกาสปรับ SEO รายเว็บไซต์</h2>
@@ -1179,6 +1183,7 @@ by('save78').onclick=()=>{
 
 let current=0;
 function reset(){
+ by('list123').replaceChildren();by('state123').textContent='ยังไม่อ่านข้อมูลช่วงตั้งต้น';
  by('list122').replaceChildren();by('state122').textContent='รอเชื่อมต่อ';
  by('list90').replaceChildren();by('list89').replaceChildren();by('state89').textContent='รอเชื่อมต่อ';
  by('list87').replaceChildren();by('state87').textContent='รอเชื่อมต่อ';
@@ -1421,6 +1426,50 @@ function render122(sites,dates){
   if(list.length>12)add(box,'small','แสดง 12 หน้าแรกของกลุ่ม');
  }
 }
+// Optional reconstruction of the original RC122 cohort. Browser only.
+async function cohort123(primary,get,valid){
+ const root=by('list123'),status=by('state123');
+ const dates={startDate:'2026-11-29',endDate:'2026-12-26'};
+ const jobs=properties82(primary),sites=[];
+ status.textContent='กำลังอ่านข้อมูลช่วงตั้งต้น…';
+ async function next(){
+  while(valid()&&jobs.length){
+   const {site,host,match}=jobs.shift();
+   if(!match)continue;
+   try{
+    const res=await get(endpoint+'/'+encodeURIComponent(match.prop)+'/searchAnalytics/query',
+      {...dates,type:'web',dataState:'final',dimensions:['query','page'],rowLimit:5000});
+    if(!valid())return;
+    sites.push({site,ranked:run90(host,res.rows||[],[]).ranked});
+   }catch{}
+  }
+ }
+ await Promise.all([next(),next(),next()]);
+ if(!valid())return;
+ root.replaceChildren();
+ const {near,overlap}=engine122(sites,dates);
+ const key=x=>x.site+decodeURIComponent(new URL(x.page).pathname).normalize('NFC').replace(/\/$/,'');
+ const watched=x=>key(x)==='amphon/บริการ/รับซื้อโน๊ตบุ๊ค';
+ const full=sites.length===12&&near.length===11&&near.some(watched);
+ status.textContent='อ่านได้ '+sites.length+'/12 เว็บ • พบ '+near.length+' หน้า • '+(full?'จำนวนตรงกับรอบเดิม โปรดตรวจ URL ก่อนแก้':'ข้อมูลไม่ตรงรอบเดิม ยังไม่จัดคิวแก้');
+ const conflicts=new Set(overlap.map(key));
+ const score=x=>x.impressions/(1+x.position-10);
+ near.sort((a,b)=>score(b)-score(a)||a.page.localeCompare(b.page));
+ for(const x of near){
+  const box=add(root,'article','');
+  const hold=watched(x)?'ติดตาม RC122.1 • ไม่แก้ซ้ำ':conflicts.has(key(x))?'ตรวจหน้าที่แข่งขันกัน':!full?'รอตรวจข้อมูล':'เสนอให้ตรวจเนื้อหา';
+  add(box,'strong',hold+' · '+labels82[x.site]);
+  const a=add(box,'a',readable78(new URL(x.page).pathname));
+  a.href=x.page;a.target='_blank';a.rel='noopener noreferrer';
+  add(box,'p',x.term+' · '+stats(x));
+  if(!full||watched(x)||conflicts.has(key(x)))continue;
+  const prompt=/ซ่อม|เสีย|เปิดไม่ติด/.test(x.term)?'แยกอาการที่พบ วิธีตรวจเบื้องต้นที่ปลอดภัย และสิ่งที่ควรแจ้งช่าง':
+   /ราคา|ประเมิน|ขาย|รับซื้อ/.test(x.term)?'เพิ่มตัวอย่างรุ่น สภาพ อุปกรณ์ และข้อจำกัดในการประเมินจริง พร้อมวิธีส่งข้อมูลที่ปิดบังรายละเอียดส่วนตัว':
+   /คือ|วิธี|อย่างไร/.test(x.term)?'เริ่มด้วยคำตอบสั้น ๆ ตามด้วยตัวอย่างใช้งานและข้อจำกัด':x.brief;
+  add(box,'p',prompt);
+  add(box,'small','ตรวจชื่อหน้าและย่อหน้าแรกให้ตอบคำค้น เลือกลิงก์จากบทความที่เกี่ยวข้อง คง URL และวัดคลิกกับอันดับหลังเผยแพร่ 28 วัน');
+ }
+}
 const rank86=${growth86.toString()};
 async function collect86(primary,get,valid,dates){
  const sites122=[];
@@ -1474,6 +1523,7 @@ async function collect86(primary,get,valid,dates){
  if(valid())status.textContent=dates.startDate+' – '+dates.endDate+' • อ่านได้ '+read+'/12 • มีหน้าที่เข้าเกณฑ์ '+ready+' เว็บ';
 }
 async function loadAll(token,seq){
+ const include123=by('request123').checked;
  const valid=()=>seq===current;
  const get=async(url,body)=>{
   if(!valid())throw Error();
@@ -1505,7 +1555,7 @@ async function loadAll(token,seq){
   }
  }
  await Promise.all([next(),next(),next()]);
- if(valid()){progress();render78();await Promise.all([compare82(primary,get,valid,dates.endDate,timeline),collect86(primary,get,valid,dates)]);if(valid())await track87(primary,get,valid,dates.endDate);if(valid())await track89(primary,get,valid,dates.endDate);if(valid())by('login').disabled=false}
+ if(valid()){progress();render78();await Promise.all([compare82(primary,get,valid,dates.endDate,timeline),collect86(primary,get,valid,dates)]);if(valid()&&include123)await cohort123(primary,get,valid);if(valid())await track87(primary,get,valid,dates.endDate);if(valid())await track89(primary,get,valid,dates.endDate);if(valid())by('login').disabled=false}
 }
 by('login').onclick=()=>{
  reset();const seq=current;
