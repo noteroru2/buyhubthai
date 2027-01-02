@@ -44,13 +44,28 @@ export function growth119(root,cards,data){
  }else el(box,'p','รอรายงาน Google');
  const shop=el(grid,'div','','note111'),snap=data.revenue106,totals=shop119(snap?.shop119);
  const now=Date.now(),left=snap?.at+1200000-now;
- const clear=()=>{shop.replaceChildren();el(shop,'p','เปิดรายงานสมุดเงินสดเดือนปัจจุบันเพื่อดูยอดรวม')};
+ const month=new Date(now+25200000).toISOString().slice(0,7);
+ const clear=()=>{shop.replaceChildren();el(shop,'p',!data.bookRequested||data.month!==month?'เปิดรายงานสมุดเงินสดเดือนปัจจุบันเพื่อดูยอดรวม':!snap?'ยังไม่ได้รับรายงานที่ตรวจสอบได้ ลองโหลดสมุดเงินสดใหม่':!totals?'รายงานไม่มีตัวเลขซื้อขายรวมที่ใช้ได้':'รายงานหมดอายุ กรุณาโหลดใหม่')};
  if(totals&&left>0&&left<=1200000&&data.month===new Date(now+25200000).toISOString().slice(0,7)){
   el(shop,'strong','สมุดเงินสด '+data.month+' · บาท');
   for(const [k,label] of [['buy','ซื้อเข้า'],['sale','ขายออกก่อนคืน'],['refund','คืนสินค้า']])el(shop,'div',label+' '+(totals[k]/100).toLocaleString('th-TH',{minimumFractionDigits:2}));
-  setTimeout(clear,left);
+  el(shop,'strong','ขายหลังหักคืน '+((totals.sale-totals.refund)/100).toLocaleString('th-TH',{minimumFractionDigits:2})+' บาท');
+  el(shop,'small','ยอดขายหลังคืนยังไม่ได้หักต้นทุน · อัปเดต '+new Date(snap.at).toLocaleString('th-TH',{timeZone:'Asia/Bangkok'}));
+  if(Number.isSafeInteger(snap.count)&&Number.isSafeInteger(snap.missing)&&snap.count>=snap.missing&&snap.missing>=0)
+   el(shop,'small','จับคู่ LINE ได้ '+(snap.count-snap.missing)+' จาก '+snap.count+' รายการในสมุดเงินสด');
+  setTimeout(clear,Math.min(left,Date.UTC(+month.slice(0,4),+month.slice(5),1)-25200000-now));
  }else clear();
  el(root,'small','ยอดร้านรวมทุกช่องทาง ช่วงเวลาต่างจาก Google จึงสรุปยอดที่เกิดจาก SEO โดยตรงไม่ได้');
+ const audit=el(root,'div','','note111'),m=data.manager93,f=data.seo79?.feedback;
+ const states={idle:'ยังไม่มีรอบที่บันทึกไว้',pending:'จองงบแล้ว ยังไม่มีผลยืนยัน',failed:'ประมวลผลไม่สำเร็จ',partial:'สำเร็จบางส่วน',done:'ประมวลผลเสร็จ'};
+ const plans=Array.isArray(m?.rows)?m.rows:[];
+ const ready=cards.filter(c=>plans.filter(p=>p?.site===c.site&&p.reason&&p.next).length===1);
+ const current=rows.length===12&&f?.day&&f.day===new Date(now+25200000).toISOString().slice(0,10)&&f.end&&!rows.some(r=>r.seo.stale);
+ el(audit,'strong','ตรวจรอบการทำงาน');
+ el(audit,'p','Google · '+rows.length+'/12 เว็บ · '+(current?'มีข้อมูลรอบวันนี้':'รอข้อมูลรอบใหม่')+' · ถึง '+(f?.end||'—'));
+ el(audit,'p','AI · '+(Object.hasOwn(states,m?.state)?states[m.state]:'ยังอ่านสถานะไม่ได้')+' · '+(m?.day||'—')+(m?.stale?' · ผลย้อนหลัง':''));
+ const aligned=current&&m?.stale===false&&m.gscDay===f.day&&m.end===f.end&&['done','partial'].includes(m.state);
+ el(audit,'small',aligned?'ข้อเสนอจากข้อมูลชุดนี้ '+ready.length+'/12 เว็บ · ต้องตรวจแบบก่อนเผยแพร่':'ยังไม่ยืนยันแผนจากข้อมูล Google ชุดปัจจุบัน');
  el(root,'h3','เลือกเว็บเพื่อดูร่างคู่มือและคำค้น');
  const select=el(root,'select','');select.setAttribute('aria-label','เว็บไซต์ที่ต้องการวิเคราะห์');
  for(const r of [...rows,...report.filter(r=>!r.seo)])el(select,'option',r.host+(r.seo?' · '+(r.seo.b-r.seo.a)+' คลิก':'')).value=r.site;
@@ -59,6 +74,18 @@ export function growth119(root,cards,data){
   detail.replaceChildren();
   const c=cards.find(c=>c.site===select.value)||cards[0],r=report.find(r=>r.site===c.site);
   if(r.seo)el(detail,'p',r.seo.advice+' · แสดงผล '+r.seo.i+' → '+r.seo.j+' ครั้ง');
+  const proposal=aligned&&ready.includes(c)?plans.find(p=>p.site===c.site):null;
+  const review=el(detail,'div','','note111');
+  el(review,'b','ตรวจแบบสำหรับ '+c.host);
+  if(proposal){el(review,'p',proposal.reason);el(review,'p','ข้อเสนอ AI · '+proposal.next)}
+  if(!current||!r.seo)el(review,'p','รอข้อมูลใหม่ก่อนเสนอการแก้หน้าแรก');
+  else if(Math.min(r.seo.i,r.seo.j)<30)el(review,'p','จำนวนครั้งที่แสดงผลยังน้อย ให้เก็บข้อมูลเพิ่ม');
+  else{
+   const loss=r.seo.b-r.seo.a;
+   el(review,'p','คลิกเปลี่ยน '+loss+' · CTR เปลี่ยน '+r.seo.delta.toFixed(2)+' จุดเปอร์เซ็นต์');
+   el(review,'p',loss<0&&r.seo.rate<r.seo.reach?'แบบทดสอบชื่อหน้า · เทียบชื่อเดิมกับชื่อที่ระบุสินค้าหลักและขั้นตอนประเมินราคา คงข้อความปุ่มเดิมไว้':loss<0?'ตรวจหน้าที่หายจากผลค้นหาและลิงก์ภายในก่อนแก้ชื่อหน้า':'ติดตามต่อ ยังไม่ต้องเปลี่ยนชื่อหน้า');
+  }
+  el(review,'small','ก่อนเผยแพร่ ตรวจ URL หลัก H1 และปุ่ม LINE บนมือถือ แล้ววัดคลิก 28 วันโดยเว้นวันเผยแพร่');
   const card=el(detail,'article','','sample111');
   el(card,'small','ร่างสำหรับ '+c.host+' · ยังไม่เผยแพร่');
   el(card,'h3',c.title);el(card,'p',tips[c.site]);
