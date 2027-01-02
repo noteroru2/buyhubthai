@@ -1106,7 +1106,13 @@ const consoleHtml77=String.raw`<!doctype html><html lang="th"><meta charset="utf
 #dates82,#results82{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:10px}#dates82 label,#results82 small{display:block}#results82 article{border-left:4px solid teal;margin:0;padding:14px}#dates82 input{display:block;padding:6px;margin:4px 0}</style><main><header><small>AMPHON AI OPS / SEARCH CONSOLE</small><h1>ผลค้นหา Google ทุกเว็บไซต์</h1>
 <p>อ่านข้อมูลด้วยบัญชี Google ของคุณ ใช้เฉพาะสิทธิ์อ่าน ไม่ต้องกรอก READ_KEY ข้อมูลคงอยู่ในแท็บนี้จนกว่าจะล้างหรือปิดหน้า</p>
 <button id="login">เชื่อมต่อ Google Search Console</button><button id="clear">ล้างข้อมูล</button><a href="/">Dashboard</a>
-</header><section><h2>RC122 · AI SEO Growth Engine</h2>
+</header><section id="ranking142"><h2>RC142 · อันดับเป้าหมายตามสินค้าและจังหวัด</h2>
+<p>ทั่วประเทศ Top 3 • ภาคอีสาน อันดับ 1 • จังหวัดอื่น Top 1–2</p>
+<p>อ่านกลุ่มคำตรงตามรูปแบบที่กำหนดจาก Google โดยไม่ดึงแถวคำค้นดิบในรายงานนี้ เปรียบเทียบ 28 วันล่าสุดกับ 28 วันก่อนหน้า</p>
+<style>#rank142controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end}#rank142controls label{display:grid;gap:4px;flex:1;min-width:170px}#rank142controls select{font:inherit;padding:9px;border:1px solid #c4d7d5;border-radius:8px;background:white}#rank142results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}#rank142results article{border-top:4px solid #157060}#rank142results a{overflow-wrap:anywhere;display:block}#rank142results small{display:block}</style>
+<div id="rank142controls"><label>กลุ่มสินค้า<select id="rank142product"><option value="notebook">รับซื้อโน๊ตบุ๊ค</option><option value="computer">รับซื้อคอมพิวเตอร์</option><option value="camera">รับซื้อกล้อง</option></select></label><label>พื้นที่<select id="rank142area"></select></label><button id="rank142run" disabled>อ่านอันดับกลุ่มนี้ 12 เว็บ</button></div>
+<p id="rank142status" role="status">เชื่อมต่อ Google ก่อน</p><div id="rank142results"></div>
+<small>ผลเป็นอันดับเฉลี่ย GSC ไม่ใช่ตำแหน่งคงที่ในการค้นหา • Top URL สูงสุด 3 หน้าตามการแสดงผลจากตัวอย่างไม่เกิน 50 URL ต่อเว็บ • ไม่มีข้อมูลไม่เท่ากับอันดับ 0 • ไม่มีการเผยแพร่หรือเรียกโมเดล AI เพิ่ม</small></section><section><h2>RC122 · AI SEO Growth Engine</h2>
 <p>แสดงอย่างน้อย 30 ครั้ง อันดับเฉลี่ย 4–20 และ CTR ต่ำกว่า 5% • เรียงตามยอดแสดงผล เลือกคำหลักต่อหน้าในแต่ละกลุ่ม</p>
 <p>ตัวอย่างสูงสุด 5,000 แถวต่อเว็บต่อช่วง • เทียบกับ 28 วันก่อนหน้า ไม่สรุปว่าอันดับเปลี่ยนเพราะแก้เว็บ</p>
 <details><summary>RC123 · ทบทวน 11 หน้าที่ลุ้น Top 10</summary>
@@ -1183,6 +1189,7 @@ by('save78').onclick=()=>{
 
 let current=0;
 function reset(){
+ by('rank142run').disabled=true;by('rank142run').onclick=null;by('rank142product').disabled=false;by('rank142area').disabled=false;by('rank142results').replaceChildren();by('rank142status').textContent='เชื่อมต่อ Google ก่อน';
  by('list123').replaceChildren();by('state123').textContent='ยังไม่อ่านข้อมูลช่วงตั้งต้น';
  by('list122').replaceChildren();by('state122').textContent='รอเชื่อมต่อ';
  by('list90').replaceChildren();by('list89').replaceChildren();by('state89').textContent='รอเชื่อมต่อ';
@@ -1522,6 +1529,84 @@ async function collect86(primary,get,valid,dates){
  if(valid())render122(sites122,dates);
  if(valid())status.textContent=dates.startDate+' – '+dates.endDate+' • อ่านได้ '+read+'/12 • มีหน้าที่เข้าเกณฑ์ '+ready+' เว็บ';
 }
+
+const rank142products={
+ notebook:'รับ\\s*ซื้อ\\s*(?:โน๊ตบุ๊ค|โน้ตบุ๊ก|โน้ตบุ๊ค|โนตบุ๊ก|โน๊ตบุ๊ก|notebook)(?:\\s*มือ\\s*สอง)?',
+ computer:'รับ\\s*ซื้อ\\s*(?:คอม(?:พิวเตอร์|ประกอบ|ตั้งโต๊ะ)?|pc)(?:\\s*มือ\\s*สอง)?',
+ camera:'รับ\\s*ซื้อ\\s*กล้อง(?:ถ่ายรูป|ดิจิตอล|ดิจิทัล)?(?:\\s*มือ\\s*สอง)?'
+};
+const rank142northeast=['กาฬสินธุ์','ขอนแก่น','ชัยภูมิ','นครพนม','นครราชสีมา','บึงกาฬ','บุรีรัมย์','มหาสารคาม','มุกดาหาร','ยโสธร','ร้อยเอ็ด','เลย','ศรีสะเกษ','สกลนคร','สุรินทร์','หนองคาย','หนองบัวลำภู','อำนาจเจริญ','อุดรธานี','อุบลราชธานี'];
+const rank142others=['ภูเก็ต','หาดใหญ่','สงขลา','ยะลา','จันทบุรี','กรุงเทพมหานคร','กระบี่','กาญจนบุรี','กำแพงเพชร','ฉะเชิงเทรา','ชลบุรี','ชัยนาท','ชุมพร','เชียงราย','เชียงใหม่','ตรัง','ตราด','ตาก','นครนายก','นครปฐม','นครศรีธรรมราช','นครสวรรค์','นนทบุรี','นราธิวาส','น่าน','ปทุมธานี','ประจวบคีรีขันธ์','ปราจีนบุรี','ปัตตานี','พระนครศรีอยุธยา','พะเยา','พังงา','พัทลุง','พิจิตร','พิษณุโลก','เพชรบุรี','เพชรบูรณ์','แพร่','แม่ฮ่องสอน','ระนอง','ระยอง','ราชบุรี','ลพบุรี','ลำปาง','ลำพูน','สตูล','สมุทรปราการ','สมุทรสงคราม','สมุทรสาคร','สระแก้ว','สระบุรี','สิงห์บุรี','สุโขทัย','สุพรรณบุรี','สุราษฎร์ธานี','อ่างทอง','อุตรดิตถ์','อุทัยธานี'];
+const rank142aliases={'นครราชสีมา':'(?:นครราชสีมา|โคราช)','อุบลราชธานี':'(?:อุบลราชธานี|อุบล)','กรุงเทพมหานคร':'(?:กรุงเทพมหานคร|กรุงเทพฯ|กรุงเทพ|กทม\\.?)','พระนครศรีอยุธยา':'(?:พระนครศรีอยุธยา|อยุธยา)','อุดรธานี':'(?:อุดรธานี|อุดร)'};
+function rank142filter(product,area){
+ const p=rank142products[product];if(!p)throw Error('product');
+ if(area==='national')return {regex:'(?i)^\\s*'+p+'\\s*$',target:3};
+ if(![...rank142northeast,...rank142others].includes(area))throw Error('area');
+ const a=rank142aliases[area]||area, loc='(?:ใน\\s*)?(?:จังหวัด\\s*|จ\\.\\s*)?'+a;
+ return {regex:'(?i)^\\s*(?:(?:ร้าน\\s*)?'+p+'\\s*'+loc+'|'+loc+'\\s*(?:ร้าน\\s*)?'+p+')\\s*$',target:rank142northeast.includes(area)?1:2};
+}
+function rank142body(range,filter,pages=false){
+ return {...range,type:'web',dataState:'final',dimensions:pages?['page']:[],aggregationType:pages?'byPage':'byProperty',rowLimit:pages?50:1,dimensionFilterGroups:[{filters:[{dimension:'query',operator:'includingRegex',expression:filter.regex}]}]};
+}
+function setup142(){
+ const sel=by('rank142area');
+ for(const [value,label] of [['national','ทั่วประเทศ'],...rank142northeast.map(a=>[a,a+' · อีสาน']),...rank142others.map(a=>[a,a])]){
+  const option=add(sel,'option',label);option.value=value;
+ }
+}
+function status142(row,target){
+ if(!row||!Number.isFinite(row.position)||row.position<=0||!Number.isFinite(row.impressions)||row.impressions<=0)return 'ไม่มีแถวข้อมูล';
+ return row.position<=target?'ถึง KPI เฉลี่ย':'ห่าง KPI '+fmt(row.position-target)+' อันดับ';
+}
+function setup142run(primary,get,valid,dates){
+ const btn=by('rank142run');btn.disabled=false;
+ btn.onclick=async()=>{
+  if(!valid())return;
+  const product=by('rank142product'),area=by('rank142area');
+  const filter=rank142filter(product.value,area.value);
+  const label=product.options[product.selectedIndex].text+' • '+area.options[area.selectedIndex].text;
+  const out=by('rank142results'),msg=by('rank142status');
+  out.replaceChildren();btn.disabled=product.disabled=area.disabled=true;
+  const prior=windows82(dates.endDate,'').before;
+  const jobs=properties82(primary).map(j=>({...j,box:add(out,'article','')}));
+  let done=0,ok=0,failed=0;
+  for(const j of jobs){add(j.box,'strong',labels82[j.site]);j.note=add(j.box,'p','กำลังอ่าน…')}
+  const summary=()=>{if(valid())msg.textContent=label+' • เป้าหมาย '+filter.target+' • '+dates.startDate+'–'+dates.endDate+' เทียบ '+prior.startDate+'–'+prior.endDate+' • ตรวจ '+done+'/12 • อ่านสำเร็จ '+ok+' • ขาดข้อมูล '+failed};
+  summary();
+  async function next(){
+   while(valid()&&jobs.length){
+    const {match,box,note}=jobs.shift();
+    if(!match){note.textContent='ไม่มีสิทธิ์ property';failed++;done++;summary();continue}
+    const url=endpoint+'/'+encodeURIComponent(match.prop)+'/searchAnalytics/query';
+    try{
+     const [now,before]=await Promise.all([get(url,rank142body(dates,filter)),get(url,rank142body(prior,filter))]);
+     if(!valid())return;
+     const a=before.rows?.[0],b=now.rows?.[0];ok++;
+     note.textContent=b?stats(b)+' • '+status142(b,filter.target):'ไม่มีแถวข้อมูลในช่วงล่าสุด';
+     add(box,'small','ก่อนหน้า: '+(a?stats(a):'ไม่มีแถวข้อมูล'));
+     if(a&&b)add(box,'small','คลิกเปลี่ยน '+(b.clicks-a.clicks)+' • อันดับดีขึ้น '+fmt(a.position-b.position));
+     if(b&&b.impressions<30)add(box,'small','การแสดงผลต่ำกว่า 30 ครั้ง');
+     if(b){
+      const pages=await get(url,rank142body(dates,filter,true)).catch(()=>null);
+      if(!valid())return;
+      if(!pages)add(box,'small','อ่าน URL ไม่สำเร็จ');
+      else for(const r of [...(pages.rows||[])].sort((x,y)=>y.impressions-x.impressions).slice(0,3)){
+       try{
+        const u=new URL(r.keys[0]);if(u.protocol!=='https:'||u.username||u.password)continue;
+        const a=add(box,'a',readable78(u.origin+u.pathname));a.href=u.origin+u.pathname;a.target='_blank';a.rel='noopener noreferrer';add(box,'small',stats(r));
+       }catch{}
+      }
+     }
+    }catch{if(valid()){note.textContent='อ่านข้อมูลกลุ่มไม่สำเร็จ';failed++}}
+    finally{done++;summary()}
+   }
+  }
+  await Promise.all([next(),next(),next()]);
+  if(valid()){summary();btn.disabled=product.disabled=area.disabled=false}
+ };
+}
+setup142();
+
 async function loadAll(token,seq){
  const include123=by('request123').checked;
  const valid=()=>seq===current;
@@ -1555,7 +1640,7 @@ async function loadAll(token,seq){
   }
  }
  await Promise.all([next(),next(),next()]);
- if(valid()){progress();render78();await Promise.all([compare82(primary,get,valid,dates.endDate,timeline),collect86(primary,get,valid,dates)]);if(valid()&&include123)await cohort123(primary,get,valid);if(valid())await track87(primary,get,valid,dates.endDate);if(valid())await track89(primary,get,valid,dates.endDate);if(valid())by('login').disabled=false}
+ if(valid()){progress();render78();await Promise.all([compare82(primary,get,valid,dates.endDate,timeline),collect86(primary,get,valid,dates)]);if(valid()&&include123)await cohort123(primary,get,valid);if(valid())await track87(primary,get,valid,dates.endDate);if(valid())await track89(primary,get,valid,dates.endDate);if(valid()){setup142run(primary,get,valid,dates);by('login').disabled=false}}
 }
 by('login').onclick=()=>{
  reset();const seq=current;
