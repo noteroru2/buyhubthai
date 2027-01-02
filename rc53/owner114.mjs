@@ -61,10 +61,39 @@ export function mount(root,cards,analyse,offline=false){
    metric('อันดับดีขึ้นจาก 28 วันก่อน',ranks?improved+' / '+ranks+' เว็บ':null);
    const guides=audit.filter(r=>r.guide);
    metric('วิวคู่มือ 7 วัน · '+guides.length+' เว็บ',guides.length?guides.reduce((n,r)=>n+r.guide.views,0).toLocaleString('th-TH'):null);
+   const tracked=audit.filter(r=>r.messages!==null);
+   metric('รหัส LINE ไม่ซ้ำ 90 วัน · '+tracked.length+'/12 เว็บ',tracked.length?tracked.reduce((n,r)=>n+r.messages,0):null);
+   const top10=audit.filter(r=>r.rank&&r.rank[1]<=10);
+   metric('หน้าแรกอันดับเฉลี่ย 1–10',ranks?top10.length+' / '+ranks+' เว็บ':null);
    const work=el(body,'div',null,'paper111');
-   el(work,'h3','สิ่งที่ควรตรวจ');
-   el(work,'p','ตรวจหัวข้อและปุ่ม LINE ของแต่ละเว็บก่อนเผยแพร่ โดยเฉพาะเว็บที่ปุ่มเดิมพูดถึงคนละเรื่องกับบทความ');
-   btn(work,'ดูตัวอย่าง Webuy →',()=>open(7,1));
+   el(work,'h3','งานที่ควรตรวจวันนี้');
+   el(work,'small','รหัส LINE ใช้ติดตามที่มา จำนวนลูกค้าและยอดขายต้องยืนยันแยกกัน');
+   const dated=audit.some(r=>r.seo?.stale);
+   if(dated)el(work,'p','ข้อมูล Google ย้อนหลัง ให้ตรวจรอบใหม่ก่อนปรับเว็บ','note111');
+   const queue=audit.map((r,i)=>{
+    const g=r.guide,s=r.seo;
+    if(g&&(g.clicks>g.views||(g.days===7&&g.views>=100&&!g.clicks)))
+     return {i,priority:2,score:g.views,task:g.clicks>g.views?'ตรวจตัวนับ LINE':'ทดสอบปุ่ม LINE บนมือถือ'};
+    if(!s||Math.min(s.i,s.j)<30)return null;
+    if(s.a>s.b)return {i,priority:1,score:s.a-s.b,task:'คลิกลด '+(s.a-s.b)+' ครั้ง · '+s.advice};
+    if(r.rank&&r.rank[1]>10&&r.rank[1]<=20)
+     return {i,priority:0,score:s.j,task:'ตรวจคำค้นใกล้หน้าแรก · อันดับเฉลี่ย '+r.rank[1].toFixed(1)};
+    return null;
+   }).filter(Boolean).sort((a,b)=>b.priority-a.priority||b.score-a.score);
+   for(const x of queue.slice(0,3)){
+    const item=el(work,'div',null,'note111');
+    el(item,'b',rows[x.i].host);
+    el(item,'p',x.task);
+    btn(item,'ดูข้อมูล →',()=>{
+     open(x.i,3);
+     const detail=Array.from(body.querySelectorAll('details')).find(d=>d.querySelector('summary')?.textContent.startsWith(rows[x.i].host+' · '));
+     if(detail){detail.open=true;detail.scrollIntoView({block:'nearest'})}
+    });
+    btn(item,'ตรวจแบบคู่มือ →',()=>open(x.i,1));
+   }
+   if(!queue.length)el(work,'p',coverage===12?'ยังไม่มีคำเตือนตามเกณฑ์จากข้อมูลที่อ่านได้':'รอข้อมูลเพิ่มเติมก่อนจัดลำดับงาน');
+   const plans=rows.filter(r=>r.plan);
+   el(work,'p',plans.length?'แผน AI พร้อมตรวจ '+plans.length+'/12 เว็บ':'ยังไม่มีแผน AI ล่าสุดที่ยืนยันได้');
    el(work,'p','ดูยอดซื้อเข้าและขายออกรวมที่หน้าภาพรวมร้าน โดยไม่ต้องจับคู่รหัส LINE');
    if(data.ai?.report)el(work,'p',String(data.ai.report).slice(0,2000),'note111');
    el(work,'small','งบ AI เดือนละ 500 บาท · ใช้งานจริง 450 · ทดสอบ 50'+(Number.isFinite(data.evidence98?.reserve)?' · กันงบใช้งานจริงแล้ว '+money(data.evidence98.reserve):''));
