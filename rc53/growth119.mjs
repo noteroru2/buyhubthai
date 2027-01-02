@@ -60,25 +60,30 @@ export function growth119(root,cards,data){
  const states={idle:'ยังไม่มีรอบที่บันทึกไว้',pending:'จองงบแล้ว ยังไม่มีผลยืนยัน',failed:'ประมวลผลไม่สำเร็จ',partial:'สำเร็จบางส่วน',done:'ประมวลผลเสร็จ'};
  const plans=Array.isArray(m?.rows)?m.rows:[];
  const ready=cards.filter(c=>plans.filter(p=>p?.site===c.site&&p.reason&&p.next).length===1);
- const current=rows.length===12&&f?.day&&f.day===new Date(now+25200000).toISOString().slice(0,10)&&f.end&&!rows.some(r=>r.seo.stale);
+ const freshDay=f?.day===new Date(now+25200000).toISOString().slice(0,10)&&typeof f.end==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(f.end)&&f.end<=f.day;
+ const currentRows=freshDay?rows.filter(r=>!r.seo.stale):[];
+ const current=rows.length===12&&currentRows.length===12;
  el(audit,'strong','ตรวจรอบการทำงาน');
- el(audit,'p','Google · '+rows.length+'/12 เว็บ · '+(current?'มีข้อมูลรอบวันนี้':'รอข้อมูลรอบใหม่')+' · ถึง '+(f?.end||'—'));
+ el(audit,'p','Google · '+rows.length+'/12 เว็บ · '+(current?'มีข้อมูลรอบวันนี้ครบ':currentRows.length?'ข้อมูลรอบวันนี้ '+currentRows.length+'/12 เว็บ · วิเคราะห์แยกรายเว็บ':'รอข้อมูลรอบใหม่')+' · ถึง '+(f?.end||'—'));
  el(audit,'p','AI · '+(Object.hasOwn(states,m?.state)?states[m.state]:'ยังอ่านสถานะไม่ได้')+' · '+(m?.day||'—')+(m?.stale?' · ผลย้อนหลัง':''));
- const aligned=current&&m?.stale===false&&m.gscDay===f.day&&m.end===f.end&&['done','partial'].includes(m.state);
- el(audit,'small',aligned?'ข้อเสนอจากข้อมูลชุดนี้ '+ready.length+'/12 เว็บ · ต้องตรวจแบบก่อนเผยแพร่':'ยังไม่ยืนยันแผนจากข้อมูล Google ชุดปัจจุบัน');
+ const aligned=currentRows.length>0&&m?.stale===false&&m.gscDay===f.day&&m.end===f.end&&['done','partial'].includes(m.state);
+ el(audit,'small',aligned?'ข้อเสนอจากข้อมูลชุดนี้ '+ready.filter(c=>currentRows.some(r=>r.site===c.site)).length+'/12 เว็บ · ต้องตรวจแบบก่อนเผยแพร่':'ยังไม่ยืนยันแผนจากข้อมูล Google ชุดปัจจุบัน');
  el(root,'h3','เลือกเว็บเพื่อดูร่างคู่มือและคำค้น');
  const select=el(root,'select','');select.setAttribute('aria-label','เว็บไซต์ที่ต้องการวิเคราะห์');
- for(const r of [...rows,...report.filter(r=>!r.seo)])el(select,'option',r.host+(r.seo?' · '+(r.seo.b-r.seo.a)+' คลิก':'')).value=r.site;
+ const priority=['amphon','webuy'];
+ const ordered=[...rows,...report.filter(r=>!r.seo)].sort((a,b)=>(priority.includes(a.site)?priority.indexOf(a.site):2)-(priority.includes(b.site)?priority.indexOf(b.site):2));
+ for(const r of ordered)el(select,'option',r.host+(r.seo?' · '+(r.seo.b-r.seo.a)+' คลิก':'')).value=r.site;
  const detail=el(root,'div','');
  function show(){
   detail.replaceChildren();
   const c=cards.find(c=>c.site===select.value)||cards[0],r=report.find(r=>r.site===c.site);
   if(r.seo)el(detail,'p',r.seo.advice+' · แสดงผล '+r.seo.i+' → '+r.seo.j+' ครั้ง');
-  const proposal=aligned&&ready.includes(c)?plans.find(p=>p.site===c.site):null;
+  const siteCurrent=currentRows.some(x=>x.site===c.site);
+  const proposal=aligned&&siteCurrent&&ready.includes(c)?plans.find(p=>p.site===c.site):null;
   const review=el(detail,'div','','note111');
   el(review,'b','ตรวจแบบสำหรับ '+c.host);
   if(proposal){el(review,'p',proposal.reason);el(review,'p','ข้อเสนอ AI · '+proposal.next)}
-  if(!current||!r.seo)el(review,'p','รอข้อมูลใหม่ก่อนเสนอการแก้หน้าแรก');
+  if(!siteCurrent||!r.seo)el(review,'p','รอข้อมูลใหม่ก่อนเสนอการแก้หน้าแรก');
   else if(Math.min(r.seo.i,r.seo.j)<30)el(review,'p','จำนวนครั้งที่แสดงผลยังน้อย ให้เก็บข้อมูลเพิ่ม');
   else{
    const loss=r.seo.b-r.seo.a;
@@ -98,5 +103,5 @@ export function growth119(root,cards,data){
   const out=el(detail,'ol','');
   input.oninput=()=>{out.replaceChildren();const terms=terms116(input.value);for(const x of terms)el(out,'li',x.q+' · อันดับ '+x.p+' · '+x.c+' คลิก จาก '+x.i+' ครั้ง');if(!terms.length)el(out,'li','ยังไม่มีคำที่เข้าเกณฑ์')};
  }
- select.onchange=show;show();
+ select.value=ordered[0]?.site||'';select.onchange=show;show();
 }
